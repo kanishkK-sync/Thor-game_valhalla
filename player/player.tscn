@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://player/player_controller.gd" id="1"]
+[ext_resource type="Script" path="res://player/weapon_manager.gd" id="2"]
+[ext_resource type="Script" path="res://player/hero_rig.gd" id="3"]
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1")
+hero_asset = "hero"
+
+[node name="ImportedVisuals" type="Node3D" parent="."]
+
+[node name="WeaponManager" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Hero" type="Node3D" parent="."]
+script = ExtResource("3")

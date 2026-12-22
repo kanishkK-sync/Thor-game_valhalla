@@ -1,0 +1,59 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://world/coastal_arena.gd" id="1"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2"]
+[ext_resource type="Script" path="res://ui/prototype_hud.gd" id="3"]
+[ext_resource type="Shader" path="res://shaders/wet_surface.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shaders/storm_sky.gdshader" id="5"]
+[ext_resource type="Shader" path="res://shaders/building_facade.gdshader" id="6"]
+[ext_resource type="Script" path="res://world/coastal_landscape.gd" id="7"]
+[ext_resource type="Terrain3DAssets" path="res://world/terrain_data/coastal_assets.res" id="8"]
+
+[ext_resource type="Script" path="res://ui/combat_hud.gd" id="9"]
+
+[ext_resource type="Shader" path="res://shaders/wet_asphalt.gdshader" id="10"]
+
+[sub_resource type="ShaderMaterial" id="BuildingFacade"]
+shader = ExtResource("6")
+
+[sub_resource type="Terrain3DMaterial" id="CoastalMaterial"]
+world_background = 0
+
+[sub_resource type="ShaderMaterial" id="WetAsphalt"]
+shader = ExtResource("10")
+shader_parameter/base_color = Color(0.12, 0.16, 0.2, 1)
+shader_parameter/puddle_coverage = 0.52
+
+[sub_resource type="ShaderMaterial" id="WetConcrete"]
+shader = ExtResource("4")
+shader_parameter/base_color = Color(0.32, 0.38, 0.4, 1)
+shader_parameter/puddle_coverage = 0.5
+
+[node name="CoastalArena" type="Node3D"]
+script = ExtResource("1")
+ground_surface = SubResource("WetAsphalt")
+rooftop_surface = SubResource("WetConcrete")
+storm_shader = ExtResource("5")
+facade_surface = SubResource("BuildingFacade")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector3(0, 2, 0)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3")
+
+[node name="CombatHUD" type="Control" parent="HUD"]
+mouse_filter = 2
+script = ExtResource("9")
+
+[node name="CoastalLandscape" type="Node3D" parent="."]
+script = ExtResource("7")
+
+[node name="Terrain3D" type="Terrain3D" parent="CoastalLandscape"]
+data_directory = "res://world/terrain_data"
+assets = ExtResource("8")
+material = SubResource("CoastalMaterial")
+free_editor_textures = false
+mesh_size = 32
+mesh_lods = 6
+collision_radius = 64

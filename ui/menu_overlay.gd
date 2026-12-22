@@ -1,0 +1,218 @@
+extends CanvasLayer
+## Shared layout and controls for the title, pause and debrief screens.
+const INK := Color("07131f")
+const ICE := Color("a5deed")
+const TEXT := Color("eef8fb")
+const MUTED := Color("9bafbd")
+const GOLD := Color("ffd389")
+const CONTROLS := [
+	["W A S D", "Move"], ["MOUSE", "Look / aim"],
+	["SPACE", "Jump twice / hold to hover"], ["SHIFT", "Sprint / fly with Mjolnir equipped"],
+	["C  /  CTRL", "Dive slam while airborne"], ["Q  /  WHEEL", "Swap weapons"],
+	["LEFT CLICK", "Throw or recall Mjolnir / Stormbreaker cleave"],
+	["RIGHT CLICK", "Charge Mjolnir / Stormbreaker beam"],
+	["X  /  F", "Bifrost at full storm charge"],
+	["ESC  /  R", "Pause / restart mission"], ["M  /  H", "Mute audio / show quick controls"]
+]
+
+var root: Control
+var panel: PanelContainer
+var body: VBoxContainer
+var page := &""
+var settings_dirty := false
+var last_save := OK
+var status: Label
+
+func _ready() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root = Control.new()
+	root.theme = make_theme()
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func make_theme() -> Theme:
+	var result := Theme.new()
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Noto Sans"])
+	result.default_font = font
+	result.default_font_size = 22
+	result.set_color("font_color","Label",TEXT)
+	for kind in ["Button","OptionButton","CheckButton"]:
+		result.set_color("font_color",kind,TEXT)
+		result.set_color("font_hover_color",kind,Color.WHITE)
+		result.set_color("font_focus_color",kind,Color.WHITE)
+		result.set_stylebox("normal",kind,box(Color("192b3b"),Color("354a58")))
+		result.set_stylebox("hover",kind,box(Color("25465d"),ICE))
+		result.set_stylebox("pressed",kind,box(Color("31546a"),ICE))
+		var focus := box(Color.TRANSPARENT,ICE,2)
+		result.set_stylebox("focus",kind,focus)
+	return result
+
+func box(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.set_corner_radius_all(5)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	return style
+
+func build(section: StringName, left: bool = false) -> VBoxContainer:
+	page = section
+	status = null
+	for child in root.get_children():
+		root.remove_child(child)
+		child.queue_free()
+	root.show()
+	var shade := TextureRect.new()
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0,0.38,0.75,1.0])
+	grad.colors = PackedColorArray([Color("060e18f8"),Color("060e18e0"),Color("060e1840"),Color("060e1820")])
+	var texture := GradientTexture2D.new()
+	texture.gradient = grad
+	shade.texture = texture if left else null
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	root.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not left:
+		var dim := ColorRect.new()
+		dim.color = Color("050d18a0")
+		root.add_child(dim)
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var placement := CenterContainer.new()
+	root.add_child(placement)
+	placement.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if left:
+		placement.anchor_right = 0.43
+	panel = PanelContainer.new()
+	panel.custom_minimum_size.x = 626 if left else 646
+	if left:
+		panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+	else:
+		var backdrop := box(Color("0b1825fa"),Color("36576b"))
+		backdrop.content_margin_top = 32
+		backdrop.content_margin_bottom = 32
+		backdrop.content_margin_left = 36
+		backdrop.content_margin_right = 36
+		panel.add_theme_stylebox_override("panel",backdrop)
+	placement.add_child(panel)
+	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation",12)
+	panel.add_child(body)
+	return body
+
+func label(parent: Control, value: String, pixels: int, tint: Color = TEXT) -> Label:
+	var item := Label.new()
+	item.text = value
+	item.add_theme_font_size_override("font_size",pixels)
+	item.add_theme_color_override("font_color",tint)
+	parent.add_child(item)
+	return item
+
+func rule(parent: Control, tint: Color = ICE) -> void:
+	var divider := ColorRect.new()
+	divider.color = tint
+	divider.custom_minimum_size.y = 2
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(divider)
+
+func button(parent: Control, caption: String, action: Callable, primary: bool = false) -> Button:
+	var item := Button.new()
+	item.text = caption
+	item.custom_minimum_size.y = 54
+	item.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	item.pressed.connect(action)
+	if primary:
+		item.add_theme_stylebox_override("normal",box(Color("b8e7ef"),ICE))
+		item.add_theme_color_override("font_color",INK)
+		item.add_theme_color_override("font_focus_color",INK)
+		item.add_theme_stylebox_override("focus",box(Color.TRANSPARENT,Color.WHITE,2))
+	parent.add_child(item)
+	return item
+
+func controls_card(back: Callable) -> void:
+	var content := build(&"controls")
+	label(content,"Controls",44)
+	rule(content)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation",30)
+	grid.add_theme_constant_override("v_separation",10)
+	content.add_child(grid)
+	for pair in CONTROLS:
+		label(grid,pair[0],18,ICE)
+		label(grid,pair[1],20)
+	button(content,"Back",back).grab_focus()
+
+func settings_card(back: Callable) -> void:
+	var content := build(&"settings")
+	label(content,"Settings",44)
+	rule(content)
+	var row := setting_row("Graphics preset")
+	var presets := OptionButton.new()
+	presets.name = "GraphicsPreset"
+	presets.custom_minimum_size = Vector2(270,46)
+	for preset in Settings.PRESETS:
+		presets.add_item(preset)
+	presets.select(Settings.values.graphics_preset)
+	presets.item_selected.connect(func(index: int): change_setting("graphics_preset",index))
+	row.add_child(presets)
+	slider("Mouse sensitivity","sensitivity",0.25,3.0,0.05, "%.2f×")
+	row = setting_row("Invert Y")
+	var toggle := CheckButton.new()
+	toggle.name = "InvertY"
+	toggle.button_pressed = Settings.values.invert_y
+	toggle.toggled.connect(func(enabled: bool): change_setting("invert_y",enabled))
+	row.add_child(toggle)
+	slider("Master volume","master",0.0,1.0,0.01,"%d%%")
+	slider("SFX volume","sfx",0.0,1.0,0.01,"%d%%")
+	slider("Music volume","music",0.0,1.0,0.01,"%d%%")
+	status = label(content,"Changes preview live.",18,MUTED)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation",12)
+	content.add_child(actions)
+	button(actions,"Save settings",func(): save_preferences(true),true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button(actions,"Back",back).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	presets.grab_focus()
+
+func setting_row(caption: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 44
+	body.add_child(row)
+	label(row,caption,21).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return row
+
+func slider(caption: String, key: String, low: float, high: float, step: float, format: String) -> void:
+	var row := setting_row(caption)
+	var bar := HSlider.new()
+	bar.name = key
+	bar.custom_minimum_size.x = 184
+	bar.min_value = low
+	bar.max_value = high
+	bar.step = step
+	bar.value = Settings.values[key]
+	row.add_child(bar)
+	var multiplier := 1.0 if key == "sensitivity" else 100.0
+	var readout := label(row,format % (bar.value * multiplier),18,ICE)
+	readout.custom_minimum_size.x = 78
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	bar.value_changed.connect(func(value: float):
+		readout.text = format % (value * multiplier)
+		change_setting(key,value))
+
+func change_setting(key: String, value: Variant) -> void:
+	Settings.set_preference(key,value)
+	settings_dirty = true
+	if status:
+		status.text = "Unsaved changes"
+
+func save_preferences(force: bool = false) -> void:
+	if not settings_dirty and not force:
+		return
+	last_save = Settings.save_settings()
+	settings_dirty = last_save != OK
+	if is_instance_valid(status):
+		status.text = "Settings saved." if last_save == OK else "Could not save settings. Try again."
+
