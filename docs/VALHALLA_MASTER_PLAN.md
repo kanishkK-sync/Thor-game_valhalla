@@ -1,5 +1,15 @@
 # Project Valhalla · master plan
 
+## Current direction · 30 December 2026
+
+Development resumed from GitHub main `e4480b2`. The new directive authorizes original character work, the representative block, neighboring streaming trials and related presentation. It supersedes the older phase boundary below. The earlier roadmap remains for historical context. Use the [current status](PROJECT_STATUS.md), [test report](TEST_REPORT.md) and [handover](NEXT_SESSION_HANDOVER.md) before implementing more.
+
+1. Keep Godot 4.4.1 for the current production branch. Preserve the harbor fixtures and isolated preferences in validation. No engine migration without a comparable cooked trial and authorization.
+2. Finish the Breakwater art and locomotion gates together. The same approach and landing must be legible at street height, flight speed and roof level. Compare frame sequences for foot contact, banking, corner clearance and equipment alignment. Complete a bespoke corner with a recessed lobby, sidewalk transitions, divided service access and signage. Review quality before growing the footprint.
+3. Keep the seven existing strips as the test envelope. Split worker preparation from measured main-thread publication, improve the culling granularity, add a persistent prop round trip and test delayed load cancellation. Test collision removal separately with a pinned support anchor and query ahead in all directions. Require a repeated real-time packaged traversal with bounded stalls, no missing support and recorded memory.
+4. Qualify effects one at a time, beginning with reflection cost and foliage overdraw. Compare Low, Balanced, High and optional Ultra on the same route. Add licensed material candidates only to close specific visual gaps. Keep game audio and HUD contextual.
+5. Revisit scale only after acceptance. No story, quests, skill trees, speculative map, or combat expansion in this authorization.
+
 **Planning baseline · 28 December 2026**  
 The long-term product is an original third-person superhero RPG set in a large, continuous city. Exploration is the first product goal. A player should be able to travel from the pavement to a rooftop, pick a landmark on the skyline, fly to it, land, and return with the world in a consistent state. That route is the recurring acceptance test for the project.
 
@@ -58,4 +68,4 @@ The following table records the original implementation sequence. Paths in the m
 
 **Engine review.** Keep the current stack through the representative streaming gate. Reopen the decision if measured activation spikes, sustained frame cost, residency or content-authoring effort exceed the agreed limits after targeted changes. Price the migration of the controller, animation adapter, physics, tools, shaders and tests against a comparable alternative-engine trial.
 
-**Authorization boundary.** Phase 2 includes early Blender qualification on an original fitting rig. Character production, the representative modular block and neighboring streaming cells require separate authorization. The existing coastal test pier serves only the flight route.
+**Historical boundary.** Phase 2 stopped at an original fitting rig and coastal test pier. The December 30 directive authorized the next exploration and production work described above.

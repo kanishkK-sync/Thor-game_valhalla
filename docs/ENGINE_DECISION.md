@@ -1,0 +1,39 @@
+# Engine decision · 30 December 2026
+
+**Keep Godot 4.4.1 for Breakwater.** It runs the existing controller, both session fixtures, Blender import, Jolt collision, weather and combat on the target laptop. There is no evidence yet that porting these systems would improve the shipped experience. A production migration requires explicit approval. No Unreal project or second runtime has been added to the game.
+
+## Evidence on this PC
+
+* Godot 4.4.1.stable.official.49a5bc7b6, Vulkan 1.4.357 Forward+, native Jolt, Terrain3D 1.0.2 for the coast. See [performance](PERFORMANCE_REPORT.md) and [tests](TEST_REPORT.md) for runs and limitations. The GPU is a 4 GiB RTX 3050 Laptop. The 3D scene uses a 60 FPS cap and Balanced at 90 percent linear scale by default.
+* Unreal Editor 5.9.0, changelist 61469031, installed under `C:\Program Files\Epic Games\UE_5.9`. A projectless Help commandlet and a projectless game invocation exited 1. A disposable blank project running the Python commandlet under NullRHI exited 0 with zero errors and warnings. It resolved WorldPartition, WorldPartitionHLOD, NiagaraSystem, EnhancedInputComponent, AnimBlueprint, ControlRig, IKRigDefinition, IKRetargeter, PCGComponent and ChaosSolverActor. The installed shader tree has Nanite, Lumen, VirtualShadowMaps and TemporalSuperResolution. Local probe and evidence are in `build/qualification` and `build/ue-game.log`. The log reports 0.40 s for script execution and 1746 MB peak physical memory for the commandlet. Neither number measures gameplay or total startup.
+* The UE probe used no GPU rendering. It cannot support an FPS, shader time, image quality, VRAM or editor responsiveness comparison. With an existing game and no equivalent cooked UE district or player, a blank-scene FPS comparison would be misleading. No UE feature was enabled in the playable build. No hardware ray tracing was selected.
+
+| Concern | Current Godot evidence and constraints | Unreal trial and decision criterion |
+|---|---|---|
+| Gameplay, physics, input | Existing CharacterBody3D, Jolt, swept camera, shared input and reset policies have executable regressions. | Enhanced Input and Chaos are present. A port must recover contact, dive, boost, attack priority and the camera at matching physics ticks. |
+| World, city, navigation | Terrain3D supplies coastal ground. Breakwater has static solids and MultiMesh silhouettes, worker-generated nearby detail and bounded activation. Visibility ranges cull signage. No dynamic navigation or full physics eviction. | [World Partition and HLOD](https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine) offer spatial loading and proxies. Test source lookahead, HLOD bake time, tile navigation, PCG output and resident cost during reversals. |
+| Lighting, materials, effects | Forward+ supports project spatial shaders, a static sky, wet surfaces, SSR, AO, directional splits and a low-cost fallback. RenderingServer timings are recorded. Individual material and post-process pass breakdown is still needed. | Compare conventional lights and shadows first. Isolate Virtual Shadow Maps, Nanite, [Lumen](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine), Niagara and TSR. Measure temporal stability, reflective edges, shadow quality, shader permutations and memory separately. |
+| Character | One Blender source, exported deformation skeleton, named clips, direct AnimationTree state selection. Directional coverage and foot lock are incomplete. | Retarget the same source with IK Rig, IK Retargeter and Animation Blueprints. Keep Blender authoritative. Evaluate Control Rig only for runtime needs. |
+| Development costs | GDScript and existing tools avoid a native game compile. The project already has portable export templates, a Windows launcher and automated fixtures. | Measure clean and incremental builds, shader cache growth, cooking, editor input stalls and comparable on-disk payloads. The commandlet cannot estimate these. A second full implementation would add maintenance work for every gameplay change. |
+
+## Reopen gate
+
+First isolate a repeatable missed frame or memory budget after tuning Godot, or document a specific tool limitation. Then measure the same modular block, sun, camera, triangle mix, Kestrel action set, 48 m/s route and number of views in cooked Windows builds. Record p50/p95/p99, over-33 ms frames, dedicated memory, RAM, build/storage costs and blind frame comparisons. Use matching internal and output sizes before comparing upscalers. Show the results and request authorization before changing the production engine.
+
+## Dependency review
+
+Public GitHub metadata was checked on 30 December 2026. All eleven repositories reported unarchived. Dates are most recent pushes at inspection, including activity outside a release branch. They do not establish support guarantees. The links point to the upstream projects. Aside from the previously bundled stack, no runtime libraries were adopted. A candidate without a tested version stays unpinned and unused.
+
+| Upstream | License / last push | Compatibility, cost, trust boundary and decision |
+|---|---|---|
+| [Wicked Engine](https://github.com/turanszkij/WickedEngine) | MIT · Dec 30 | Separate C++ engine. Read renderer designs only. Porting code or loading another runtime would add shader, native build and supply-chain work. |
+| [Effekseer](https://github.com/effekseer/Effekseer) | MIT · Oct 30 | VFX authoring and playback. No Godot 4.4.1 adapter qualified here. Extra native plugin, particle memory and overdraw need a measured advantage over GPUParticles. |
+| [Terrain3D](https://github.com/TokisanGames/Terrain3D) | MIT · Dec 28 | Keep the already tested 1.0.2 Windows extension on 4.4.1. Native DLL and region collision are regression-sensitive. Terrain alone cannot supply roofs. |
+| [Godot Voxel](https://github.com/Zylann/godot_voxel) | MIT · Dec 28 | Voxel volume meshing and streaming would add a native module/extension, meshing workers and extra geometry memory. No deformable terrain requirement. |
+| [Material Maker](https://github.com/RodZill4/material-maker) | MIT · Dec 24 | Candidate offline texture authoring, no runtime install. Validate graph sources, license of inputs and exported normal orientation before adopting a preset. |
+| [Recast Navigation](https://github.com/recastnavigation/recastnavigation) | Zlib · Dec 28 | Native navmesh library. Start with NavigationServer3D regions and links. Avoid maintaining a competing tile store, bindings and native memory until seam tests fail. |
+| [ozz-animation](https://github.com/guillaumeblanc/ozz-animation/blob/master/LICENSE.md) | MIT per license file · Aug 1 | C++ skeletal sampling and compression. Current AnimationTree uses imported actions. A parallel converter, unpacker and native plugin need independent validation and profiling. |
+| [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT · Dec 29 | Offline mesh processing candidate. Godot glTF LOD generation is already enabled. Only add a pinned converter for a measured miss and recheck skin, seams and export size. |
+| [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | MIT · Oct 17 | Native Godot resource exists. No extra dependency needed. Keep dense sampling away from the physics thread. |
+| [Blender MCP](https://github.com/ahujasid/mcp-for-blender) | GPL-3.0 per GitHub metadata · Dec 29 | Renamed upstream. No exposed bridge or listening local service found. An authoring bridge may execute scene code. Keep it out of the game and review the exact add-on and server licenses before installation. |
+| [Jolt Physics](https://github.com/jrouwe/JoltPhysics) | MIT · Dec 30 | Use the implementation built into pinned Godot. No parallel DLL or secondary scene. Profile active body count when adding dynamic objects. |

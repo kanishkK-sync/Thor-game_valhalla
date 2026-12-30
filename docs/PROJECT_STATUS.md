@@ -1,0 +1,23 @@
+# Project Valhalla · Breakwater checkpoint
+
+**30 December 2026 · Windows x64 · dev/valhalla-breakwater**
+
+The incoming directory was a 474-file GitHub archive. Restoring the remote history and matching the index left a clean working tree at `e4480b21f1fd3d34ed1ab848d8dc1f825749db93`, the Phase 2 checkpoint. The older `2161e1e` audit snapshot predates the session split. Git fsck passed and no submodules, LFS pointers or missing game dependencies were detected. The recovery branch `checkpoint/phase2-e4480b2` is local. An older checkout beside the portable Godot installation was left alone.
+
+**What to play.** Use [the launcher](../Play-Valhalla.cmd) or `build/Breakwater/Valhalla.exe` with its adjacent files. Explore opens the new district. A new session begins each time. Kestrel uses the existing exploration, physics, weapon, camera, audio and time systems. The old [harbor](../core/mission.tscn) and [coastal flight route](../core/exploration.tscn) are separate source fixtures.
+
+| Milestone | Evidence and open gates |
+|---|---|
+| A · Recovery | Restored exact main, clean baseline launch, original assertions and before/after traces, tool checks, recovery branch and native package verified. |
+| B · Engine | [Godot retained](ENGINE_DECISION.md). UE 5.9 scripting qualified. No comparable cooked UE GPU trial or migration. |
+| C · Exploration | Existing session architecture retained. Added free flight independent of loadout for Kestrel, hover braking, dive cancellation, camera comfort preferences, measured impacts and a real rooftop recovery test. Broader controller feel and terrain QA remain. |
+| D · Blender | Editable [Kestrel source](../art/hero/Kestrel.blend) and [runtime skin](../assets/character/Kestrel.glb). Eighteen actions, 17 runtime mappings and live playback checks. Needs foot planting, advanced deformation, directional coverage, cloth and finish refinement. |
+| E · District | Seven 360 × 108 m strips form one 0.272 km² island with 112 building sites. Central Quay, North Bank and South Pier are areas in that district. The boulevard, shopfronts, towers, street furniture, roof clusters, sunset, wet asphalt and sea are a first art pass. No implication of an entire populated metropolis. |
+| F · Streaming | Near-detail generation and eviction operate on top of resident solids. Roof landings, reversals and invalid-state recovery are tested. Disk-backed loading, collision eviction, cross-cell navigation, crowd simulation and lasting world saves remain open. |
+| G · Graphics | [Rendering review](RENDERING_TECHNIQUES.md) covers each requested technique. No blanket acceptance of unprofiled effects. |
+| H · Presentation | Live rooftop menu, controls, credits, HUD, pause, display and camera preferences, existing audio mixer and wind response. There is no world map, authored location ambience, remapping UI or motion blur. |
+| I · QA | [Tests](TEST_REPORT.md) and [performance](PERFORMANCE_REPORT.md) distinguish clean import, launch, packaged route and accelerated stress. Longer rendered soaks and testing on a second PC are open. |
+
+## Current boundaries
+
+The next task is a closer player-scale art and locomotion review on the marked Central Quay roof and its nearest storefront. Preserve the deterministic route before expanding. See [next session](NEXT_SESSION_HANDOVER.md). This is a playable development checkpoint. It still has rigid costume panels, repeated street layouts, decorative props without full collision and no traffic or citizen simulation. The earlier third-party models remain quarantined from the playable build under the [asset manifest](ASSET_MANIFEST.md).
