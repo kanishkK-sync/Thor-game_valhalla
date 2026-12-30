@@ -1,18 +1,21 @@
 """Validate and export a saved character source in a disposable Blender process."""
 from pathlib import Path
+import shutil
 import json
 import tempfile
+import sys
 
 import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "art/hero"
-TARGET = ROOT / "assets/character/HeroMotion.glb"
-manifest = json.loads((SOURCE / "manifest.json").read_text(encoding="utf8"))
+kestrel = "--kestrel" in sys.argv
+TARGET = ROOT / "assets/character" / ("Kestrel.glb" if kestrel else "HeroMotion.glb")
+manifest = json.loads((SOURCE / ("kestrel.json" if kestrel else "manifest.json")).read_text(encoding="utf8"))
 if not bpy.app.background or bpy.app.version_string != manifest["blender"]:
     raise RuntimeError("Run in background mode with Blender " + manifest["blender"])
 
-bpy.ops.wm.open_mainfile(filepath=str(SOURCE / "Hero.blend"))
+bpy.ops.wm.open_mainfile(filepath=str(SOURCE / ("Kestrel.blend" if kestrel else "Hero.blend")))
 scene = bpy.context.scene
 rig = bpy.data.objects["Hero"]
 assert scene.unit_settings.scale_length == 1
@@ -43,5 +46,9 @@ with tempfile.TemporaryDirectory(dir=TARGET.parent) as stage:
     assert len(bpy.data.actions) == len(manifest["actions"])
     for name in manifest["actions"]:
         assert any(action.name.startswith(name) for action in bpy.data.actions), name
-    glb.replace(TARGET)
+    # Promote through a sibling so the result inherits the asset folder permissions.
+    with tempfile.NamedTemporaryFile(dir=TARGET.parent, delete=False) as output:
+        with glb.open("rb") as source:
+            shutil.copyfileobj(source, output)
+    Path(output.name).replace(TARGET)
 print("ROUND_TRIP_OK", len(parents), len(bpy.data.actions))

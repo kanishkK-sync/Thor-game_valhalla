@@ -7,8 +7,10 @@ func check(ok: bool, description: String) -> void:
 	failures += int(not ok)
 
 func _ready() -> void:
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/hero/manifest.json"))
-	var scene := load("res://assets/character/HeroMotion.glb") as PackedScene
+	var suit := "--kestrel" in OS.get_cmdline_user_args()
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://art/hero/kestrel.json" if suit else "res://art/hero/manifest.json"))
+	var scene := load("res://assets/character/Kestrel.glb" if suit else "res://assets/character/HeroMotion.glb") as PackedScene
 	check(scene != null, "canonical GLB imported")
 	if not scene:
 		get_tree().quit(1)
