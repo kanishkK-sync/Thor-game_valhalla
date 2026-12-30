@@ -1,5 +1,6 @@
 extends "res://ui/menu_overlay.gd"
 
+signal title_requested
 signal resume_requested
 signal restart_requested
 signal quit_requested
@@ -11,12 +12,14 @@ func _ready() -> void:
 func show_pause() -> void:
 	save_preferences()
 	var content := build(&"pause")
-	label(content,"Mission paused",48)
+	label(content,"Exploration paused" if exploration else "Mission paused",48)
 	rule(content)
 	button(content,"Resume",func(): resume_requested.emit(),true).grab_focus()
 	button(content,"Settings",settings_card.bind(show_pause))
 	button(content,"Controls",controls_card.bind(show_pause))
-	button(content,"Restart mission  [R]",func(): restart_requested.emit())
+	if not exploration:
+		button(content,"Restart mission  [R]",func(): restart_requested.emit())
+	button(content,"Return to title",func(): title_requested.emit())
 	button(content,"Quit to desktop",func(): quit_requested.emit())
 
 func show_result(victory: bool, stats: Array[String]) -> void:

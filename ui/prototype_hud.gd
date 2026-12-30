@@ -33,7 +33,8 @@ func _ready() -> void:
 	var top := VBoxContainer.new()
 	root.add_child(top)
 	top.position = Vector2(40,32)
-	label(top, "EARTHFALL / COASTAL SIEGE", 13, Color(0.48,0.65,0.73))
+	var exploring: bool = get_parent().get("exploration") == true
+	label(top, "FREE EXPLORATION" if exploring else "EARTHFALL / COASTAL SIEGE", 13, Color(0.48,0.65,0.73))
 	mode_label = label(top, "HAMMER", 28, Color(0.88,0.95,1))
 	wave_label = label(top, "WAVE 01  /  6 HOSTILES", 15, Color(1,0.55,0.35))
 	var bottom := VBoxContainer.new()
@@ -58,7 +59,9 @@ func _ready() -> void:
 	charge_bar.add_theme_stylebox_override("background", background)
 	charge_bar.add_theme_stylebox_override("fill", fill)
 	bottom.add_child(charge_bar)
-	label(bottom, "ESC  PAUSE     R  RESTART     H  CONTROLS", 12, Color(0.55,0.65,0.72))
+	wave_label.visible = not exploring
+	health_label.visible = not exploring
+	label(bottom, "ESC  PAUSE     H  CONTROLS" if exploring else "ESC  PAUSE     R  RESTART     H  CONTROLS", 12, Color(0.55,0.65,0.72))
 	help = label(root, "WASD  Move   /   SPACE  Double jump + hover\nSHIFT  Sprint + hammer flight   /   C or CTRL  Dive\nLMB  Throw · Recall · Cleave   /   RMB  Charge · Beam\nQ or WHEEL  Swap   /   ESC  Pause\nX or F  Bifrost at full charge   /   M  Toggle audio", 16, Color(0.8,0.9,1))
 	help.position = Vector2(40,145)
 	help.visible = false

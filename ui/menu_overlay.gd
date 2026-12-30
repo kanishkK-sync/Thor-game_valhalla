@@ -15,6 +15,7 @@ const CONTROLS := [
 	["ESC  /  R", "Pause / restart mission"], ["M  /  H", "Mute audio / show quick controls"]
 ]
 
+var exploration := false
 var root: Control
 var panel: PanelContainer
 var body: VBoxContainer
@@ -142,6 +143,10 @@ func controls_card(back: Callable) -> void:
 	grid.add_theme_constant_override("v_separation",10)
 	content.add_child(grid)
 	for pair in CONTROLS:
+		if exploration and pair[0] == "ESC  /  R":
+			label(grid,"ESC",18,ICE)
+			label(grid,"Pause",20)
+			continue
 		label(grid,pair[0],18,ICE)
 		label(grid,pair[1],20)
 	button(content,"Back",back).grab_focus()

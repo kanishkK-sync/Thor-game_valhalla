@@ -21,13 +21,12 @@ func activate() -> bool:
 		return false
 	active = true
 	strikes = 0
-	hero.weapons.hit_stop_until = 0
 	start_ms = Time.get_ticks_msec()
 	suspended_at = -1
-	Engine.time_scale = 0.32
+	hero.clock.set_cinematic(true)
 	orbit.global_transform = hero.camera.global_transform
 	orbit.fov = hero.camera.fov
-	orbit.make_current()
+	hero.view.select(hero.view.Mode.ORBIT, orbit)
 	zone = hero.weapons.aim_target()
 	if zone.distance_to(hero.global_position) > 65:
 		zone = hero.global_position + hero.aim_direction().slide(Vector3.UP).normalized() * 14
@@ -75,7 +74,6 @@ func resume() -> void:
 	if active and suspended_at >= 0:
 		start_ms += Time.get_ticks_msec() - suspended_at
 		suspended_at = -1
-		Engine.time_scale = 0.32
 
 func _strike(point: Vector3) -> void:
 	var arena := hero.get_parent()
@@ -125,7 +123,7 @@ func _hide_leaders(column: Node3D) -> void:
 func cancel() -> void:
 	if not active:
 		return
-	Engine.time_scale = 1.0
+	hero.clock.set_cinematic(false)
 	active = false
 	suspended_at = -1
 	targets.clear()
@@ -134,8 +132,4 @@ func cancel() -> void:
 			column.queue_free()
 	columns.clear()
 	if hero.camera.is_inside_tree():
-		hero.camera.make_current()
-
-func _exit_tree() -> void:
-	if active:
-		Engine.time_scale = 1.0
+		hero.view.follow()

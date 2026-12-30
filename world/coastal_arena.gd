@@ -1,5 +1,6 @@
 extends Node3D
 ## Procedural storm arena with bounded weather, reflections, and alien waves.
+@export var exploration := false
 @export var ground_surface: ShaderMaterial
 @export var rooftop_surface: ShaderMaterial
 @export var storm_shader: Shader
@@ -142,13 +143,26 @@ func _ready() -> void:
 			make_building("HarborBlock",Vector3(side*58,height*0.5,-58+i*36),Vector3(18,height,22),concrete)
 	make_pillar(Vector3(-7, 3, -11), 6, sandstone)
 	make_pillar(Vector3(6, 4, -28), 8, sandstone)
-	var spawner := SiegeSpawner.new()
-	spawner.name = "SiegeSpawner"
-	add_child(spawner)
+	if exploration:
+		# A short landing pier beyond the sea wall, aligned with the flight lane.
+		make_block("Pier", Vector3(35,3,-236), Vector3(32,10,76), rooftop_surface)
+		for side in [-1, 1]:
+			var edge := Vector3(35 + side * 15,8.08,-236)
+			make_block("Edge", edge, Vector3(0.4,0.16,76), sandstone)
+			var signal_light := CombatEffects.material(Color(0.15,0.9,1.0), 2.0)
+			for z in [-270,-236,-202]:
+				make_block("Guide", Vector3(edge.x,9,z), Vector3(0.35,2,0.35), signal_light)
+	else:
+		var spawner := SiegeSpawner.new()
+		spawner.name = "SiegeSpawner"
+		spawner.scope = self
+		spawner.reset_player = $Player
+		add_child(spawner)
 	add_rain()
 	CityDetail.district(self)
 	var props := StreetDetailPopulator.new()
 	props.name = "StreetDetails"
+	props.include_relays = not exploration
 	add_child(props)
 	var audio := preload("res://audio/storm_audio_director.gd").new()
 	audio.name = "AudioDirector"

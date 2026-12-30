@@ -8,8 +8,29 @@ var hand: Node3D
 var weapons: WeaponManager
 var jumps: int = 0
 var ultimate := preload("res://player/bifrost_ultimate.gd").new()
-var flying: bool = false
-var diving: bool = false
+enum Mode { GROUNDED, AIRBORNE, HOVER, FLIGHT, DIVE, LANDING, RECOVERY }
+var mode_names := Mode.keys()
+var mode := Mode.AIRBORNE
+var recovery := preload("res://player/recovery_policy.gd").new()
+var controls := preload("res://player/control_input.gd").new()
+var motion := preload("res://player/motion_frame.gd").new()
+var view := preload("res://player/camera_authority.gd").new()
+var clock := preload("res://core/session_clock.gd").new()
+# Compatibility accessors for existing arena fixtures that inject an airborne pose.
+var flying: bool:
+	get: return mode == Mode.FLIGHT
+	set(value):
+		if value:
+			mode = Mode.FLIGHT
+		elif flying:
+			mode = Mode.AIRBORNE
+var diving: bool:
+	get: return mode == Mode.DIVE
+	set(value):
+		if value:
+			mode = Mode.DIVE
+		elif diving:
+			mode = Mode.AIRBORNE
 var shake: float = 0.0
 var spawn_point := Vector3(0, 2, 0)
 var look_sensitivity: float = 0.0025
@@ -17,6 +38,7 @@ var damage_enabled := false
 const MAX_HEALTH := 100.0
 var health := MAX_HEALTH
 var flight_trail: GPUParticles3D
+var dive_sparks: GPUParticles3D
 var hero: HeroRig
 var camera_lag := Vector3.ZERO
 var camera_sweep := SphereShape3D.new()
@@ -52,13 +74,17 @@ func _ready() -> void:
 	camera_query.collision_mask = 1
 	camera_query.margin = 0.05
 	camera = Camera3D.new()
-	camera.current = true
 	camera.fov = 75
 	camera.near = 0.075
 	pivot.add_child(camera)
+	view.chase = camera
+	view.follow()
 	camera.position = Vector3(0.65,0.0,4.5)
 	hand = hero.weapon_socket
 	imported_hero = AssetLibrary.instantiate(hero_asset,$ImportedVisuals)
+	var issue := AssetLibrary.hero_diagnostic(hero_asset, imported_hero)
+	if not issue.is_empty():
+		push_warning(issue)
 	if imported_hero:
 		hero.visible = false
 		if imported_hero.skeleton:
@@ -84,6 +110,7 @@ func _ready() -> void:
 	weapons = $WeaponManager
 	weapons.setup(self)
 	add_child(ultimate)
+	dive_sparks = CombatEffects.dive_ring(self)
 	flight_trail = CombatEffects.trail(hand, 32)
 	flight_trail.emitting = false
 	var weapon_light := OmniLight3D.new()
@@ -101,12 +128,19 @@ func _ready() -> void:
 	add_child(sky_fill)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func _exit_tree() -> void:
+	clock.recover()
+
+func _process(_delta: float) -> void:
+	clock.tick()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var sensitivity: float = look_sensitivity * Settings.values.sensitivity
-		var vertical := -1.0 if Settings.values.invert_y else 1.0
-		rotate_y(-event.screen_relative.x * sensitivity)
-		pivot.rotation.x = clampf(pivot.rotation.x - event.screen_relative.y * sensitivity * vertical, -1.25, 1.25)
+	look(controls.look(event, look_sensitivity))
+
+func look(change: Vector2) -> void:
+	if change != Vector2.ZERO and change.is_finite():
+		rotate_y(change.x)
+		pivot.rotation.x = clampf(pivot.rotation.x + change.y, -1.25, 1.25)
 
 func take_damage(amount: float) -> void:
 	if not damage_enabled or health <= 0.0 or amount <= 0.0:
@@ -125,8 +159,10 @@ func reset_for_mission() -> void:
 
 func reset_traversal() -> void:
 	ultimate.cancel()
-	global_position = spawn_point
-	rotation = Vector3.ZERO
+	clock.recover()
+	if view.mode != view.Mode.TITLE:
+		view.follow()
+	global_transform = recovery.anchor if recovery.exploration else Transform3D(Basis.IDENTITY, spawn_point)
 	pivot.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
 	combat_lunge = Vector3.ZERO
@@ -138,11 +174,20 @@ func reset_traversal() -> void:
 	recoil_velocity = Vector3.ZERO
 	bank = 0.0
 	shake = 0.0
-	previous_yaw = 0.0
-	flying = false
-	diving = false
+	previous_yaw = rotation.y
+	mode = Mode.RECOVERY
+	motion.jump = false
+	motion.takeoff = false
+	motion.landing = false
+	motion.attack_interrupt = true
+	motion.ability_interrupt = true
+	motion.update(self, &"RECOVERY", 0.0)
+	if imported_hero:
+		imported_hero.apply_motion(motion)
 	jumps = 0
 	flight_trail.emitting = false
+	dive_sparks.global_position = Vector3(0, -300, 0)
+	dive_sparks.emitting = false
 	flight_trail.restart()
 	flight_trail.emitting = false
 	was_attacking = false
@@ -159,38 +204,52 @@ func clear_camera_path(destination: Vector3) -> Vector3:
 func aim_direction() -> Vector3:
 	return -camera.global_basis.z
 
+func next_mode(grounded: bool) -> Mode:
+	if grounded:
+		return Mode.AIRBORNE if motion.jump else Mode.GROUNDED
+	if diving or controls.dive:
+		return Mode.DIVE
+	if controls.fly and weapons.holding_hammer():
+		return Mode.FLIGHT
+	if controls.hover and velocity.y <= 0 and not motion.jump:
+		return Mode.HOVER
+	return Mode.AIRBORNE
+
+func recover_if_invalid(pose: Transform3D) -> bool:
+	if not recovery.invalid(pose, velocity):
+		return false
+	reset_traversal()
+	weapons.clear_hit_stop()
+	return true
+
 func _physics_process(delta: float) -> void:
-	var active := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless"
-	if active and Input.is_action_just_pressed("bifrost"):
-		ultimate.activate()
-	var grounded := is_on_floor()
+	controls.sample()
+	if recover_if_invalid(global_transform):
+		return
+	motion.ability_interrupt = controls.ability and ultimate.activate()
+	var grounded := is_on_floor() and mode != Mode.RECOVERY
 	if grounded:
 		jumps = 0
-		flying = false
-	if active and Input.is_action_just_pressed("jump") and jumps < 2 and not diving:
+	motion.jump = controls.jump and jumps < 2 and not diving and not (controls.dive and not grounded)
+	if motion.jump:
 		velocity.y = 9.5
 		jumps += 1
-	if active and not grounded and not diving and Input.is_action_pressed("sprint") and weapons.holding_hammer():
-		flying = true
-	if not weapons.holding_hammer():
-		flying = false
-	if active and not grounded and Input.is_action_just_pressed("slam_dive"):
-		diving = true
-		flying = false
-	if diving:
-		velocity = Vector3(0, -55, 0)
-	elif flying and active and Input.is_action_pressed("sprint"):
-		velocity = velocity.lerp(aim_direction() * FLIGHT_SPEED, 1.0 - exp(-3.5 * delta))
-	else:
-		flying = false
-		var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if active else Vector2.ZERO
-		var direction := global_basis * Vector3(input.x, 0, input.y)
-		var speed := 11.0 if active and Input.is_action_pressed("sprint") else 7.0
-		velocity.x = move_toward(velocity.x, direction.x * speed, 35.0 * delta)
-		velocity.z = move_toward(velocity.z, direction.z * speed, 35.0 * delta)
-		velocity.y -= 24.0 * delta
-		if active and Input.is_action_pressed("jump") and velocity.y < 0 and not grounded:
-			velocity.y = maxf(velocity.y, -1.5)
+	var previous_mode := mode
+	mode = next_mode(grounded)
+	motion.takeoff = mode == Mode.FLIGHT and previous_mode != mode
+	match mode:
+		Mode.DIVE:
+			velocity = Vector3(0, -55, 0)
+		Mode.FLIGHT:
+			velocity = velocity.lerp(aim_direction() * FLIGHT_SPEED, 1.0 - exp(-3.5 * delta))
+		_:
+			var direction := global_basis * Vector3(controls.move.x, 0, controls.move.y)
+			var speed := 11.0 if controls.sprint else 7.0
+			velocity.x = move_toward(velocity.x, direction.x * speed, 35.0 * delta)
+			velocity.z = move_toward(velocity.z, direction.z * speed, 35.0 * delta)
+			velocity.y -= 24.0 * delta
+			if mode == Mode.HOVER:
+				velocity.y = maxf(velocity.y, -1.5)
 	var fall_speed := -velocity.y
 	if not flying and not diving:
 		velocity += combat_lunge
@@ -201,9 +260,19 @@ func _physics_process(delta: float) -> void:
 	combat_lunge = combat_lunge.move_toward(Vector3.ZERO,delta*35)
 	var turn_rate := angle_difference(previous_yaw,rotation.y)/maxf(delta,0.001)
 	previous_yaw = rotation.y
-	var ground_speed := Vector2(get_real_velocity().x,get_real_velocity().z).length()
+	if recover_if_invalid(global_transform):
+		return
+	var was_diving := diving
+	motion.landing = not grounded and is_on_floor()
+	if motion.landing:
+		mode = Mode.LANDING
+	elif mode == Mode.GROUNDED and not is_on_floor():
+		mode = Mode.AIRBORNE
+	recovery.remember(self)
+	motion.update(self, mode_names[mode], turn_rate)
+	var ground_speed := motion.horizontal_speed
 	if weight:
-		if not grounded and is_on_floor():
+		if motion.landing:
 			weight.compression = smoothstep(9.0,32.0,fall_speed)
 		var eye := global_position+Vector3.UP*1.6
 		var look := Vector3.ZERO
@@ -223,33 +292,27 @@ func _physics_process(delta: float) -> void:
 		weight.update_weight(delta,ground_speed,turn_rate,is_on_floor())
 	bank = lerpf(bank,clampf(turn_rate*-0.18,-0.5,0.5) if flying else 0.0,1-exp(-delta*5))
 	hero.rotation.z = bank
+	var attacking := weapons.axe.attacking
+	motion.attack_interrupt = (attacking and (not was_attacking or weapons.axe.elapsed < last_attack_elapsed)) or (weapons.mode == &"HAMMER" and controls.attack)
 	if imported_hero:
 		imported_hero.rotation.z = bank
-		var attacking := weapons.axe.attacking
-		if (attacking and (not was_attacking or weapons.axe.elapsed < last_attack_elapsed)) or (active and weapons.mode == &"HAMMER" and Input.is_action_just_pressed("primary_action")):
-			imported_hero.play_action(&"attack",0.42)
-			if weight:
-				weight.strike(-1.0 if attacking and weapons.axe.combo%2 == 0 else 1.0)
-		imported_hero.match_stride(ground_speed,3.0,8.5)
+		if motion.attack_interrupt and weight:
+			weight.strike(-1.0 if attacking and weapons.axe.combo%2 == 0 else 1.0)
 		was_attacking = attacking
 		last_attack_elapsed = weapons.axe.elapsed
-		imported_hero.set_motion(&"flight" if flying else (&"hover" if not is_on_floor() else (&"run" if velocity.length()>8 else (&"walk" if velocity.length()>0.5 else &"idle"))))
+		imported_hero.apply_motion(motion)
 	flight_trail.emitting = flying
-	if diving and is_on_floor():
-		diving = false
+	if was_diving and motion.landing:
 		CombatEffects.blast(self, global_position, 12.0, 2400.0)
 		CombatEffects.shockwave(get_parent(), global_position)
-		for i in range(12):
-			CombatEffects.spark(get_parent(), global_position + Vector3(cos(i * TAU / 12.0), 0.3, sin(i * TAU / 12.0)) * 3, 3)
+		dive_sparks.global_position = global_position + Vector3.UP * 0.9
+		dive_sparks.restart()
 		EventBus.heavy_impact_landed.emit(global_position, 1.0)
 		weapons.storm.add_charge(0.2)
 		shake = 0.35
 		punch(Vector3(-1,0,0.15),2.8)
-	if global_position.y < -18.0 or maxf(absf(global_position.x),absf(global_position.z)) > 244.0:
-		reset_traversal()
-		weapons.clear_hit_stop()
-	hero.turn = clampf(turn_rate,-4,4)
-	hero.animate(delta, velocity, not is_on_floor(), flying, pivot.rotation.x, weapons.axe.attacking, weapons.storm.charge)
+	hero.turn = clampf(motion.turn_rate,-4,4)
+	hero.animate(delta, motion.actual_velocity, not motion.grounded, flying, pivot.rotation.x, attacking, weapons.storm.charge)
 	update_camera(delta)
 
 func hit_recoil(point: Vector3, strength: float) -> void:

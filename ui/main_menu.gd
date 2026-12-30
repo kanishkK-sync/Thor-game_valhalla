@@ -1,5 +1,6 @@
 extends "res://ui/menu_overlay.gd"
 
+signal explore_requested
 signal play_requested
 signal quit_requested
 
@@ -22,6 +23,7 @@ func show_title() -> void:
 	actions.add_theme_constant_override("separation",10)
 	content.add_child(actions)
 	button(actions,"PLAY",func(): play_requested.emit(),true).grab_focus()
+	button(actions,"EXPLORE",func(): explore_requested.emit())
 	button(actions,"CONTROLS",controls_card.bind(show_title))
 	button(actions,"SETTINGS",settings_card.bind(show_title))
 	button(actions,"QUIT",func(): quit_requested.emit())

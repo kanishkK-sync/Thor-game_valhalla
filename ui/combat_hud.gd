@@ -64,7 +64,8 @@ func _draw() -> void:
 	var audio := arena.get_node_or_null("AudioDirector")
 	if audio:
 		caption(center*2-130,44,"M   /   " + ("MUTED" if audio.muted else "AUDIO ON"),ICE,13)
-	caption(center*2-130,68,"RELAYS   %d / 3" % get_tree().get_node_count_in_group("liberated"),GOLD,13)
+	if not arena.exploration:
+		caption(center*2-130,68,"RELAYS   %d / 3" % get_tree().get_node_count_in_group("liberated"),GOLD,13)
 	if hero.weapons.storm.charge >= 1 and not hero.ultimate.active:
 		caption(140,get_viewport_rect().size.y-118,"X / F    BIFROST READY",GOLD)
 	if not is_instance_valid(boss):

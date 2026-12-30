@@ -1,6 +1,7 @@
 class_name StreetDetailPopulator
 extends Node3D
 ## Shared primitive/material batches, deterministic placement and bounded dynamic Jolt proxies.
+var include_relays := true
 var batches: Dictionary = {}
 var dynamic_parts: Array[Dictionary] = []
 var surfaces: Array[Material] = []
@@ -69,6 +70,8 @@ func build_highway() -> void:
 		add_child(pillar)
 	var plaza := solid(Vector3(71,7.6,0),Vector3(6,0.8,12))
 	ProceduralGeometry.box(plaza,Vector3(6,0.8,12),Vector3.ZERO,concrete)
+	if not include_relays:
+		return
 	for point in [Vector3(-54,12.16,-54),Vector3(54,24.16,18),Vector3(71,8,0)]:
 		var beacon := preload("res://world/relay_beacon.gd").new()
 		beacon.position = point

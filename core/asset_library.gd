@@ -36,6 +36,16 @@ static func equipment(key: String) -> Node3D:
 		part.layers = 2
 	return instance
 
+static func hero_diagnostic(key: String, actor: AssetActor) -> String:
+	if actor == null:
+		return "Required hero missing at res://assets/models/%s.gltf or .glb. Using fallback." % key
+	if not actor.skeleton or not actor.socket or not actor.back_socket:
+		return "%s requires a skeleton, weapon hand and cape socket" % key
+	for state in ["idle", "walk", "run", "attack", "flight", "hover"]:
+		if not actor.clips.has(state):
+			return "%s is missing the %s motion" % [key, state]
+	return ""
+
 static func instantiate(key: String, parent: Node3D) -> AssetActor:
 	scan()
 	if not scenes.has(key):

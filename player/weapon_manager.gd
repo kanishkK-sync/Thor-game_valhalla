@@ -9,7 +9,6 @@ var axe: StormbreakerAxe
 var held_hammer: Node3D
 var aiming: bool = false
 var throw_charge: float = 0.0
-var hit_stop_until: int = 0
 
 func setup(owner_player: PlayerController) -> void:
 	player = owner_player
@@ -28,18 +27,8 @@ func setup(owner_player: PlayerController) -> void:
 func holding_hammer() -> bool:
 	return mode == &"HAMMER" and not is_instance_valid(hammer)
 
-func _process(_delta: float) -> void:
-	if hit_stop_until > 0 and Time.get_ticks_msec() >= hit_stop_until:
-		Engine.time_scale = 1.0
-		hit_stop_until = 0
-
-func _exit_tree() -> void:
-	if hit_stop_until > 0:
-		Engine.time_scale = 1.0
-
 func clear_hit_stop() -> void:
-	hit_stop_until = 0
-	Engine.time_scale = 1.0
+	player.clock.clear_hit()
 
 func reset_loadout() -> void:
 	clear_hit_stop()
@@ -58,8 +47,8 @@ func reset_loadout() -> void:
 func _physics_process(delta: float) -> void:
 	if player == null:
 		return
-	var active := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless"
-	if active and Input.is_action_just_pressed("swap_weapon"):
+	var controls := player.controls
+	if controls.swap:
 		mode = &"AXE" if mode == &"HAMMER" else &"HAMMER"
 		axe.cancel_attack()
 		throw_charge = 0.0
@@ -68,10 +57,10 @@ func _physics_process(delta: float) -> void:
 		EventBus.weapon_mode_swapped.emit(mode)
 	held_hammer.visible = holding_hammer()
 	axe.visible = mode == &"AXE"
-	aiming = active and mode == &"HAMMER" and Input.is_action_pressed("secondary_action")
+	aiming = controls.aim and mode == &"HAMMER"
 	if aiming and holding_hammer():
 		throw_charge = minf(throw_charge + delta, 1.5)
-	if active and Input.is_action_just_pressed("primary_action"):
+	if controls.attack:
 		if mode == &"HAMMER":
 			if is_instance_valid(hammer):
 				hammer.recall()
@@ -85,7 +74,7 @@ func _physics_process(delta: float) -> void:
 			axe.cleave()
 	if not aiming:
 		throw_charge = 0.0
-	axe.tick(delta, active and mode == &"AXE" and Input.is_action_pressed("secondary_action"))
+	axe.tick(delta, controls.aim and mode == &"AXE")
 
 func aim_target() -> Vector3:
 	var start := player.camera.global_position
@@ -108,10 +97,7 @@ func caught_hammer() -> void:
 	freeze_frame(40)
 
 func freeze_frame(milliseconds: int = 40) -> void:
-	if player.ultimate.active:
-		return
-	Engine.time_scale = 0.05
-	hit_stop_until = maxi(hit_stop_until,Time.get_ticks_msec() + milliseconds)
+	player.clock.hit_stop(milliseconds)
 
 func hammer_target() -> Vector3:
 	var result := aim_target()

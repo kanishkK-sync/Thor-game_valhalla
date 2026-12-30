@@ -208,6 +208,16 @@ func add_airborne_poses() -> void:
 	if not library.get_animation_list().is_empty():
 		animation_player.add_animation_library("Valhalla",library)
 
+const MotionFrame = preload("res://player/motion_frame.gd")
+
+func apply_motion(frame: MotionFrame) -> void:
+	if frame.ability_interrupt or frame.mode == &"RECOVERY":
+		action_remaining = 0
+	elif frame.attack_interrupt:
+		play_action(&"attack",0.42)
+	match_stride(frame.horizontal_speed, 3.0, 8.5)
+	set_motion(frame.locomotion())
+
 func match_stride(horizontal_speed: float, walk_reference: float, run_reference: float) -> void:
 	if not animation_tree:
 		return

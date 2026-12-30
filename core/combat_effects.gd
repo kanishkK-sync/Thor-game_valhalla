@@ -192,7 +192,31 @@ static func impact_debris(parent: Node3D, point: Vector3) -> void:
 	emit_particles(parent,point,true,22)
 	emit_particles(parent,point,false,14)
 
+# Reuse a single world-space burst across dives. The ring covers the same
+# three metre radius and 180 sparks as the original twelve small emitters.
+static func dive_ring(parent: Node3D) -> GPUParticles3D:
+	var particles := make_particles(true, 180)
+	var material := particles.process_material as ParticleProcessMaterial
+	material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	material.emission_ring_axis = Vector3.UP
+	material.emission_ring_height = 0.1
+	material.emission_ring_radius = 3.0
+	material.emission_ring_inner_radius = 2.95
+	particles.top_level = true
+	parent.add_child(particles)
+	particles.global_position = Vector3(0, -300, 0)
+	particles.restart()
+	return particles
+
 static func emit_particles(parent: Node3D, point: Vector3, sparks: bool, count: int) -> void:
+	var particles := make_particles(sparks, count)
+	parent.add_child(particles)
+	particles.global_position = point
+	particles.add_to_group("transient_vfx")
+	particles.finished.connect(particles.queue_free)
+	particles.emitting = true
+
+static func make_particles(sparks: bool, count: int) -> GPUParticles3D:
 	var particles := GPUParticles3D.new()
 	particles.emitting = false
 	particles.amount = count
@@ -239,11 +263,7 @@ static func emit_particles(parent: Node3D, point: Vector3, sparks: bool, count: 
 	surface.set_shader_parameter("metal",sparks and count == 22)
 	chip.material = surface
 	particles.draw_pass_1 = chip
-	parent.add_child(particles)
-	particles.global_position = point
-	particles.add_to_group("transient_vfx")
-	particles.finished.connect(particles.queue_free)
-	particles.emitting = true
+	return particles
 
 static func scorch(parent: Node3D, point: Vector3, diameter: float = 8.0) -> void:
 	if scorch_texture == null:

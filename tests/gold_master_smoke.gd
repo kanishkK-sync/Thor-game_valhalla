@@ -261,6 +261,8 @@ func verify_outcomes() -> void:
 	check(mission.state == Mission.State.PLAYING and player.health == PlayerController.MAX_HEALTH and mission.relays_liberated == 0 and mission.enemies_defeated == 0,"Retry restores health, waves and mission statistics")
 
 func profile_presets() -> void:
+	var viewport := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
 	var initial_skips := audio_skips()
 	mission.spawner.wave = 2
 	for enemy in get_tree().get_nodes_in_group("invaders"):
@@ -274,6 +276,8 @@ func profile_presets() -> void:
 		var antialiasing := get_viewport().msaa_3d == (Viewport.MSAA_2X if preset == 0 else Viewport.MSAA_DISABLED)
 		var distance := is_equal_approx(mission.arena.sun.directional_shadow_max_distance,[80.0,62.0,43.0][preset])
 		check(environmental and antialiasing and distance,"%s applies SSR, SSAO, MSAA and shadow range" % Settings.PRESETS[preset])
+		var cpu := PackedFloat32Array()
+		var gpu := PackedFloat32Array()
 		var times := PackedFloat32Array()
 		var start := Time.get_ticks_usec()
 		var previous := start
@@ -287,9 +291,15 @@ func profile_presets() -> void:
 			var now := Time.get_ticks_usec()
 			times.append((now-previous)/1000.0)
 			previous = now
+			cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport))
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 		times.sort()
-		print("PROFILE %s FPS=%.1f P95_MS=%.1f DRAW_COMPILATIONS=%d" % [
-			Settings.PRESETS[preset],120000000.0/(previous-start),times[113],draw_compiles()-draw_compiles_before])
+		cpu.sort()
+		gpu.sort()
+		print("PROFILE %s RENDER_CPU_P50_MS=%.3f RENDER_GPU_P50_MS=%.3f" % [Settings.PRESETS[preset],cpu[59],gpu[59]])
+		print("PROFILE %s FPS=%.1f P50_MS=%.2f P95_MS=%.2f P99_MS=%.2f DRAW_COMPILATIONS=%d" % [
+			Settings.PRESETS[preset],120000000.0/(previous-start),times[59],times[113],times[118],draw_compiles()-draw_compiles_before])
+	RenderingServer.viewport_set_measure_render_time(viewport, false)
 	check(mission.audio.playback != null and mission.audio.stems.size() == 3,"stacked impacts retain the three live generator stems")
 	check(peak_master_db < -1.0,"overlapping thunder and impact mix keeps sampled Master peak below -1 dB")
 	check(audio_skips() == initial_skips,"no audio generator buffer underruns during the mix stress")

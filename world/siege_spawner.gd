@@ -1,6 +1,9 @@
 class_name SiegeSpawner
 extends Node3D
 ## Bounded escalating waves with a single reset path for enemies and effects.
+# Only a bounded arena may opt in to resetting its own player.
+var reset_player: PlayerController
+var scope: Node
 var wave: int = 0
 var delay: float = 0.0
 var last_count: int = -1
@@ -13,18 +16,26 @@ var spawn_points: Array[Vector3] = [
 	Vector3(-20,3,-25), Vector3(25,1.2,-15), Vector3(0,3,22)]
 
 func _ready() -> void:
+	if not scope:
+		scope = self
 	call_deferred("reset_waves")
 
+func members(group: StringName) -> Array[Node]:
+	var result: Array[Node] = []
+	for node in get_tree().get_nodes_in_group(group):
+		if node == scope or scope.is_ancestor_of(node):
+			result.append(node)
+	return result
+
 func reset_waves() -> void:
-	var player := get_tree().get_first_node_in_group("player") as PlayerController
-	get_tree().call_group("showcase_reset","reset_showcase")
-	if player:
-		player.reset_for_mission()
-	Engine.time_scale = 1.0
-	for prop in get_tree().get_nodes_in_group("destructible_props"):
+	for item in members(&"showcase_reset"):
+		item.reset_showcase()
+	if is_instance_valid(reset_player):
+		reset_player.reset_for_mission()
+	for prop in members(&"destructible_props"):
 		prop.reset_prop()
 	for group in ["invaders", "debris", "plasma", "transient_vfx", "scorch_marks"]:
-		for node in get_tree().get_nodes_in_group(group):
+		for node in members(group):
 			node.remove_from_group(group)
 			node.queue_free()
 	wave = 0
@@ -45,14 +56,14 @@ func start_wave() -> void:
 		unit.position = spawn_points[i]
 		if unit.role == &"WALKER":
 			unit.position = Vector3(0,3.2,32)
-		get_parent().add_child(unit)
+		scope.add_child(unit)
 	last_count = count
 	EventBus.wave_changed.emit(wave, count)
 
 func _physics_process(delta: float) -> void:
-	if final_wave == 0 and Input.is_action_just_pressed("reset_targets"):
+	if reset_player and final_wave == 0 and reset_player.controls.restart:
 		reset_waves()
-	var count := get_tree().get_nodes_in_group("invaders").size()
+	var count := members(&"invaders").size()
 	if count != last_count:
 		last_count = count
 		EventBus.wave_changed.emit(wave, count)
