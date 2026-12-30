@@ -1,0 +1,319 @@
+extends Node
+## Exercise live UI, input, blend graph and Jolt. The route uses no positional shortcuts.
+var game: Node
+var hero: PlayerController
+var failures := 0
+var recording := ""
+var trace: FileAccess
+var last_frame := 0
+var viewport: RID
+var capture := false
+var output := "user://"
+var distance_run := 0.0
+var missing := 0
+var peak_speed := 0.0
+var max_step := 0.0
+var previous := Vector3.ZERO
+var replaying := false
+
+func check(ok: bool, message: String) -> void:
+	print("PASS: " if ok else "FAIL: ",message)
+	failures += int(not ok)
+
+func _ready() -> void:
+	run.call_deferred()
+
+func _process(_delta: float) -> void:
+	if recording.is_empty():
+		return
+	var now := Time.get_ticks_usec()
+	trace.store_csv_line(PackedStringArray([recording,str((now-last_frame)*.001),
+		str(Performance.get_monitor(Performance.TIME_PROCESS)*1000),
+		str(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000),
+		str(RenderingServer.viewport_get_measured_render_time_cpu(viewport)),
+		str(RenderingServer.viewport_get_measured_render_time_gpu(viewport)),
+		str(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)),
+		str(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		str(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
+		str(get_tree().get_node_count()),str(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+		str(game.arena.resident.size()),str(game.arena.activations),str(hero.velocity.length())]))
+	last_frame = now
+
+func _physics_process(_delta: float) -> void:
+	# Only the automated route may resume after a desktop focus change.
+	if replaying and get_tree().paused:
+		print("QUAY_FOCUS pause at ",hero.global_position)
+		check(game.pause_menu.root.visible and Engine.time_scale==1.0,"focus pause before replay resume")
+		game.resume()
+	if not recording.begins_with("flight"):
+		return
+	var p := hero.global_position
+	var step := p.distance_to(previous)
+	max_step = maxf(step,max_step)
+	previous = p
+	distance_run += step
+	if hero.flying:
+		peak_speed = maxf(peak_speed,hero.velocity.length())
+	if not game.arena.resident.has(roundi(p.z/108.0)):
+		missing += 1
+
+func start(label: String) -> void:
+	recording = label
+	last_frame = Time.get_ticks_usec()
+	previous = hero.global_position
+
+func ticks(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+func frames(count: int) -> void:
+	for i in count:
+		await get_tree().process_frame
+
+func photo(label: String) -> void:
+	if not capture:
+		return
+	await RenderingServer.frame_post_draw
+	var err := get_viewport().get_texture().get_image().save_png(output.path_join(label+".png"))
+	check(err==OK,"capture "+label)
+
+func press(label: String) -> void:
+	for button: Button in game.title.find_children("*","Button",true,false):
+		if button.text==label and button.is_visible_in_tree():
+			button.pressed.emit()
+			return
+	check(false,"button "+label)
+
+func run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--output="):
+			output = arg.trim_prefix("--output=")
+		if arg=="--capture":
+			capture = true
+	viewport = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport,true)
+	trace = FileAccess.open(output.path_join("quay.csv"),FileAccess.WRITE)
+	if not trace:
+		push_error("No writable trace path")
+		get_tree().quit(1)
+		return
+	var notices := FileAccess.open(output.path_join("Godot-notices.txt"),FileAccess.WRITE)
+	notices.store_line(Engine.get_license_text())
+	notices.store_line(JSON.stringify(Engine.get_copyright_info(),"  "))
+	var license_texts := Engine.get_license_info()
+	for key in license_texts:
+		notices.store_line(key+"\n"+license_texts[key])
+	notices.close()
+	trace.store_line("phase,frame_ms,process_ms,physics_ms,render_cpu_ms,render_gpu_ms,renderer_bytes,draw_calls,objects,nodes,resources,cells,activations,speed")
+	game = preload("res://core/breakwater.tscn").instantiate()
+	add_child(game)
+	hero = game.player
+	# Replay virtual actions without letting foreground key events steer the route.
+	for action in InputMap.get_actions():
+		if not String(action).begins_with("ui_"):
+			InputMap.action_erase_events(action)
+	hero.set_process_unhandled_input(false)
+	DisplayServer.window_set_title("Project Valhalla   /   Automated flight test")
+	await frames(50)
+	check(game.in_title and get_tree().paused and game.shot.current,"live rooftop title")
+	check(hero.imported_hero != null and AssetLibrary.hero_diagnostic("kestrel",hero.imported_hero).is_empty(),"Kestrel imported")
+	check(AssetLibrary.paths.keys()==["kestrel"],"no legacy model scans")
+	var expected := ["idle","walk","run","sprint","hover","flight","ascent","dive","fall",
+		"jump","launch","brake","land","impact","attack","left","right"]
+	var seen := {}
+	for key in expected:
+		var clip: StringName = hero.imported_hero.clips.get(key,&"")
+		check(not clip.is_empty() and not seen.has(clip) and hero.imported_hero.animation_player.has_animation(clip),"distinct suit action "+key)
+		seen[clip] = true
+	await photo("title")
+	game.title.root.hide()
+	await frames(3)
+	await photo("portrait")
+	game.title.root.show()
+	press("Settings")
+	await frames(6)
+	await photo("settings")
+	press("Display and camera")
+	await frames(6)
+	await photo("display")
+	await verify_preferences()
+	press("Back")
+	press("Back")
+	press("Explore")
+	await ticks(65)
+	check(hero.is_on_floor() and hero.camera.current and not get_tree().paused,"title to street")
+	check(get_tree().get_node_count_in_group("invaders")==0,"no harbor population")
+	await photo("street")
+	game.pause()
+	await frames(4)
+	await photo("pause")
+	check(get_tree().paused and game.pause_menu.root.visible,"pause owns the session")
+	game.resume()
+	check(not get_tree().paused and hero.camera.current,"resume returns to follow")
+	replaying = true
+	if "--quick" in OS.get_cmdline_user_args():
+		await finish()
+		return
+	start("street")
+	await frames(135)
+	recording = ""
+	var bone := hero.imported_hero.skeleton
+	var hand := bone.find_bone("Hand.R")
+	var at_rest := bone.get_bone_global_pose(hand)
+	Input.action_press("move_forward")
+	await ticks(22)
+	check(hero.imported_hero.current_state==&"run" or hero.imported_hero.current_state==&"walk","moving animation")
+	Input.action_press("sprint")
+	await ticks(32)
+	check(hero.imported_hero.playback.get_current_node()==&"sprint","sprint in AnimationTree")
+	check(at_rest.origin.distance_to(bone.get_bone_global_pose(hand).origin)>.03,"hand moved during playback")
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	await ticks(25)
+	await launch(.58)
+	await ticks(125)
+	check(hero.flying and hero.velocity.length()>47 and hero.imported_hero.playback.get_current_node()==&"ascent","powered climb")
+	await photo("ascent")
+	hero.look(Vector2(0,-hero.pivot.rotation.x))
+	await ticks(57)
+	check(hero.imported_hero.playback.get_current_node()==&"flight","bank to level flight")
+	await photo("flight")
+	Input.action_release("sprint")
+	Input.action_press("jump")
+	await ticks(68)
+	Input.action_release("jump")
+	check(hero.mode==hero.Mode.HOVER and hero.motion.horizontal_speed<1,"precision air brake")
+	Input.action_press("slam_dive")
+	await ticks(2)
+	Input.action_release("slam_dive")
+	await ticks(10)
+	check(hero.diving and hero.imported_hero.current_state==&"dive","dive animation interrupt")
+	Input.action_press("jump")
+	await ticks(6)
+	Input.action_release("jump")
+	check(hero.mode==hero.Mode.HOVER and hero.velocity.y>=-1.51,"abort dive without impact")
+	await launch(.66)
+	await ticks(96)
+	hero.look(Vector2(0,-hero.pivot.rotation.x))
+	await ticks(36)
+	Input.action_release("sprint")
+	Input.action_press("jump")
+	await ticks(55)
+	hero.look(Vector2(.42,-.47))
+	await frames(26)
+	await photo("skyline")
+	start("skyline")
+	await frames(125)
+	recording = ""
+	Input.action_release("jump")
+	var laps := 0
+	var soak := "--soak" in OS.get_cmdline_user_args()
+	var begin := Time.get_ticks_msec()
+	while true:
+		await fly_to(-3)
+		await fly_to(1)
+		laps += 1
+		trace.flush()
+		print("QUAY_LAP ",laps," nodes=",get_tree().get_node_count()," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)," orphans=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)," cells=",game.arena.resident.size())
+		if failures or (not soak and laps>=2) or Time.get_ticks_msec()-begin>=600000:
+			break
+	check(game.arena.activations>7 and game.arena.evictions>=3,"streamed strips reactivated")
+	check(game.arena.resident.size()<=5 and missing==0,"bounded working set and no absent local strip")
+	check(max_step<1.05 and peak_speed>=47.8,"continuous motion at cruise speed")
+	print("QUAY_ROUTE metres=",distance_run," peak_speed=",peak_speed," step=",max_step," missing=",missing," adds=",game.arena.activations," evictions=",game.arena.evictions," worst_activate_us=",game.arena.worst_activation_us)
+	var roof := hero.global_position
+	print("QUAY_ANCHOR ",hero.recovery.anchor.origin," expected=",roof," paused=",get_tree().paused)
+	check(hero.recovery.anchor.origin.distance_to(roof)<.12,"last static roof remembered")
+	hero.global_position.y = -40
+	await ticks(3)
+	print("QUAY_RECOVERED ",hero.global_position," mode=",hero.mode)
+	check(hero.global_position.distance_to(roof)<.3,"last rooftop recovery")
+	await finish()
+
+func launch(pitch: float) -> void:
+	hero.look(Vector2(0,pitch-hero.pivot.rotation.x))
+	if hero.is_on_floor():
+		Input.action_press("jump")
+		await ticks(2)
+		Input.action_release("jump")
+	Input.action_press("sprint")
+	await ticks(2)
+
+func verify_preferences() -> void:
+	var stored: String = Settings.settings_path
+	Settings.settings_path = "user://quay_test_%d.cfg" % OS.get_process_id()
+	var slider := game.title.root.find_child("fov",true,false) as HSlider
+	var reflections := game.title.root.find_child("reflections",true,false) as OptionButton
+	slider.value = 83
+	reflections.item_selected.emit(1)
+	Settings.set_preference("sfx",.48)
+	Settings.set_preference("shadows",2)
+	Settings.set_preference("scale",1)
+	Settings.set_preference("effects",1)
+	Settings.set_preference("shake",0.0)
+	press("Save settings")
+	Settings.load_settings()
+	check(Settings.values.fov==83 and Settings.values.shake==0.0 and is_equal_approx(Settings.values.sfx,.48),"saved camera and audio settings")
+	check(not game.arena.environment.ssr_enabled and not game.arena.environment.volumetric_fog_enabled and game.arena.sun.directional_shadow_max_distance==105 and is_equal_approx(get_viewport().scaling_3d_scale,.75),"display overrides applied")
+	Settings.set_preference("fov",INF)
+	Settings.set_preference("reflections",999)
+	check(Settings.values.fov==75 and Settings.values.reflections==0,"invalid display settings rejected")
+	DirAccess.remove_absolute(Settings.settings_path)
+	Settings.settings_path = stored
+	Settings.load_settings()
+	await frames(20)
+
+func fly_to(id: int) -> void:
+	var goal := Vector3(-26,28.8,id*108-23)
+	# Vertical clearance before turning over the next cornice.
+	if hero.is_on_floor():
+		hero.look(Vector2(-hero.rotation.y,0))
+		await launch(1.23)
+		await ticks(59)
+	else:
+		Input.action_press("sprint")
+	start("flight_out" if id<0 else "flight_return")
+	for i in 800:
+		var diff := goal-hero.global_position
+		var horizontal := Vector2(diff.x,diff.z).length()
+		if horizontal<1.85:
+			break
+		var heading := atan2(-diff.x,-diff.z)
+		var pitch := clampf((65-hero.global_position.y)*.028,-.15,.32)
+		hero.look(Vector2(angle_difference(hero.rotation.y,heading),pitch-hero.pivot.rotation.x))
+		await ticks(1)
+	Input.action_release("sprint")
+	var from := goal+Vector3.UP*32
+	var hit := hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,goal-Vector3.UP,1))
+	check(not hit.is_empty() and absf(hit.position.y-goal.y)<.08,"Jolt roof support ready before dive")
+	Input.action_press("slam_dive")
+	await ticks(2)
+	Input.action_release("slam_dive")
+	for i in 165:
+		if hero.motion.landing:
+			break
+		await ticks(1)
+	recording = ""
+	print("QUAY_CONTACT ",goal," actual=",hero.global_position)
+	check(hero.motion.landing and hero.global_position.distance_to(goal)<2.1,"rooftop landing "+str(id))
+	check(hero.imported_hero.current_state==&"impact","heavy landing triggered")
+	await ticks(12)
+	if capture:
+		await photo("impact" if id<0 else "return")
+	await ticks(40)
+	check(hero.is_on_floor() and hero.imported_hero.current_state==&"idle","settled rooftop pose")
+	if capture and id<0:
+		await photo("roof")
+		capture = false
+	start("roof")
+	await frames(90)
+	recording = ""
+
+func finish() -> void:
+	replaying = false
+	trace.close()
+	RenderingServer.viewport_set_measure_render_time(viewport,false)
+	game.audio.stop_audio()
+	await get_tree().create_timer(.2,true,false,true).timeout
+	print("QUAY_FAILURES=",failures)
+	get_tree().quit(int(failures>0))

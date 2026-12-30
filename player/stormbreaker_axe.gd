@@ -19,7 +19,7 @@ var finisher_fired: bool = false
 
 func setup(owner_manager: WeaponManager) -> void:
 	manager = owner_manager
-	var custom := AssetLibrary.equipment("custom_stormbreaker")
+	var custom := AssetLibrary.equipment("custom_stormbreaker") if manager.player.hero_asset != "kestrel" else null
 	# Cant the held model away from the face, without rotating the gameplay socket.
 	if custom:
 		custom.rotation_degrees = Vector3(-38,0,-31)

@@ -4,6 +4,7 @@ const PauseMenu = preload("res://ui/pause_menu.gd")
 const EXPLORE := "res://core/exploration.tscn"
 const TITLE := "res://core/mission.tscn"
 var pause_menu := PauseMenu.new()
+@export var title_path := TITLE
 var leaving := false
 @onready var arena := $CoastalArena
 @onready var player: PlayerController = arena.get_node("Player")
@@ -14,9 +15,11 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	get_window().close_requested.connect(quit_game)
 	add_child(pause_menu)
-	pause_menu.title_requested.connect(switch_session.bind(TITLE))
+	pause_menu.title_requested.connect(switch_session.bind(title_path))
 	pause_menu.quit_requested.connect(quit_game)
-	player.view.terrain = arena.get_node("CoastalLandscape").terrain
+	var coast := arena.get_node_or_null("CoastalLandscape")
+	if coast:
+		player.view.terrain = coast.terrain
 
 func switch_session(path: String) -> void:
 	if leaving:

@@ -96,6 +96,7 @@ def main():
             if scene in ('gold_master_smoke', 'session_switch'):
                 command += ['--', '--capture']
             check(scene, command, count, markers.get(scene, ''))
+        check('kestrel_rig', base + ['res://tests/rig_smoke.tscn', '--', '--kestrel'], 65, 'RIG_FAILURES=0')
         if args.release:
             exe = run / 'Valhalla.exe'
             check('export', [godot, '--headless', '--path', root, '--export-release', 'Windows Desktop', exe])
@@ -111,8 +112,10 @@ def main():
             filters = preset.read_bytes()
             package = root / 'build/route.exe'
             try:
-                config.write_bytes(settings.replace(b'res://core/mission.tscn', b'res://tests/exploration_smoke.tscn'))
-                preset.write_bytes(filters.replace(b'tests/*,', b''))
+                config.write_bytes(settings.replace(b'res://core/breakwater.tscn', b'res://tests/exploration_smoke.tscn'))
+                # Only this temporary, internal regression fixture uses the legacy imports.
+                preset.write_bytes(filters.replace(b'tests/*,', b'').replace(
+                    b'assets/models/*,assets/textures/imported/*,', b''))
                 check('export_route', [godot, '--headless', '--path', root, '--export-release', 'Windows Desktop', package])
                 # Isolate package startup from the editor's user settings and shader cache.
                 env['APPDATA'] = str(Path(temp) / 'release-profile')

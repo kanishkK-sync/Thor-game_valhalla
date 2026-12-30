@@ -1,14 +1,15 @@
 extends "res://core/player_session.gd"
 ## The player and world live for the entire free-roam session.
 const START := Vector3(37,2,0)
+@export var entry_point := START
 
 func _ready() -> void:
 	super()
 	player.recovery.exploration = true
 	# The solid plaza has no accessible space underneath. The coast can dip below sea level.
 	player.recovery.floor_bounds = AABB(Vector3(-99,-18,-99), Vector3(198,17.5,198))
-	player.recovery.anchor = Transform3D(Basis.IDENTITY, START)
-	player.global_position = START
+	player.recovery.anchor = Transform3D(Basis.IDENTITY, entry_point)
+	player.global_position = entry_point
 	player.view.follow()
 	# Prepare the same shader variants and decal textures as the harbor title.
 	CombatEffects.shockwave(arena, Vector3(0,-300,0))

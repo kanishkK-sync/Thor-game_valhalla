@@ -28,7 +28,14 @@ func launch(owner_manager: WeaponManager, origin: Vector3, target: Vector3, powe
 	global_position = origin
 	direction = (target - origin).normalized()
 	charge = power
-	visual = create_visual()
+	if manager.player.hero_asset == "kestrel":
+		visual = Node3D.new()
+		var disc := TorusMesh.new()
+		disc.inner_radius = 0.13
+		disc.outer_radius = 0.24
+		ProceduralGeometry.mesh(visual,disc,CombatEffects.material(Color(1,0.38,0.07),2.0))
+	else:
+		visual = create_visual()
 	add_child(visual)
 	lightning_trail = CombatEffects.trail(self)
 	sweep.radius = 0.22

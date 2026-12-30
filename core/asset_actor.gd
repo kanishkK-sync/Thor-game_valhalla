@@ -72,6 +72,9 @@ func bind(model: Node3D) -> void:
 			grip = Vector3(0.012,-0.086,-0.032)
 		socket = bone_mount(["righthand","handr","wristr"],"WeaponSocket",grip)
 		back_socket = bone_mount(["upperchest","chest","spine2","spine02","torso"],"CapeSocket",Vector3(0,0.16,0.18))
+		if asset_key == "kestrel":
+			socket = bone_mount(["weaponsocketr"],"Grip",Vector3.ZERO)
+			back_socket = bone_mount(["capesocket"],"Harness",Vector3.ZERO)
 	if players.is_empty():
 		return
 	animation_player = players[0] as AnimationPlayer
@@ -92,13 +95,22 @@ func bind(model: Node3D) -> void:
 	var machine := AnimationNodeStateMachine.new()
 	if asset_key == "hero":
 		aliases["idle"] = ["idlesword","idle","idleneutral"]
+	if asset_key == "kestrel":
+		aliases = {
+			"idle":["heroidleloop"], "walk":["herowalkfwdloop"], "run":["herorunfwdloop"],
+			"sprint":["herosprintloop"], "hover":["herohoverloop"], "flight":["heroflightloop"],
+			"ascent":["heroascentloop"], "dive":["herodiveloop"], "fall":["herofallloop"],
+			"jump":["herojumpstartonce"], "launch":["heroflightstartonce"], "brake":["herobrakeonce"],
+			"land":["herolandlightonce"], "impact":["herolandheavyonce"], "attack":["heroattackonce"],
+			"left":["heroflightturnleftloop"], "right":["heroflightturnrightloop"]}
 	for state: String in aliases:
 		var clip := match_clip(aliases[state])
 		if clip == &"":
 			continue
 		var source := animation_player.get_animation(clip)
 		# This actor owns its AnimationLibrary, while mesh/material resources stay shared.
-		source.loop_mode = Animation.LOOP_NONE if state in ["attack","stagger","death"] else Animation.LOOP_LINEAR
+		if asset_key != "kestrel":
+			source.loop_mode = Animation.LOOP_NONE if state in ["attack","stagger","death"] else Animation.LOOP_LINEAR
 		var animation := AnimationNodeAnimation.new()
 		animation.animation = clip
 		if state in ["walk","run"]:
@@ -121,6 +133,8 @@ func bind(model: Node3D) -> void:
 			if from != to:
 				var transition := AnimationNodeStateMachineTransition.new()
 				transition.xfade_time = 0.14 if to in ["attack","attack_repeat","stagger"] else 0.2
+				if asset_key == "kestrel":
+					transition.xfade_time = 0.09 if to in ["jump","dive","impact","land","attack"] else 0.16
 				machine.add_transition(from,to,transition)
 	if clips.is_empty():
 		return
@@ -211,12 +225,56 @@ func add_airborne_poses() -> void:
 const MotionFrame = preload("res://player/motion_frame.gd")
 
 func apply_motion(frame: MotionFrame) -> void:
+	if asset_key == "kestrel":
+		flight_suit_motion(frame)
+		return
 	if frame.ability_interrupt or frame.mode == &"RECOVERY":
 		action_remaining = 0
 	elif frame.attack_interrupt:
 		play_action(&"attack",0.42)
 	match_stride(frame.horizontal_speed, 3.0, 8.5)
 	set_motion(frame.locomotion())
+
+var last_mode: StringName
+var bank_response := 0.0
+
+func flight_suit_motion(frame: MotionFrame) -> void:
+	var desired := frame.locomotion()
+	var flight := frame.mode == &"FLIGHT"
+	var dt := get_physics_process_delta_time()
+	bank_response = lerpf(bank_response,clampf(frame.turn_rate,-4.0,4.0) if flight else 0.0,1-exp(-dt*7))
+	match_stride(frame.horizontal_speed,2.0,5.8)
+	if flight:
+		if frame.vertical_velocity > 25:
+			desired = &"ascent"
+		elif absf(bank_response) > (0.38 if current_state in [&"left",&"right"] else 0.85):
+			desired = &"left" if bank_response > 0 else &"right"
+	elif frame.mode == &"DIVE":
+		desired = &"dive"
+	elif frame.mode == &"AIRBORNE":
+		desired = &"fall"
+	elif frame.grounded and frame.horizontal_speed > 9.5:
+		desired = &"sprint"
+	if frame.ability_interrupt or frame.mode == &"RECOVERY":
+		action_remaining = 0
+		bank_response = 0
+	elif frame.attack_interrupt:
+		play_action(&"attack",0.42)
+	elif frame.landing:
+		var heavy := last_mode == &"DIVE" or frame.impact_speed > 20
+		play_action(&"impact" if heavy else &"land",0.52 if heavy else 0.27)
+	elif frame.takeoff:
+		play_action(&"launch",0.58)
+	elif frame.jump:
+		play_action(&"jump",0.38)
+	elif last_mode == &"FLIGHT" and frame.mode in [&"AIRBORNE",&"HOVER"]:
+		play_action(&"brake",0.34)
+	elif current_state != &"attack" and (frame.mode == &"DIVE" or
+			(current_state in [&"land",&"impact"] and frame.horizontal_speed > 1.0) or
+			(current_state == &"jump" and frame.mode == &"HOVER")):
+		action_remaining = 0
+	last_mode = frame.mode
+	set_motion(desired)
 
 func match_stride(horizontal_speed: float, walk_reference: float, run_reference: float) -> void:
 	if not animation_tree:

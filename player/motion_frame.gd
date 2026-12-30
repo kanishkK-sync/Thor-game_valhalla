@@ -10,6 +10,7 @@ var facing := Vector3.FORWARD
 var jump := false
 var takeoff := false
 var landing := false
+var impact_speed := 0.0
 var attack_interrupt := false
 var ability_interrupt := false
 

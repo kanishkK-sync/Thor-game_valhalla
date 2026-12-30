@@ -16,6 +16,7 @@ const CONTROLS := [
 ]
 
 var exploration := false
+var flight_suit := false
 var root: Control
 var panel: PanelContainer
 var body: VBoxContainer
@@ -55,7 +56,7 @@ func box(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(width)
-	style.set_corner_radius_all(5)
+	style.set_corner_radius_all(1)
 	style.content_margin_left = 18
 	style.content_margin_right = 18
 	return style
@@ -143,6 +144,19 @@ func controls_card(back: Callable) -> void:
 	grid.add_theme_constant_override("v_separation",10)
 	content.add_child(grid)
 	for pair in CONTROLS:
+		if flight_suit:
+			var guide := {
+				"SHIFT":"Sprint on foot / powered flight in air",
+				"SPACE":"Jump twice / hold to brake and hover",
+				"C  /  CTRL":"Dive / tap Space to pull out",
+				"LEFT CLICK":"Throw or recall disc / axe cleave",
+				"RIGHT CLICK":"Charge disc / sustain beam",
+				"X  /  F":"Sky strike at full charge",
+				"M  /  H":"Mute or restore audio"}
+			if guide.has(pair[0]):
+				label(grid,"M" if pair[0]=="M  /  H" else pair[0],18,ICE)
+				label(grid,guide[pair[0]],20)
+				continue
 		if exploration and pair[0] == "ESC  /  R":
 			label(grid,"ESC",18,ICE)
 			label(grid,"Pause",20)
@@ -159,10 +173,12 @@ func settings_card(back: Callable) -> void:
 	var presets := OptionButton.new()
 	presets.name = "GraphicsPreset"
 	presets.custom_minimum_size = Vector2(270,46)
-	for preset in Settings.PRESETS:
+	for preset in (["High","Balanced","Low","Ultra"] if flight_suit else Settings.PRESETS):
 		presets.add_item(preset)
-	presets.select(Settings.values.graphics_preset)
-	presets.item_selected.connect(func(index: int): change_setting("graphics_preset",index))
+	presets.select(3 if flight_suit and Settings.values.ultra else Settings.values.graphics_preset)
+	presets.item_selected.connect(func(index: int):
+		change_setting("ultra",index==3)
+		change_setting("graphics_preset",0 if index==3 else index))
 	row.add_child(presets)
 	slider("Mouse sensitivity","sensitivity",0.25,3.0,0.05, "%.2f×")
 	row = setting_row("Invert Y")
@@ -174,6 +190,8 @@ func settings_card(back: Callable) -> void:
 	slider("Master volume","master",0.0,1.0,0.01,"%d%%")
 	slider("SFX volume","sfx",0.0,1.0,0.01,"%d%%")
 	slider("Music volume","music",0.0,1.0,0.01,"%d%%")
+	if flight_suit:
+		button(content,"Display and camera",display_card.bind(back))
 	status = label(content,"Changes preview live.",18,MUTED)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation",12)
@@ -181,6 +199,33 @@ func settings_card(back: Callable) -> void:
 	button(actions,"Save settings",func(): save_preferences(true),true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button(actions,"Back",back).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	presets.grab_focus()
+
+func display_card(back: Callable) -> void:
+	var content := build(&"display")
+	label(content,"Display and camera",40)
+	rule(content)
+	var labels := {"window":"Window mode and size","scale":"3D resolution scale","shadows":"Shadow range",
+		"reflections":"Reflections","effects":"Atmospheric effects","texture_filter":"Suit texture filtering"}
+	for key: String in Settings.DISPLAY:
+		var row := setting_row(labels[key])
+		var options := OptionButton.new()
+		options.name = key
+		options.custom_minimum_size = Vector2(293,44)
+		for option in Settings.DISPLAY[key]:
+			options.add_item(option)
+		options.select(Settings.values[key])
+		options.item_selected.connect(display_changed.bind(key))
+		row.add_child(options)
+		if key=="window":
+			options.grab_focus()
+	slider("Field of view","fov",60,90,1,"%d°")
+	slider("Camera shake","shake",0,1,.05,"%d%%")
+	status = label(content,"Individual choices override the graphics preset.",18,MUTED)
+	button(content,"Save settings",func(): save_preferences(true),true)
+	button(content,"Back",settings_card.bind(back))
+
+func display_changed(index: int, key: String) -> void:
+	change_setting(key,index)
 
 func setting_row(caption: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -199,7 +244,7 @@ func slider(caption: String, key: String, low: float, high: float, step: float, 
 	bar.step = step
 	bar.value = Settings.values[key]
 	row.add_child(bar)
-	var multiplier := 1.0 if key == "sensitivity" else 100.0
+	var multiplier := 1.0 if key in ["sensitivity","fov"] else 100.0
 	var readout := label(row,format % (bar.value * multiplier),18,ICE)
 	readout.custom_minimum_size.x = 78
 	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

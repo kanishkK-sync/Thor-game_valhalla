@@ -14,7 +14,7 @@ func setup(owner_player: PlayerController) -> void:
 	player = owner_player
 	storm = StormManager.new()
 	add_child(storm)
-	held_hammer = MjolnirProjectile.create_visual()
+	held_hammer = Node3D.new() if player.hero_asset == "kestrel" else MjolnirProjectile.create_visual()
 	if held_hammer.scene_file_path == AssetLibrary.paths.get("custom_mjolnir","-"):
 		held_hammer.rotation_degrees = Vector3(-24,0,-24)
 	player.hand.add_child(held_hammer)

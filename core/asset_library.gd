@@ -47,7 +47,14 @@ static func hero_diagnostic(key: String, actor: AssetActor) -> String:
 	return ""
 
 static func instantiate(key: String, parent: Node3D) -> AssetActor:
-	scan()
+	if key == "kestrel":
+		if not scenes.has(key):
+			var path := "res://assets/character/Kestrel.glb"
+			if ResourceLoader.exists(path):
+				scenes[key] = load(path)
+				paths[key] = path
+	else:
+		scan()
 	if not scenes.has(key):
 		return null
 	var actor := AssetActor.new()
@@ -61,6 +68,22 @@ static func instantiate(key: String, parent: Node3D) -> AssetActor:
 		actor.queue_free()
 		return null
 	actor.add_child(model)
+	if key == "kestrel":
+		# Authored in metres and already facing -Z. No bounding-box fit or legacy flip.
+		for mesh in model.find_children("*","MeshInstance3D",true,false):
+			mesh.layers = 2
+			mesh.extra_cull_margin = 1.4
+		polish_surfaces(model,key)
+		var materials := []
+		for part in model.find_children("*","MeshInstance3D",true,false):
+			for i in part.mesh.get_surface_count():
+				var coating := part.get_active_material(i) as StandardMaterial3D
+				if coating:
+					materials.append(coating)
+		actor.set_meta("finishes",materials)
+		actor.model_bounds = actor.bounds_of(model)
+		actor.bind(model)
+		return actor
 	polish_surfaces(model,key)
 	# These supplied character packs face +Z; gameplay and weapons face -Z.
 	if key != "car" and key != "container":
@@ -91,7 +114,7 @@ static func polish_surfaces(model: Node3D, key: String) -> void:
 				var surface := source.duplicate() as StandardMaterial3D
 				surface.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 				var metal := source.metallic > 0.5 or "metal" in source.resource_name.to_lower() or "gold" in source.resource_name.to_lower()
-				if metal and key == "hero":
+				if metal and key in ["hero","kestrel"]:
 					surface.metallic = 0.84
 					surface.roughness = 0.34
 					surface.clearcoat_enabled = true
@@ -104,7 +127,7 @@ static func polish_surfaces(model: Node3D, key: String) -> void:
 					metal = not wheel
 					surface.metallic = 0.48 if metal else 0.02
 					surface.roughness = 0.3 if metal else 0.75
-				if metal and (key == "hero" or key == "car"):
+				if metal and key in ["hero","car","kestrel"]:
 					if not brushed_normal:
 						var image := Image.create(128,128,false,Image.FORMAT_RGB8)
 						var finish := Image.create(128,128,false,Image.FORMAT_RGB8)

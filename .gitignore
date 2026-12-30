@@ -20,3 +20,5 @@
 # OS metadata
 Thumbs.db
 .DS_Store
+__pycache__/
+*.blend1

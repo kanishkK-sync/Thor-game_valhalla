@@ -96,9 +96,9 @@ func _ready() -> void:
 			hand = Node3D.new()
 			imported_hero.add_child(hand)
 			hand.position = Vector3(0.5,1.0,-0.1)
-		if imported_hero.back_socket:
+		if imported_hero.back_socket and hero_asset != "kestrel":
 			hero.attach_cape(imported_hero.back_socket)
-	var shield := AssetLibrary.equipment("sakaaran_shield")
+	var shield := AssetLibrary.equipment("sakaaran_shield") if hero_asset != "kestrel" else null
 	if shield:
 		var mount: Node3D
 		if imported_hero and imported_hero.skeleton:
@@ -179,6 +179,7 @@ func reset_traversal() -> void:
 	motion.jump = false
 	motion.takeoff = false
 	motion.landing = false
+	motion.impact_speed = 0.0
 	motion.attack_interrupt = true
 	motion.ability_interrupt = true
 	motion.update(self, &"RECOVERY", 0.0)
@@ -207,9 +208,13 @@ func aim_direction() -> Vector3:
 func next_mode(grounded: bool) -> Mode:
 	if grounded:
 		return Mode.AIRBORNE if motion.jump else Mode.GROUNDED
+	if recovery.exploration and diving and controls.jump and not controls.dive:
+		return Mode.FLIGHT if controls.fly else Mode.HOVER
+	if hero_asset == "kestrel" and flying and not controls.fly and controls.hover and not controls.dive:
+		return Mode.HOVER
 	if diving or controls.dive:
 		return Mode.DIVE
-	if controls.fly and weapons.holding_hammer():
+	if controls.fly and (hero_asset == "kestrel" or weapons.holding_hammer()):
 		return Mode.FLIGHT
 	if controls.hover and velocity.y <= 0 and not motion.jump:
 		return Mode.HOVER
@@ -230,13 +235,15 @@ func _physics_process(delta: float) -> void:
 	var grounded := is_on_floor() and mode != Mode.RECOVERY
 	if grounded:
 		jumps = 0
-	motion.jump = controls.jump and jumps < 2 and not diving and not (controls.dive and not grounded)
+	motion.jump = controls.jump and jumps < 2 and not diving and not (controls.dive and not grounded) and not (hero_asset=="kestrel" and flying)
 	if motion.jump:
 		velocity.y = 9.5
 		jumps += 1
 	var previous_mode := mode
 	mode = next_mode(grounded)
 	motion.takeoff = mode == Mode.FLIGHT and previous_mode != mode
+	if previous_mode == Mode.DIVE and not diving and not grounded:
+		velocity.y = maxf(velocity.y,-1.5)
 	match mode:
 		Mode.DIVE:
 			velocity = Vector3(0, -55, 0)
@@ -245,11 +252,15 @@ func _physics_process(delta: float) -> void:
 		_:
 			var direction := global_basis * Vector3(controls.move.x, 0, controls.move.y)
 			var speed := 11.0 if controls.sprint else 7.0
-			velocity.x = move_toward(velocity.x, direction.x * speed, 35.0 * delta)
-			velocity.z = move_toward(velocity.z, direction.z * speed, 35.0 * delta)
+			# Holding hover brakes in about half a second even at full flight speed.
+			var brake := 95.0 if recovery.exploration and mode == Mode.HOVER else 35.0
+			velocity.x = move_toward(velocity.x, direction.x * speed, brake * delta)
+			velocity.z = move_toward(velocity.z, direction.z * speed, brake * delta)
 			velocity.y -= 24.0 * delta
 			if mode == Mode.HOVER:
 				velocity.y = maxf(velocity.y, -1.5)
+				if hero_asset=="kestrel" and previous_mode==Mode.FLIGHT:
+					velocity.y = minf(velocity.y,0)
 	var fall_speed := -velocity.y
 	if not flying and not diving:
 		velocity += combat_lunge
@@ -264,6 +275,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var was_diving := diving
 	motion.landing = not grounded and is_on_floor()
+	motion.impact_speed = maxf(0,fall_speed) if motion.landing else 0.0
 	if motion.landing:
 		mode = Mode.LANDING
 	elif mode == Mode.GROUNDED and not is_on_floor():
@@ -295,7 +307,7 @@ func _physics_process(delta: float) -> void:
 	var attacking := weapons.axe.attacking
 	motion.attack_interrupt = (attacking and (not was_attacking or weapons.axe.elapsed < last_attack_elapsed)) or (weapons.mode == &"HAMMER" and controls.attack)
 	if imported_hero:
-		imported_hero.rotation.z = bank
+		imported_hero.rotation.z = bank * (0.25 if hero_asset == "kestrel" else 1.0)
 		if motion.attack_interrupt and weight:
 			weight.strike(-1.0 if attacking and weapons.axe.combo%2 == 0 else 1.0)
 		was_attacking = attacking
@@ -330,9 +342,11 @@ func update_camera(delta: float) -> void:
 	camera_lag = camera_lag.lerp(desired_lag, 1.0-exp(-delta*6.0))
 	recoil_velocity += (-recoil*110.0-recoil_velocity*20.0)*delta
 	recoil += recoil_velocity*delta
-	camera.rotation = recoil + Vector3(sin(camera_clock*1.7)*0.0015, sin(camera_clock*1.1)*0.001, bank*0.28)
-	var target_fov := lerpf(75.0,92.0,clampf(velocity.length()/FLIGHT_SPEED,0,1)) if flying else (65.0 if weapons.aiming else 75.0)
+	var comfort: float = Settings.values.shake if hero_asset=="kestrel" else 1.0
+	camera.rotation = (recoil + Vector3(sin(camera_clock*1.7)*0.0015, sin(camera_clock*1.1)*0.001, bank*0.28))*comfort
+	var base: float = Settings.values.fov if hero_asset=="kestrel" else 75.0
+	var target_fov := lerpf(base,minf(base+17,100),clampf(velocity.length()/FLIGHT_SPEED,0,1)) if flying else (base-10 if weapons.aiming else base)
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-delta*5.0))
 	shake = move_toward(shake,0.0,delta)
-	var offset := Vector3(0.65 + sin(camera_clock*47)*shake*0.12,sin(camera_clock*59)*shake*0.1,4.5)
+	var offset := Vector3(0.65 + sin(camera_clock*47)*shake*0.12*comfort,sin(camera_clock*59)*shake*0.1*comfort,4.5)
 	camera.global_position = clear_camera_path(pivot.to_global(offset + camera_lag))

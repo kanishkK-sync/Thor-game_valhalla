@@ -4,9 +4,19 @@ signal changed
 
 const SETTINGS_FILE := "user://valhalla_settings.cfg"
 const PRESETS := ["High", "Balanced", "Performance"]
+const DISPLAY := {
+	"window":["Launch default","1280 × 720 window","1600 × 900 window","1920 × 1080 window","Borderless fullscreen"],
+	"scale":["Preset","75%","90%","100%"],
+	"shadows":["Preset","Short","Extended"],
+	"reflections":["Preset","Sky only","Screen space"],
+	"effects":["Preset","Light","Full"],
+	"texture_filter":["Anisotropic","Trilinear"]
+}
 const DEFAULTS := {
 	"graphics_preset": 1, "sensitivity": 1.0, "invert_y": false,
-	"master": 1.0, "sfx": 1.0, "music": 1.0
+	"master": 1.0, "sfx": 1.0, "music": 1.0,
+	"fov":75.0, "shake":1.0, "window":0, "scale":0, "shadows":0,
+	"reflections":0, "effects":0, "texture_filter":0, "ultra":false
 }
 const BUS_GAINS := {"Master": -1.5, "SFX": -5.0, "Ambience": -11.0, "Music": -12.0}
 
@@ -62,11 +72,17 @@ func apply_graphics(viewport: Viewport, environment: Environment, sun: Direction
 	sun.directional_shadow_max_distance = [80.0, 62.0, 43.0][preset]
 
 func _validated(key: String, value: Variant) -> Variant:
+	if DISPLAY.has(key):
+		return value if value is int and value>=0 and value<DISPLAY[key].size() else DEFAULTS[key]
 	match key:
 		"graphics_preset":
 			return value if value is int and value >= 0 and value < PRESETS.size() else DEFAULTS[key]
-		"invert_y":
+		"invert_y","ultra":
 			return value if value is bool else DEFAULTS[key]
+		"fov":
+			if (value is float or value is int) and is_finite(float(value)):
+				return clampf(float(value),60,90)
+			return DEFAULTS[key]
 		_:
 			if (value is float or value is int) and is_finite(float(value)):
 				return clampf(float(value),0.25,3.0) if key == "sensitivity" else clampf(float(value),0.0,1.0)
