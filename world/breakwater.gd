@@ -122,7 +122,7 @@ func apply_graphics() -> void:
 			window.move_to_center()
 
 func make_materials() -> void:
-	for style in ["wall","matte","lit","round","glass","crown","asphalt"]:
+	for style in ["wall","matte","lit","round","glass","crown","asphalt","roof"]:
 		var mesh: PrimitiveMesh = BoxMesh.new()
 		if style == "round":
 			var tank := CylinderMesh.new()
@@ -153,6 +153,10 @@ func make_materials() -> void:
 				shader_mat.set_shader_parameter("base_color",Color("454951"))
 				shader_mat.set_shader_parameter("puddle_coverage",.54)
 			mesh.material = shader_mat
+		if style == "roof":
+			var panels := ShaderMaterial.new()
+			panels.shader = preload("res://shaders/quay_roof.gdshader")
+			mesh.material = panels
 		if style == "crown":
 			var leaves := ShaderMaterial.new()
 			leaves.shader = preload("res://shaders/foliage.gdshader")

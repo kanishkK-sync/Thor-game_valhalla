@@ -208,15 +208,31 @@ func run() -> void:
 	Input.action_release("jump")
 	var laps := 0
 	var soak := "--soak" in OS.get_cmdline_user_args()
+	var stress := "--stress" in OS.get_cmdline_user_args()
+	var minimum_laps := 24 if stress else 2
+	var initial_resources := 0
+	var initial_nodes := 0
+	var first_tick := Engine.get_physics_frames()
 	var begin := Time.get_ticks_msec()
 	while true:
 		await fly_to(-3)
 		await fly_to(1)
 		laps += 1
 		trace.flush()
-		print("QUAY_LAP ",laps," nodes=",get_tree().get_node_count()," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)," orphans=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)," cells=",game.arena.resident.size())
-		if failures or (not soak and laps>=2) or Time.get_ticks_msec()-begin>=600000:
+		var resources := int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+		var nodes := get_tree().get_node_count()
+		print("QUAY_LAP ",laps," nodes=",nodes," resources=",resources," orphans=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)," cells=",game.arena.resident.size()," static=",OS.get_static_memory_usage()," ticks=",Engine.get_physics_frames()-first_tick)
+		if laps==1:
+			initial_resources = resources
+			initial_nodes = nodes
+		if stress:
+			check(resources<=initial_resources+2 and nodes<=initial_nodes+12 and Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)==0,"no sustained scene growth")
+		if failures or (not soak and laps>=minimum_laps) or (soak and Time.get_ticks_msec()-begin>=600000):
 			break
+	if stress:
+		check(laps>=24 and Engine.get_physics_frames()-first_tick>=36000,"ten minutes of simulated traversal")
+	if soak:
+		check(Time.get_ticks_msec()-begin>=600000,"ten minute real-time soak")
 	check(game.arena.activations>7 and game.arena.evictions>=3,"streamed strips reactivated")
 	check(game.arena.resident.size()<=5 and missing==0,"bounded working set and no absent local strip")
 	check(max_step<1.05 and peak_speed>=47.8,"continuous motion at cruise speed")
@@ -286,6 +302,10 @@ func fly_to(id: int) -> void:
 	var from := goal+Vector3.UP*32
 	var hit := hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,goal-Vector3.UP,1))
 	check(not hit.is_empty() and absf(hit.position.y-goal.y)<.08,"Jolt roof support ready before dive")
+	var vent := goal+Vector3(-7,0,4)
+	var cover := hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+		vent+Vector3.UP*4,vent-Vector3.UP,1))
+	check(not cover.is_empty() and absf(cover.position.y-vent.y-1.8)<.04,"rooftop equipment has resident collision")
 	Input.action_press("slam_dive")
 	await ticks(2)
 	Input.action_release("slam_dive")
@@ -314,6 +334,11 @@ func finish() -> void:
 	trace.close()
 	RenderingServer.viewport_set_measure_render_time(viewport,false)
 	game.audio.stop_audio()
-	await get_tree().create_timer(.2,true,false,true).timeout
+	# --fixed-fps advances game timers faster than the audio server's real clock.
+	var deadline := Time.get_ticks_msec()+220
+	while Time.get_ticks_msec()<deadline:
+		if DisplayServer.get_name()=="headless":
+			OS.delay_msec(4)
+		await get_tree().process_frame
 	print("QUAY_FAILURES=",failures)
 	get_tree().quit(int(failures>0))

@@ -17,7 +17,7 @@ func _ready() -> void:
 	hud.hide()
 	player.clock.pause(get_tree())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	player.global_position = Vector3(-17.5,28.91,-39)
+	player.global_position = Vector3(-17.5,28.80,-39)
 	player.rotation.y = 2.52
 	add_child(shot)
 	shot.fov = 39

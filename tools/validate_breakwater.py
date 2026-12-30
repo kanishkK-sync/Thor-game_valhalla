@@ -20,7 +20,7 @@ from validate_phase2 import DEFAULT, ROOT, git
 DLL = 'libterrain.windows.release.x86_64.dll'
 SKIP = ('art/', 'docs/', 'assets/models/', 'assets/textures/imported/', 'assets/character/HeroMotion.',
         'tools/', 'build/')
-BAD = re.compile(r'ERROR:|FAIL:|SCRIPT ERROR|crashed|Failed to load')
+BAD = re.compile(r'ERROR:|FAIL:|SCRIPT ERROR|crashed|Failed to load|instances leaked')
 
 
 def inspect_pack(path):
@@ -122,8 +122,9 @@ def main():
         def run(name, command, packaged=False, marker='', profile=False):
             log = out/(name+'.log')
             device = None
-            if packaged and '--log-file' not in command:
-                command += ['--log-file',log]
+            if packaged:
+                sep = command.index('--') if '--' in command else len(command)
+                command[sep:sep] = ['--log-file',log]
             if profile and shutil.which('nvidia-smi'):
                 device = subprocess.Popen(['nvidia-smi','--query-gpu=timestamp,memory.used,utilization.gpu',
                     '--format=csv,noheader,nounits','--loop-ms=500','--filename='+str(out/'device.csv')],
@@ -187,10 +188,17 @@ def main():
         preset.write_bytes(preset.read_bytes().replace(b'tests/*,',b''))
         route = work/'QuayTest.exe'
         run('route_export',export+[route])
-        command = [route,'--resolution','1920x1080','--log-file',out/'route.log','--','--output='+str(out)]
+        command = [route,'--resolution','1920x1080','--','--output='+str(out)]
         command += ['--soak'] if args.soak else ['--capture']
         run('route',command,True,'QUAY_FAILURES=0',True)
         report['profile'] = summary(out/'quay.csv')
+        if (out/'device.csv').exists():
+            # The NVIDIA process may have an unflushed final partial record on termination.
+            with (out/'device.csv').open() as stream:
+                gpu = [r for r in csv.reader(stream) if len(r)==3 and all(v.strip().isdigit() for v in r[1:])]
+            if gpu:
+                report['device'] = dict(samples=len(gpu),peak_mib=max(int(r[1]) for r in gpu),
+                                        peak_utilization=max(int(r[2]) for r in gpu))
         save()
         shutil.copy2(ROOT/'addons/terrain_3d/LICENSE.txt',out/'Terrain3D-license.txt')
         print('VERIFIED',exe,flush=True)

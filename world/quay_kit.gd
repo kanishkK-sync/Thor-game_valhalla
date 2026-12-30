@@ -106,8 +106,11 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 		color = "21455c"
 	var accent := COPPER if code%2 else PALE
 	if not close:
-		solid(Vector3(x,height*.5,z),Vector3(width,height,depth),color,"wall")
-		part(c,Vector3(width+.55,.22,depth+.55),METAL)
+		var shell := Vector3(width,height,depth)
+		solids.append(AABB(Vector3(x,0,z)-Vector3(width,0,depth)*.5,shell))
+		# The deck top, collision and impact plane share the same elevation.
+		part(Vector3(x,height*.5-.055,z),shell-Vector3.UP*.11,color,"wall")
+		part(c-Vector3.UP*.11,Vector3(width+.55,.22,depth+.55),METAL,"roof")
 		part(Vector3(x,4,z),Vector3(width+.53,.38,depth+.53),accent)
 		if tower:
 			# The paired North Bank radio masts frame the approach from the quay.
@@ -131,35 +134,53 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 				var size := Vector3(width-(step+1)*4,h,depth-(step+1)*6)
 				solid(c+Vector3.UP*h*.5,size,color,"wall")
 				c.y += h
-				part(c, size*Vector3(1.05,.04,1.05),WARM if beacon else accent,"lit" if beacon else "matte")
+				part(c-Vector3.UP*size.y*.02, size*Vector3(1.05,.04,1.05),WARM if beacon else accent,"lit" if beacon else "matte")
 			part(c+Vector3.UP*8,Vector3(.46,16,.46),METAL)
 			part(c+Vector3.UP*16,Vector3(.5,.74,.5),"ff4325","lit")
 		elif marker:
 			# Keep the middle clear. The four corner bars identify a landing pad.
 			for i in [-1,1]:
 				for j in [-1,1]:
-					part(c+Vector3(i*5,.13,j*6),Vector3(2.2,.026,.21),WARM,"lit")
-					part(c+Vector3(i*6,.13,j*5),Vector3(.21,.026,2.2),WARM,"lit")
+					part(c+Vector3(i*5,.009,j*6),Vector3(2.2,.012,.21),WARM,"lit")
+					part(c+Vector3(i*6,.009,j*5),Vector3(.21,.012,2.2),WARM,"lit")
 		for d in [-1,1]:
 			part(Vector3(face,height*.5,z+d*(depth*.5-.6)),Vector3(.65,height+1.2,1.1),accent)
 		if not tower:
 			solid(c+Vector3(side*7,1.69,-10),Vector3(5.8,3.38,7),DECK)
-			part(c+Vector3(side*7,3.42,-10),Vector3(6.1,.23,7.4),METAL)
+			part(c+Vector3(side*7,3.265,-10),Vector3(6.1,.23,7.4),METAL)
+			for i in 3:
+				var vent := c+Vector3(side*7,.9,4+i*3.6)
+				solid(vent,Vector3(3.4,1.8,2.8),"97a6a7")
+				part(vent+Vector3.UP*.84,Vector3(2.2,.15,2.2),METAL,"round")
+			if code%3==1:
+				var tank := c+Vector3(-side*7,4,-10)
+				solid(tank,Vector3(4,4.5,4),"875845","round")
+				for j in [-1,1]:
+					part(tank+Vector3(j,-2.9,0),Vector3(.4,2.2,.4),METAL)
 		return
 	if not tower:
+		var entry := c+Vector3(side*7,0,-6.48)
+		part(entry+Vector3.UP*1.24,Vector3(1.52,2.48,.07),METAL)
+		part(entry+Vector3(0,1.18,.047),Vector3(1.29,2.36,.04),"475765")
+		part(entry+Vector3(.46,1.12,.09),Vector3(.23,.05,.1),PALE)
+		part(entry+Vector3(0,2.72,.14),Vector3(1.41,.12,.34),WARM,"lit")
+		for j in 9:
+			part(entry+Vector3(-1.72,1.42+.12*j,.036),Vector3(1.12,.076,.12),METAL)
+		for j in 2:
+			part(entry+Vector3(1.9+j*.32,1.59,.08),Vector3(.13,3.18,.16),COPPER)
+		for j in 5:
+			part(c+Vector3(side*9.7,.12,-1.9+j*3.25),Vector3(.27,.24,3.15),METAL)
+		for j in [-1,1]:
+			part(c+Vector3(j*(width*.5-.16),.065,0),Vector3(.17,.13,depth),DECK)
+			part(c+Vector3(0,.065,j*(depth*.5-.16)),Vector3(width,.13,.17),DECK)
 		for i in 3:
-			var vent := c+Vector3(side*7,1.03,4+i*3.6)
-			part(vent,Vector3(3.4,1.8,2.8),"97a6a7")
+			var vent := c+Vector3(side*7,.9,4+i*3.6)
 			for j in 4:
 				part(vent+Vector3(-side*1.72,-.5+.28*j,0),Vector3(.11,.16,2.3),METAL)
-			part(vent+Vector3.UP*.94,Vector3(2.2,.2,2.2),METAL,"round")
 		if code%3==1:
 			var tank := c+Vector3(-side*7,4,-10)
-			part(tank,Vector3(4,4.5,4),"875845","round")
 			for y in [-2,-1,1,2]:
 				part(tank+Vector3.UP*y,Vector3(4.13,.14,4.13),METAL,"round")
-			for j in [-1,1]:
-				part(tank+Vector3(j,-2.9,0),Vector3(.4,2,.4),METAL)
 	if row>1:
 		return
 	# Vertical fins, cornices and recessed retail bays on the boulevard.

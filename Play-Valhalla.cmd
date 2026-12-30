@@ -3,6 +3,7 @@ setlocal
 pushd "%~dp0" || exit /b 1
 
 if defined VALHALLA_GODOT_EXE if exist "%VALHALLA_GODOT_EXE%" goto launch
+if exist "%~dp0build\Breakwater\Valhalla.exe" if exist "%~dp0build\Breakwater\libterrain.windows.release.x86_64.dll" goto packaged
 set "VALHALLA_GODOT_EXE=%~dp0Godot_v4.4.1-stable_win64.exe"
 if exist "%VALHALLA_GODOT_EXE%" goto launch
 set "VALHALLA_GODOT_EXE=%USERPROFILE%\Downloads\Godot_v4.4.1-stable_win64.exe\Godot_v4.4.1-stable_win64.exe"
@@ -17,10 +18,15 @@ popd
 pause
 exit /b 1
 
+:packaged
+start "" /d "%~dp0build\Breakwater" "%~dp0build\Breakwater\Valhalla.exe" %*
+set "VALHALLA_LAUNCH_STATUS=%ERRORLEVEL%"
+popd
+exit /b %VALHALLA_LAUNCH_STATUS%
+
 :launch
 if not exist ".godot\extension_list.cfg" goto import-assets
-if not exist ".godot\imported\hero.gltf-*.scn" goto import-assets
-if not exist ".godot\imported\custom_mjolnir.glb-*.scn" goto import-assets
+if not exist ".godot\imported\Kestrel.glb-*.scn" goto import-assets
 :play
 start "" "%VALHALLA_GODOT_EXE%" --path "%CD%" --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan %*
 set "VALHALLA_LAUNCH_STATUS=%ERRORLEVEL%"

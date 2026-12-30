@@ -1,22 +1,20 @@
-# Project Valhalla: Earthfall
+# Project Valhalla · Breakwater
 
-Double-click [Play-Valhalla.cmd](Play-Valhalla.cmd) on Windows and select **Play** on the live harbor title screen. The launcher uses Godot **4.4.1**, Vulkan Forward+, Jolt Physics, and a 1920×1080 fullscreen viewport. Set `VALHALLA_GODOT_EXE` to the full executable path if Godot lives outside the project's folder, the default Downloads location, or PATH. For editor play, open `project.godot`, let imports finish, and press **F5**.
+Native Windows exploration on Godot 4.4.1, Vulkan Forward+ and Jolt. The default scene is [Breakwater](core/breakwater.tscn). Choose **Explore** to enter the waterfront as Kestrel. The [current status](docs/PROJECT_STATUS.md), [reproduction guide](docs/NEXT_SESSION_HANDOVER.md), [asset rules](docs/ASSET_MANIFEST.md) and [measurements](docs/PERFORMANCE_REPORT.md) cover this development checkpoint.
 
-Use **Settings** on the title screen or pause menu to choose a graphics preset, change mouse sensitivity or invert Y, and adjust Master, SFX, and Music volumes. Preferences are saved in `user://valhalla_settings.cfg`.
+Double-click **Play-Valhalla.cmd** to launch a verified local build in `build/Breakwater`. For source play set `VALHALLA_GODOT_EXE` to the full path of the 4.4.1 editor or open project.godot and press F5. Executables, generated imports and caches stay local. To build from a clone use `python -B tools/validate_breakwater.py --godot <console-editor-path>` with matching Windows templates. Keep Valhalla.exe, the Terrain3D DLL and both license files together.
 
-| Graphics preset | 3D scale | SSAO / SSR | Directional shadows | MSAA |
-| --- | ---: | --- | ---: | --- |
-| High | 100% | On / 48 steps | 80 m | 2× |
-| Balanced (default) | 90% | On / 24 steps | 62 m | Off |
-| Performance | 75% | Off / Off | 43 m | Off |
+* Move with WASD and aim with the mouse. Jump with Space. Hold Shift in midair to fly along the camera direction, reaching 48 m/s.
+* Release Shift and hold Space to brake into hover. Tap C or Ctrl to dive. Tap Space during descent to pull out. Look for amber corners on the lower roofs to the left of the central street.
+* Escape pauses. Window mode, quality, view and sound settings persist. Returning to the title starts a fresh session on the next entry.
 
-All presets use TAA and keep the menu and HUD at the full viewport resolution.
+See [the Blender workflow](docs/BLENDER_PIPELINE.md) before regenerating the editable suit. Free flight has no story objectives. This bounded district is still in production.
 
-## Windows export
+## Earthfall harbor regression
 
-Install the matching **4.4.1 stable export templates** from Godot's **Manage Export Templates** dialog. Open **Project → Export**, select **Windows Desktop**, and choose **Export Project**. The preset embeds the game pack in the x86_64 executable. Distribute the Terrain3D native library alongside it.
+The remaining controls and historical notes describe the separate internal [mission fixture](core/mission.tscn) and [coastal exploration fixture](core/exploration.tscn). Open the appropriate scene in the editor and press F6. Their older model imports are excluded from the Breakwater build.
 
-## Controls
+### Harbor controls
 
 | Input | Action |
 | --- | --- |
@@ -132,5 +130,3 @@ To reproduce the optional asset fixture: run `tests/asset_fixture.tscn`, import 
 
 
 Run the focused supplied-model check with `& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --max-fps 60 --log-file ./tmp/models-forward.log res://tests/imported_models_smoke.tscn`.
-#   T h o r - g a m e _ v a l h a l l a  
- 
