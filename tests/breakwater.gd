@@ -157,7 +157,7 @@ func run() -> void:
 	if "--uncapped" in OS.get_cmdline_user_args():
 		Engine.max_fps = 0
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	print("QUAY_PACING fps_limit=",Engine.max_fps," vsync=",DisplayServer.window_get_vsync_mode()," scale=",get_viewport().scaling_3d_scale," output=",get_viewport().size)
+	print("QUAY_PACING fps_limit=",Engine.max_fps," vsync=",DisplayServer.window_get_vsync_mode()," scale=",get_viewport().scaling_3d_scale," window=",get_viewport().size," viewport=",get_viewport().get_texture().get_size())
 	start("street")
 	await frames(135)
 	recording = ""

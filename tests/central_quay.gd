@@ -51,6 +51,15 @@ func run() -> void:
 	replaying = true
 	await ticks(25)
 	if not old:
+		# Independent samples in the first strip. Check visible tops against Jolt,
+		# including a camera approach to the opposing maisonette wall.
+		for top in [Vector3(20,22.32,-25.3),Vector3(30.1,26.08,-17.8),
+				Vector3(23.2,40.08,23),Vector3(-29,36.6,17)]:
+			var query := PhysicsRayQueryParameters3D.create(top+Vector3.UP*3,top-Vector3.UP*2,1)
+			var contact := hero.get_world_3d().direct_space_state.intersect_ray(query)
+			check(not contact.is_empty() and absf(contact.position.y-top.y)<.04,"port roof collision "+str(top))
+		var wall := hero.clear_camera_path(Vector3(25,1.8,-23))
+		check(wall.x>11.5 and wall.x<13,"camera sphere stays outside east facade")
 		var archive: Node = game.arena.get_node("Archive")
 		check(archive.surfaces.has("Reeded glass") and archive.surfaces.has("Shell limestone"),"two archive finishes loaded")
 		check(archive.find_child("Joinery",true,false).visibility_range_end==78,"joinery LOD")

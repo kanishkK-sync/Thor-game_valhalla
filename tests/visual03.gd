@@ -38,6 +38,26 @@ func run() -> void:
 	print("K3 mapped=",mapped," coated=",coated," surfaces=",AssetLibrary.finishes.size())
 	check(mapped==6 and coated==1,"six mapped suit surfaces and one coated shell")
 	check(sky.sky_material.get_shader_parameter("cloud_panorama").get_width()==2048,"HDR panorama loaded")
+	var dusk := "--op02-light" in OS.get_cmdline_user_args()
+	if dusk:
+		# Cross-check geometry with the exact earlier sky, grade and key light.
+		var original := ShaderMaterial.new()
+		original.shader = preload("res://shaders/afterglow.gdshader")
+		sky.sky_material = original
+		var env: Environment = game.arena.environment
+		env.ambient_light_energy = .45
+		env.tonemap_exposure = 1.04
+		env.adjustment_contrast = 1.10
+		env.adjustment_saturation = 1.12
+		env.fog_light_color = Color("7287ad")
+		env.fog_density = .00152
+		env.volumetric_fog_density = .00036
+		env.glow_intensity = .12
+		env.ssao_intensity = .73
+		game.arena.sun.light_color = Color("ffd39b")
+		game.arena.sun.light_energy = 2.15
+		game.arena.sun.look_at(Vector3(.48,-.28,.84))
+		await frames(35)
 	await photo("title")
 	game.title.root.hide()
 	await frames(3)
@@ -62,7 +82,10 @@ func run() -> void:
 	replaying = true
 	add_child(inspection)
 	game.hud.hide()
-	await view_at("visor",hero.position+Vector3(.36,1.605,-1.08),hero.position+Vector3(0,1.537,0),40)
+	if dusk:
+		await view_at("visor",hero.position+Vector3(.36,1.59,-1.01),hero.position+Vector3(0,1.49,0),40)
+	else:
+		await view_at("visor",hero.position+Vector3(.36,1.605,-1.08),hero.position+Vector3(0,1.537,0),40)
 	await view_at("corner",Vector3(1,2.4,5),Vector3(-13,3.6,-18),52)
 	await view_at("lobby",Vector3(-6,1.65,-17),Vector3(-14,1.9,-22),52)
 	await view_at("shop",Vector3(-3,1.64,2),Vector3(-13,2.8,18),58)
@@ -77,6 +100,7 @@ func run() -> void:
 	Input.action_press("move_forward")
 	Input.action_press("sprint")
 	await sequence(44)
+	check(hero.imported_hero.playback.get_current_node()==&"sprint","sprint on replacement skin")
 	await photo("sprint")
 	await sequence(18)
 	Input.action_press("jump")
@@ -86,6 +110,7 @@ func run() -> void:
 	hero.look(Vector2(0,.095))
 	await sequence(72)
 	check(hero.flying and hero.velocity.length()>45,"low flight at speed")
+	check(hero.camera.fov>Settings.values.fov+5,"flight framing widens with speed")
 	await photo("low")
 	hero.look(Vector2(0,.68))
 	await sequence(128)
