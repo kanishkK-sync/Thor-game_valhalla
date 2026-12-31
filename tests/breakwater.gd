@@ -243,6 +243,7 @@ func run() -> void:
 	if stress:
 		check(laps>=24 and Engine.get_physics_frames()-first_tick>=36000,"ten minutes of simulated traversal")
 	if soak:
+		print("QUAY_SOAK elapsed_ms=",Time.get_ticks_msec()-begin," laps=",laps)
 		check(Time.get_ticks_msec()-begin>=600000,"ten minute real-time soak")
 	check(game.arena.activations>7 and game.arena.evictions>=3,"streamed strips reactivated")
 	check(game.arena.resident.size()<=5 and missing==0,"bounded working set and no absent local strip")

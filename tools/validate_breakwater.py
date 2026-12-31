@@ -91,6 +91,8 @@ def summary(trace):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--godot', default=os.environ.get('VALHALLA_GODOT_EXE', DEFAULT))
+    parser.add_argument('--compare', action='store_true',
+                        help='Profile capped and uncapped routes with the same test executable')
     parser.add_argument('--uncapped', action='store_true', help='Remove pacing only during the measured test route')
     parser.add_argument('--soak', action='store_true')
     parser.add_argument('--extended',action='store_true',
@@ -98,6 +100,8 @@ def main():
     args = parser.parse_args()
     if args.extended and args.soak:
         parser.error('Choose the combined run or the ten-minute soak')
+    if args.compare and (args.uncapped or args.soak or args.extended):
+        parser.error('Use --compare alone to run both short samples')
     godot = Path(args.godot).resolve()
     version = subprocess.check_output([godot, '--version']).decode().strip()
     if not version.startswith('4.4.1.'):
@@ -125,20 +129,20 @@ def main():
             digest.update(name.encode()+b'\0'+hashlib.sha256(target.read_bytes()).digest())
         report['source_sha256'] = digest.hexdigest()
         base = [godot,'--path',root,'--rendering-method','forward_plus','--rendering-driver','vulkan']
-        def run(name, command, packaged=False, marker='', profile=False):
-            log = out/(name+'.log')
+        def run(name, command, packaged=False, marker='', profile=False, folder=out, stats=report):
+            log = folder/(name+'.log')
             device = None
             if packaged:
                 sep = command.index('--') if '--' in command else len(command)
                 command[sep:sep] = ['--log-file',log]
             if profile and shutil.which('nvidia-smi'):
                 device = subprocess.Popen(['nvidia-smi','--query-gpu=timestamp,memory.used,utilization.gpu',
-                    '--format=csv,noheader,nounits','--loop-ms=500','--filename='+str(out/'device.csv')],
+                    '--format=csv,noheader,nounits','--loop-ms=500','--filename='+str(folder/'device.csv')],
                     creationflags=subprocess.CREATE_NO_WINDOW)
             begin = time.monotonic()
             samples = []
             try:
-                with (out/(name+'.stdout') if packaged else log).open('wb') as stream:
+                with (folder/(name+'.stdout') if packaged else log).open('wb') as stream:
                     proc = subprocess.Popen(command,cwd=Path(command[0]).parent if packaged else root,
                                             env=env,stdout=stream,stderr=subprocess.STDOUT)
                     try:
@@ -164,12 +168,12 @@ def main():
             report['checks'][name] = dict(ok=ok,code=proc.returncode,errors=errors[:12],metrics=evidence,
                 seconds=time.monotonic()-begin,passed=sum(s.startswith('PASS:') for s in lines))
             if samples:
-                with (out/'process.csv').open('w',newline='') as f:
+                with (folder/'process.csv').open('w',newline='') as f:
                     writer = csv.writer(f)
                     writer.writerow(['seconds','cpu_seconds','working_bytes','peak_bytes'])
                     writer.writerows(samples)
-                report['peak_working_bytes'] = max(row[3] for row in samples)
-                report['cpu_machine_pct'] = 100*samples[-1][1]/(samples[-1][0]*os.cpu_count())
+                stats['peak_working_bytes'] = max(row[3] for row in samples)
+                stats['cpu_machine_pct'] = 100*samples[-1][1]/(samples[-1][0]*os.cpu_count())
             save()
             print(name,ok,errors[:2],flush=True)
             if not ok:
@@ -194,27 +198,35 @@ def main():
         preset.write_bytes(preset.read_bytes().replace(b'tests/*,',b''))
         route = work/'QuayTest.exe'
         run('route_export',export+[route])
-        command = [route,'--resolution','1920x1080','--','--output='+str(out)]
-        report['uncapped'] = args.uncapped
-        if args.uncapped:
-            command.append('--uncapped')
-        command += ['--soak'] if args.soak else ['--capture']
-        if args.extended:
-            command.append('--extended')
-        run('route',command,True,'QUAY_FAILURES=0',True)
-        report['profile'] = summary(out/'quay.csv')
-        if args.extended:
-            if not any(line.startswith('EXTENDED_COMPLETE ') for line in report['checks']['route']['metrics']):
-                raise RuntimeError('Missing extended run completion')
-            report['extended'] = summary(out/'extended.csv')['all']
-        if (out/'device.csv').exists():
-            # The NVIDIA process may have an unflushed final partial record on termination.
-            with (out/'device.csv').open() as stream:
-                gpu = [r for r in csv.reader(stream) if len(r)==3 and all(v.strip().isdigit() for v in r[1:])]
-            if gpu:
-                report['device'] = dict(samples=len(gpu),peak_mib=max(int(r[1]) for r in gpu),
-                                        peak_utilization=max(int(r[2]) for r in gpu))
-        save()
+        def benchmark(label, folder, stats, uncapped):
+            command = [route,'--resolution','1920x1080','--','--output='+str(folder)]
+            stats['uncapped'] = uncapped
+            if uncapped:
+                command.append('--uncapped')
+            command += ['--soak'] if args.soak else ['--capture']
+            if args.extended:
+                command.append('--extended')
+            run(label,command,True,'QUAY_FAILURES=0',True,folder,stats)
+            stats['profile'] = summary(folder/'quay.csv')
+            if args.extended:
+                if not any(line.startswith('EXTENDED_COMPLETE ') for line in report['checks'][label]['metrics']):
+                    raise RuntimeError('Missing extended run completion')
+                stats['extended'] = summary(folder/'extended.csv')['all']
+            if (folder/'device.csv').exists():
+                # The NVIDIA process may have an unflushed final partial record on termination.
+                with (folder/'device.csv').open() as stream:
+                    gpu = [r for r in csv.reader(stream) if len(r)==3 and all(v.strip().isdigit() for v in r[1:])]
+                if gpu:
+                    stats['device'] = dict(samples=len(gpu),peak_mib=max(int(r[1]) for r in gpu),
+                                            peak_utilization=max(int(r[2]) for r in gpu))
+            save()
+
+        benchmark('route', out, report, args.uncapped)
+        if args.compare:
+            second = out/'uncapped'
+            second.mkdir()
+            report['comparison'] = {}
+            benchmark('uncapped', second, report['comparison'], True)
         shutil.copy2(ROOT/'addons/terrain_3d/LICENSE.txt',out/'Terrain3D-license.txt')
         print('VERIFIED',exe,flush=True)
 
