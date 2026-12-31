@@ -55,6 +55,11 @@ func run() -> void:
 		check(archive.surfaces.has("Reeded glass") and archive.surfaces.has("Shell limestone"),"two archive finishes loaded")
 		check(archive.find_child("Joinery",true,false).visibility_range_end==78,"joinery LOD")
 		replaying = false
+		var proxy := archive.find_child("Distant",true,false) as MeshInstance3D
+		var facade := archive.find_child("Fabric",true,false) as MeshInstance3D
+		check(proxy.visibility_range_begin==115 and proxy.mesh.get_surface_count()==1 and
+			proxy.mesh.surface_get_format(0)&Mesh.ARRAY_FORMAT_COLOR!=0 and
+			facade.get_node(facade.visibility_parent)==proxy,"single coloured facade proxy")
 		game.pause()
 		await frames(3)
 		check(not game.hud.visible and game.pause_menu.root.visible,"pause hides telemetry")

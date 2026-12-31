@@ -154,6 +154,32 @@ for s in (-1,1):
     for t in (-1,1):
         box(-26+s*5,28.806,t*6,2.2,.01,.21,lamp,near)
         box(-26+s*6,28.806,t*5,.21,.01,2.2,lamp,near)
+# Preserve the major facade divisions in a single distant draw. Omit bevels,
+# thin strips and detailed joinery. Collision remains on the full meshes only.
+verts, faces, slots = batches["Fabric"]
+proxy_v, proxy_f, colours = [], [], []
+for start in range(0,len(verts),8):
+    block = verts[start:start+8]
+    extents = sorted(max(axis)-min(axis) for axis in zip(*block))
+    if extents[0]<.075 or extents[1]<.23:
+        continue
+    shift = len(proxy_v)-start
+    proxy_v.extend(block)
+    face = start*6//8
+    proxy_f.extend(tuple(index+shift for index in f) for f in faces[face:face+6])
+    mat = palette[slots[face]]
+    rgba = tuple(mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value)
+    colours.extend([rgba]*8)
+proxy = bpy.data.meshes.new("Distant")
+proxy.from_pydata(proxy_v,[],proxy_f)
+proxy.update()
+layer = proxy.color_attributes.new(name="Color",type="FLOAT_COLOR",domain="POINT")
+for key,rgba in enumerate(colours):
+    layer.data[key].color = rgba
+far = bpy.data.objects.new("Distant",proxy)
+scene.collection.objects.link(far)
+far.hide_set(True)
+print("PROXY",len(proxy_f)*2,"triangles")
 for name,(verts,faces,slots) in batches.items():
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
@@ -174,4 +200,5 @@ target = ROOT/"art/architecture"
 target.mkdir(exist_ok=True, parents=True)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(target/"Archive.blend"),compress=True)
-bpy.ops.export_scene.gltf(filepath=str(ROOT/"world/Archive.glb"),export_apply=True,export_animations=False)
+far.hide_set(False)
+bpy.ops.export_scene.gltf(export_vertex_color="ACTIVE",filepath=str(ROOT/"world/Archive.glb"),export_apply=True,export_animations=False)

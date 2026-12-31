@@ -6,8 +6,18 @@ var lettering := SystemFont.new()
 func _ready() -> void:
 	var archive := preload("res://world/Archive.glb").instantiate()
 	add_child(archive)
+	var distant := archive.find_child("Distant",true,false) as MeshInstance3D
+	distant.visibility_range_begin = 115
+	distant.visibility_range_begin_margin = 7
+	var proxy_finish := StandardMaterial3D.new()
+	proxy_finish.vertex_color_use_as_albedo = true
+	proxy_finish.roughness = .54
+	distant.material_override = proxy_finish
 	for part: MeshInstance3D in archive.find_children("*","MeshInstance3D",true,false):
-		# Additive LOD. The structural facade persists beyond the close joinery.
+		if part==distant:
+			continue
+		part.visibility_parent = part.get_path_to(distant)
+		# Structural collision persists through both visual cutoffs.
 		if part.name=="Joinery":
 			part.visibility_range_end = 78
 			part.visibility_range_end_margin = 6
