@@ -1,4 +1,7 @@
 shader_type spatial;
+uniform sampler2D concrete : source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D trowel : hint_normal,filter_linear_mipmap_anisotropic;
+uniform sampler2D porosity : filter_linear_mipmap_anisotropic;
 varying vec3 p;
 void vertex() { p = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz; }
 float hash(vec2 uv) {
@@ -19,10 +22,14 @@ void fragment(){
 	float grain = hash(floor(p.xz*167.))*(1.-smoothstep(.004,.021,length(fwidth(p.xz))));
 	float water = smoothstep(.41,.84,value_noise(p.xz*.61+31.)*.68+value_noise(p.xz*2.7)*.22+.1*value_noise(p.xz*13.)) * smoothstep(-14.,-9.,p.x);
 	float inset = 1.-smoothstep(.009,.022+fwidth(p.x),abs(abs(p.x+10.)-.095));
-	float shadow = smoothstep(-13.15,-11.9,p.x);
-	if(abs(p.z+23.)<3.8) shadow = smoothstep(-16.8,-14.8,p.x);
+	float shadow = smoothstep(-13.15,-11.9,-abs(p.x));
+	if(p.x<0. && abs(p.z+23.)<3.8) shadow = smoothstep(-16.8,-14.8,p.x);
 	vec3 slate = vec3(.19,.19,.18)*(.82+hash(floor(uv))*.31+.09*grain);
+	vec2 sample_uv=p.xz*.45;
+	slate*=mix(vec3(.47),texture(concrete,sample_uv).rgb*2.,.76);
+	NORMAL_MAP=texture(trowel,sample_uv).rgb;
+	NORMAL_MAP_DEPTH=.61;
 	ALBEDO = mix(slate,vec3(.54,.25,.074),inset)*(.42+.58*joint)*(.63+.37*shadow)*(1.-.32*water);
-	ROUGHNESS = mix(.61,.365,water)*(.85+.15*joint);
+	ROUGHNESS = mix(.52+.24*texture(porosity,sample_uv).r,.39,water)*(.85+.15*joint);
 	METALLIC = .04+.59*inset;
 }

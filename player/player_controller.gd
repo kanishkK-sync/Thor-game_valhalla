@@ -45,6 +45,8 @@ var camera_sweep := SphereShape3D.new()
 var camera_query := PhysicsShapeQueryParameters3D.new()
 var recoil := Vector3.ZERO
 var recoil_velocity := Vector3.ZERO
+var suit_boom := 3.38
+var touchdown := 0.0
 var camera_clock: float = 0.0
 var combat_lunge := Vector3.ZERO
 var bank: float = 0.0
@@ -253,12 +255,13 @@ func _physics_process(delta: float) -> void:
 		Mode.DIVE:
 			velocity = Vector3(0, -55, 0)
 		Mode.FLIGHT:
-			velocity = velocity.lerp(aim_direction() * FLIGHT_SPEED, 1.0 - exp(-3.5 * delta))
+			var response := 4.6 if hero_asset=="kestrel" else 3.5
+			velocity = velocity.lerp(aim_direction() * FLIGHT_SPEED, 1.0 - exp(-response * delta))
 		_:
 			var direction := global_basis * Vector3(controls.move.x, 0, controls.move.y)
 			var speed := 11.0 if controls.sprint else 7.0
 			# Holding hover brakes in about half a second even at full flight speed.
-			var brake := 95.0 if recovery.exploration and mode == Mode.HOVER else 35.0
+			var brake := (112.0 if hero_asset=="kestrel" else 95.0) if recovery.exploration and mode == Mode.HOVER else 35.0
 			velocity.x = move_toward(velocity.x, direction.x * speed, brake * delta)
 			velocity.z = move_toward(velocity.z, direction.z * speed, brake * delta)
 			velocity.y -= 24.0 * delta
@@ -283,6 +286,7 @@ func _physics_process(delta: float) -> void:
 	motion.impact_speed = maxf(0,fall_speed) if motion.landing else 0.0
 	if motion.landing:
 		mode = Mode.LANDING
+		touchdown = smoothstep(5.,35.,fall_speed)
 	elif mode == Mode.GROUNDED and not is_on_floor():
 		mode = Mode.AIRBORNE
 	recovery.remember(self)
@@ -351,7 +355,19 @@ func update_camera(delta: float) -> void:
 	camera.rotation = (recoil + Vector3(sin(camera_clock*1.7)*0.0015, sin(camera_clock*1.1)*0.001, bank*0.28))*comfort
 	var base: float = Settings.values.fov if hero_asset=="kestrel" else 75.0
 	var target_fov := lerpf(base,minf(base+17,100),clampf(velocity.length()/FLIGHT_SPEED,0,1)) if flying else (base-10 if weapons.aiming else base)
+	if hero_asset=="kestrel":
+		var speed_factor := smoothstep(6.,48.,velocity.length())
+		var stretch := speed_factor if flying else 0.
+		suit_boom = lerpf(suit_boom,3.38+stretch*.69+minf(velocity.length()/11.,1.)*.16,1.-exp(-delta*6.))
+		if flying:
+			target_fov = base + 12.*stretch
+		camera.rotation.z -= bank*.12*comfort
+		touchdown = move_toward(touchdown,0.,delta*2.9)
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-delta*5.0))
 	shake = move_toward(shake,0.0,delta)
 	var offset := Vector3(0.65 + sin(camera_clock*47)*shake*0.12*comfort,sin(camera_clock*59)*shake*0.1*comfort,4.5)
+	if hero_asset=="kestrel":
+		offset.z = suit_boom
+		offset.y -= .19+.16*sin(touchdown*PI)*comfort
+		offset.x -= .12
 	camera.global_position = clear_camera_path(pivot.to_global(offset + camera_lag))

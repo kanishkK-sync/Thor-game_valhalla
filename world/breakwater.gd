@@ -5,6 +5,7 @@ var closing := false
 var environment := Environment.new()
 var sun := DirectionalLight3D.new()
 var meshes := {}
+var port_finish := ShaderMaterial.new()
 var resident := {}
 var jobs := {}
 var activations := 0
@@ -56,46 +57,48 @@ func _ready() -> void:
 func lighting() -> void:
 	var sky := Sky.new()
 	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = preload("res://shaders/afterglow.gdshader")
+	sky_mat.shader = preload("res://shaders/quay_day.gdshader")
+	sky_mat.set_shader_parameter("cloud_panorama",preload("res://world/materials/kloofendal_48d_partly_cloudy_puresky_2k.hdr"))
 	sky.sky_material = sky_mat
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = .45
+	environment.ambient_light_energy = .48
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	environment.tonemap_exposure = 1.04
+	environment.tonemap_exposure = 1.13
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.10
-	environment.adjustment_saturation = 1.12
+	environment.adjustment_contrast = 1.14
+	environment.adjustment_saturation = 1.05
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("7287ad")
+	environment.fog_light_color = Color("a3bac3")
 	environment.fog_light_energy = .65
-	environment.fog_density = .00152
+	environment.fog_density = .00174
 	environment.fog_sky_affect = .04
 	environment.fog_sun_scatter = .038
-	environment.volumetric_fog_density = .00036
+	environment.volumetric_fog_density = .00018
 	environment.volumetric_fog_length = 84
 	environment.volumetric_fog_anisotropy = .42
 	environment.glow_enabled = true
-	environment.glow_intensity = .12
+	environment.glow_intensity = .036
 	environment.ssao_radius = .68
 	environment.ssao_intensity = 1.85
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
-	sun.light_color = Color("ffd39b")
-	sun.light_energy = 2.15
+	sun.light_color = Color("ffdfb5")
+	sun.light_energy = 2.65
 	sun.shadow_enabled = true
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_normal_bias = .87
 	add_child(sun)
-	sun.look_at(Vector3(.48,-.28,.84))
+	sun.look_at(Vector3(.48,-1.075,.84))
 	Settings.changed.connect(apply_graphics)
 	apply_graphics()
 
 func apply_graphics() -> void:
 	Settings.apply_graphics(get_viewport(),environment,sun)
+	environment.ssao_intensity = 1.38
 	var prefs := Settings.values
 	if prefs.ultra:
 		get_viewport().msaa_3d = Viewport.MSAA_4X
@@ -127,6 +130,11 @@ func apply_graphics() -> void:
 			window.move_to_center()
 
 func make_materials() -> void:
+	port_finish.shader = preload("res://shaders/port_kit.gdshader")
+	var samples := preload("res://world/PortKit.glb").instantiate()
+	for sample: MeshInstance3D in samples.find_children("*","MeshInstance3D",true,false):
+		meshes[String(sample.name)] = sample.mesh
+	samples.free()
 	for style in ["wall","matte","lit","round","glass","crown","asphalt","roof","quay"]:
 		var mesh: PrimitiveMesh = BoxMesh.new()
 		if style == "round":
@@ -153,14 +161,22 @@ func make_materials() -> void:
 		mesh.material = mat
 		if style == "wall" or style == "asphalt":
 			var shader_mat := ShaderMaterial.new()
-			shader_mat.shader = preload("res://shaders/quay_facade.gdshader") if style == "wall" else preload("res://shaders/wet_asphalt.gdshader")
+			shader_mat.shader = preload("res://shaders/quay_facade.gdshader") if style == "wall" else preload("res://shaders/quay_road.gdshader")
+			if style == "wall":
+				shader_mat.set_shader_parameter("brick",preload("res://world/materials/brick_wall_001_diffuse_1k.jpg"))
+				shader_mat.set_shader_parameter("brick_n",preload("res://world/materials/brick_wall_001_nor_gl_1k.jpg"))
+				shader_mat.set_shader_parameter("brick_r",preload("res://world/materials/brick_wall_001_rough_1k.jpg"))
 			if style == "asphalt":
-				shader_mat.set_shader_parameter("base_color",Color("454951"))
-				shader_mat.set_shader_parameter("puddle_coverage",.54)
+				shader_mat.set_shader_parameter("aggregate",preload("res://world/materials/asphalt_02_diff_1k.jpg"))
+				shader_mat.set_shader_parameter("relief",preload("res://world/materials/asphalt_02_nor_gl_1k.jpg"))
+				shader_mat.set_shader_parameter("wear",preload("res://world/materials/asphalt_02_rough_1k.jpg"))
 			mesh.material = shader_mat
 		if style == "quay":
 			var stone := ShaderMaterial.new()
 			stone.shader = preload("res://shaders/quay_paving.gdshader")
+			stone.set_shader_parameter("concrete",preload("res://world/materials/concrete_wall_004_diff_1k.jpg"))
+			stone.set_shader_parameter("trowel",preload("res://world/materials/concrete_wall_004_nor_gl_1k.jpg"))
+			stone.set_shader_parameter("porosity",preload("res://world/materials/concrete_wall_004_rough_1k.jpg"))
 			mesh.material = stone
 		if style == "roof":
 			var panels := ShaderMaterial.new()
@@ -185,6 +201,10 @@ func batch(kit: Kit, parent: Node3D) -> void:
 			data.set_instance_color(i,items[i][1])
 		var visual := MultiMeshInstance3D.new()
 		visual.multimesh = data
+		if data.mesh is ArrayMesh:
+			visual.material_override = port_finish
+			visual.visibility_range_end = 174 if style in ["Louvre","Terrace","Foundry"] else 124
+			visual.visibility_range_end_margin = 10
 		if style in ["lit","asphalt"]:
 			visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(visual)
@@ -194,9 +214,9 @@ func batch(kit: Kit, parent: Node3D) -> void:
 		text.position = shop[0]
 		text.rotation.y = shop[1]
 		text.font = street_font
-		text.outline_size = 8
+		text.outline_size = 2
 		text.modulate = Color("ffdfad")
-		text.font_size = 76
+		text.font_size = 54
 		text.pixel_size = .013
 		text.visibility_range_end = 100
 		parent.add_child(text)

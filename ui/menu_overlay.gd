@@ -119,9 +119,17 @@ func build(section: StringName, left: bool = false) -> VBoxContainer:
 	body = VBoxContainer.new()
 	body.add_theme_constant_override("separation",12)
 	panel.add_child(body)
+	if flight_suit:
+		panel.modulate.a = .78
+		var reveal := panel.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		reveal.tween_property(panel,"modulate:a",1.0,.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if flight_suit and page!=&"title":
 		body.add_theme_constant_override("separation",14)
-		label(body,"B R E A K W A T E R     /     K E S T R E L",16,Color("ffbd74"))
+		var eyebrow := label(body,"BREAKWATER    /    KESTREL",17,Color("ffbd74"))
+		var typeface := FontVariation.new()
+		typeface.base_font = root.theme.default_font
+		typeface.spacing_glyph = 4
+		eyebrow.add_theme_font_override("font",typeface)
 	return body
 
 func label(parent: Control, value: String, pixels: int, tint: Color = TEXT) -> Label:
@@ -204,6 +212,10 @@ func settings_card(back: Callable) -> void:
 		change_setting("ultra",index==3)
 		change_setting("graphics_preset",0 if index==3 else index))
 	row.add_child(presets)
+	if flight_suit:
+		button(content,"Display and camera",display_card.bind(back))
+		rule(content)
+		label(content,"INPUT",17,Color("ffbd74"))
 	slider("Mouse sensitivity","sensitivity",0.25,3.0,0.05, "%.2f×")
 	row = setting_row("Invert Y")
 	var toggle := CheckButton.new()
@@ -211,11 +223,12 @@ func settings_card(back: Callable) -> void:
 	toggle.button_pressed = Settings.values.invert_y
 	toggle.toggled.connect(func(enabled: bool): change_setting("invert_y",enabled))
 	row.add_child(toggle)
+	if flight_suit:
+		rule(content)
+		label(content,"AUDIO",17,Color("ffbd74"))
 	slider("Master volume","master",0.0,1.0,0.01,"%d%%")
 	slider("SFX volume","sfx",0.0,1.0,0.01,"%d%%")
 	slider("Music volume","music",0.0,1.0,0.01,"%d%%")
-	if flight_suit:
-		button(content,"Display and camera",display_card.bind(back))
 	status = label(content,"Changes preview live.",18,MUTED)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation",12)
@@ -242,6 +255,7 @@ func display_card(back: Callable) -> void:
 		row.add_child(options)
 		if key=="window":
 			options.grab_focus()
+	rule(content)
 	slider("Field of view","fov",60,90,1,"%d°")
 	slider("Camera shake","shake",0,1,.05,"%d%%")
 	status = label(content,"Individual choices override the graphics preset.",18,MUTED)
@@ -255,7 +269,7 @@ func setting_row(caption: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.y = 44
 	body.add_child(row)
-	label(row,caption,21).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label(row,caption,23 if flight_suit else 21).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return row
 
 func slider(caption: String, key: String, low: float, high: float, step: float, format: String) -> void:

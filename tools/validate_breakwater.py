@@ -44,7 +44,8 @@ def inspect_pack(path):
                ('assets/models/', 'textures/imported/', 'heromotion.glb', 'hero.gltf', 'suit.gltf',
                 'custom_mjolnir', 'custom_stormbreaker', 'sakaaran_shield', 'alien_trooper.', 'alien_mech.',
                 'alien_drone.', 'car.glb', 'tests/', '.blend'))]
-    if blocked or not all(any(asset in n for n in names) for asset in ('Kestrel.glb','Archive.glb')):
+    if blocked or not all(any(asset in n for n in names) for asset in ('Kestrel.glb','Archive.glb','PortKit.glb','weave_n.png','alloy_r.png',
+            'puresky_2k.hdr','asphalt_02_diff','brick_wall_001_diffuse','concrete_wall_004_diff')):
         raise ValueError(f'Pack asset check failed: {blocked}')
     return names
 
@@ -90,6 +91,7 @@ def summary(trace):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--godot', default=os.environ.get('VALHALLA_GODOT_EXE', DEFAULT))
+    parser.add_argument('--uncapped', action='store_true', help='Remove pacing only during the measured test route')
     parser.add_argument('--soak', action='store_true')
     parser.add_argument('--extended',action='store_true',
                         help='Follow the standard sample with three minutes of real-time repeated landings')
@@ -193,6 +195,9 @@ def main():
         route = work/'QuayTest.exe'
         run('route_export',export+[route])
         command = [route,'--resolution','1920x1080','--','--output='+str(out)]
+        report['uncapped'] = args.uncapped
+        if args.uncapped:
+            command.append('--uncapped')
         command += ['--soak'] if args.soak else ['--capture']
         if args.extended:
             command.append('--extended')

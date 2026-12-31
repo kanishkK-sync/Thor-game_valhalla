@@ -114,7 +114,18 @@ static func polish_surfaces(model: Node3D, key: String) -> void:
 				var surface := source.duplicate() as StandardMaterial3D
 				surface.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 				var metal := source.metallic > 0.5 or "metal" in source.resource_name.to_lower() or "gold" in source.resource_name.to_lower()
-				if metal and key in ["hero","kestrel"]:
+				if key=="kestrel" and source.resource_name not in ["K3 Lens","K3 Amber"]:
+					var cloth := source.resource_name=="K3 Knit"
+					surface.normal_enabled = true
+					surface.normal_texture = preload("res://world/materials/weave_n.png") if cloth else preload("res://world/materials/alloy_n.png")
+					surface.normal_scale = .72 if cloth else .57
+					surface.roughness_texture = preload("res://world/materials/weave_r.png") if cloth else preload("res://world/materials/alloy_r.png")
+					surface.roughness = minf(source.roughness*1.24,1.)
+					surface.uv1_scale = Vector3(3,1.5,1) if cloth else Vector3.ONE
+					surface.clearcoat_enabled = source.resource_name=="K3 Blue"
+					surface.clearcoat = .09
+					surface.clearcoat_roughness = .38
+				if metal and key == "hero":
 					surface.metallic = 0.84
 					surface.roughness = 0.34
 					surface.clearcoat_enabled = true
@@ -127,7 +138,7 @@ static func polish_surfaces(model: Node3D, key: String) -> void:
 					metal = not wheel
 					surface.metallic = 0.48 if metal else 0.02
 					surface.roughness = 0.3 if metal else 0.75
-				if metal and key in ["hero","car","kestrel"]:
+				if metal and key in ["hero","car"]:
 					if not brushed_normal:
 						var image := Image.create(128,128,false,Image.FORMAT_RGB8)
 						var finish := Image.create(128,128,false,Image.FORMAT_RGB8)

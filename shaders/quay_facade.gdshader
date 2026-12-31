@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 // Per-instance colour is the opaque masonry finish. Glazing is shaded in metre space.
+uniform sampler2D brick : source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D brick_n : hint_normal,filter_linear_mipmap_anisotropic;
+uniform sampler2D brick_r : filter_linear_mipmap_anisotropic;
 varying vec3 pos;
 varying vec3 wall;
 float hash(vec2 p) {
@@ -15,7 +18,7 @@ void vertex() {
 void fragment() {
 	vec3 trim = COLOR.rgb;
 	vec2 plane = vec2(abs(wall.x)>.5 ? pos.z : pos.x, pos.y);
-	float pitch = trim.r>.25 ? 2.65 : 1.95;
+	float pitch = trim.r>.25 ? 3.2 : 1.95;
 	bool curtain = trim.b>trim.r;
 	vec2 grid = plane/vec2(pitch,3.6);
 	vec2 cell = floor(grid);
@@ -42,13 +45,22 @@ void fragment() {
 	vec3 view_world = normalize(CAMERA_POSITION_WORLD-pos);
 	float horizon = smoothstep(-.3,.24,reflect(-view_world,normalize(wall)).y);
 	float offices = smoothstep(.08,.13,abs(pane.x-hash(cell+12.)))*step(.38,pane.y);
-	vec3 emission = lamp*light*(.28+hash(cell+1.8)*1.25)*shade*stripes*(.47+.53*offices);
+	vec3 emission = lamp*light*(.061+hash(cell+1.8)*.36)*shade*stripes*(.47+.53*offices);
 	if (abs(wall.y)>.6) {
 		glass = 0.; emission = vec3(0.);
 		base = vec3(.113,.145,.165)*(1.+.05*hash(floor(pos.xz*3.)));
 	}
-	ALBEDO = mix(base,room*shade*stripes,glass);
+	float masonry=step(trim.b,trim.r)*step(trim.g*.96,trim.r)*(1.-step(.6,abs(wall.y)));
+	vec2 uv=plane/vec2(3.,-3.);
+	vec3 grit=texture(brick,uv).rgb;
+	float worn=texture(brick_r,uv).r;
+	float stain_mix=mix(.17,.83,masonry);
+	base*=mix(vec3(1.),grit*3.6+.154,stain_mix);
+	float contact=smoothstep(.02,.13,min(edge.x,edge.y));
+	ALBEDO = mix(base*(.73+.27*contact),room*shade*stripes,glass);
+	NORMAL_MAP=texture(brick_n,uv).rgb;
+	NORMAL_MAP_DEPTH=(1.-glass)*stain_mix*.73;
 	METALLIC = .12+glass*.41;
-	ROUGHNESS = mix(.74,.15+.09*rng,glass);
+	ROUGHNESS = mix(.576+.25*worn,.23+.12*rng,glass);
 	EMISSION = emission + glass*horizon*vec3(.008,.019,.039);
 }

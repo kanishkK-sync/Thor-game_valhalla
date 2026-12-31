@@ -24,15 +24,35 @@ func solid(p: Vector3, size: Vector3, color: String, style := "matte") -> void:
 	part(p,size,color,style)
 	solids.append(AABB(p-size*.5,size))
 
+# PortKit origins are local to a 3.6 m bay. +X is the exterior normal.
+func module(key: String, p: Vector3, yaw: float, scale: Vector3 = Vector3.ONE) -> void:
+	if not groups.has(key):
+		groups[key] = []
+	groups[key].append([Transform3D(Basis(Vector3.UP,yaw)*Basis.from_scale(scale),p),Color.WHITE])
+
 func base(id: int) -> void:
 	var z := id*SPAN
 	solid(Vector3(0,-2,z),Vector3(WIDTH,4,SPAN),"ffffff","asphalt")
 	for side: int in [-1,1]:
 		for row in 4:
 			var center := Vector3(side*(26+row*44),0,z)
-			solid(center+Vector3.UP*.075,Vector3(36,.15,95),DECK,"quay" if id==0 and side==-1 and row==0 else "matte")
+			solid(center+Vector3.UP*.075,Vector3(36,.15,95),DECK,"quay")
 			for block in 2:
 				building(id,side,row,block,false)
+		# Side streets carry a broken median, stop lines and painted pedestrian refuge.
+		for j in range(1,4):
+			var lane := side*(4+j*44)
+			for tick in 13:
+				part(Vector3(lane,.009,z+tick*7-42),Vector3(.082,.012,3.5),PALE)
+			for end in [-1,1]:
+				part(Vector3(lane,.01,z+end*44),Vector3(7.7,.016,.28),PALE)
+		for dash in 18:
+			part(Vector3(side*(13+dash*9),.008,z+52.7),Vector3(4,.012,.114),PALE)
+		for end in [-1,1]:
+			part(Vector3(side*3.64,.009,z+end*42),Vector3(6.62,.014,.31),PALE)
+			for k in 10:
+				part(Vector3(side*9.9,.01,z+end*(48.5+k*1.17)),Vector3(2.29,.013,.46),PALE)
+			module("Beacon",Vector3(side*8.74,.15,z+end*46.3),-side*PI*.5)
 		# Long lines and zebra crossings are a permanent navigation cue.
 		for x in [0.16,6.96]:
 				part(Vector3(side*x,.006,z),Vector3(.105,.006,92),"e3ab56" if x<1 else PALE)
@@ -48,6 +68,7 @@ func detail(id: int) -> void:
 		for row in 4:
 			for block in 2:
 				building(id,side,row,block,true)
+		module("Shelter",Vector3(side*10.11,.15,z+10.7),PI if side>0 else 0.)
 		for i in 5:
 			if id==0 and side==-1 and i in [1,2]:
 				continue
@@ -66,6 +87,11 @@ func detail(id: int) -> void:
 					part(p+Vector3(side*(.85+k*.17),.61,3),Vector3(.15,.09,3),COPPER)
 				for dz in [2,4]:
 					part(p+Vector3(side*1.1,.36,dz),Vector3(.59,.5,.23),METAL)
+		for drain in range(6):
+			var grate := Vector3(side*7.56,.015,z-42+drain*16)
+			part(grate,Vector3(.45,.023,1.18),"222625")
+			for rib in 9:
+				part(grate+Vector3(0,.015,rib*.123-.49),Vector3(.405,.012,.033),DECK)
 		for i in 47:
 			if id==0 and side==-1 and i in range(10,15):
 				continue
@@ -81,11 +107,11 @@ func planter(p: Vector3, seed_id: int) -> void:
 	part(p+Vector3.UP*.29,Vector3(1.7,.58,3.4),DECK)
 	part(p+Vector3.UP*.6,Vector3(1.54,.08,3.23),"453725")
 	part(p+Vector3.UP*2.4,Vector3(.24,4.8,.24),"503730")
-	for i in 26:
+	for i in 36:
 		var a := seed_id+2.4*i
-		var r := 1.85-.052*i
-		var leaf := ["91492b","b86a29","d58d33","8f742a"][abs(seed_id+i)%4] as String
-		part(p+Vector3(sin(a)*r,3.7+.127*i,r*cos(a)),Vector3(1.94,1.65,1.91),leaf,"crown",a)
+		var r := (1.73-.037*i)*(.84+.12*posmod(seed_id,4))
+		var leaf := ["354925","263d22","786528","4d6331","243d25","3a5527"][posmod(seed_id*3+i/12,6)] as String
+		part(p+Vector3(sin(a)*r,3.7+.097*i,r*cos(a)),Vector3(1.71,1.5,1.66),leaf,"crown",a)
 		if i<6:
 			part(p+Vector3(sin(a)*.62,3.45,r*cos(a)*.32),Vector3(.12,2.08,.12),"533132","matte",sin(a)*.73)
 
@@ -113,6 +139,7 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 	if beacon:
 		color = "21455c"
 	var accent := COPPER if code%2 else PALE
+	var type := posmod(id+block+side+row,3)
 	if not close:
 		var shell := Vector3(width,height,depth)
 		solids.append(AABB(Vector3(x,0,z)-Vector3(width,0,depth)*.5,shell))
@@ -120,6 +147,41 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 		part(Vector3(x,height*.5-.055,z),shell-Vector3.UP*.11,color,"wall")
 		part(c-Vector3.UP*.11,Vector3(width+.55,.22,depth+.55),METAL,"roof")
 		part(Vector3(x,4,z),Vector3(width+.53,.38,depth+.53),accent)
+		if not tower:
+			# Roofline variation. Leave marked air approaches clear.
+			if not marker:
+				if type==1:
+					# A planted terrace, with the perimeter below the parapet sight line.
+					for j in range(3):
+						var bed := c+Vector3(-6,.36,-2.3+j*6.2)
+						solid(bed,Vector3(3.2,.72,5.7),"c5ae84")
+						part(bed+Vector3.UP*.37,Vector3(2.94,.06,5.48),"31411c")
+						for k in 7:
+							part(bed+Vector3(sin(k*2.)*.83,.7,k*.69-2.),Vector3(1.52,1.34,1.59),"365022" if k%3 else "825324","crown",k*.67)
+				elif type==0:
+					for stack in (1+code%3):
+						var rise := 4.2+stack*1.2
+						var flue := c+Vector3(-3+stack*3,rise*.5,-6)
+						solid(flue,Vector3(1.86,rise,1.86),"843e29","round")
+						part(flue+Vector3.UP*rise*.47,Vector3(2.01,.31,2.01),PALE,"round")
+						part(flue+Vector3.UP*rise*.51,Vector3(1.76,.14,1.76),METAL,"round")
+				match type:
+					0:
+						for j in [-1,1]:
+							solid(c+Vector3(j*(width*.5-1.25),1.37,0),Vector3(1.58,2.74,depth*.67),color)
+						solid(c+Vector3(0,1.03,depth*.3),Vector3(width*.74,2.06,5.2),METAL)
+					1:
+						solid(c+Vector3(4.1,2.24,5.2),Vector3(10.8,4.48,13.6),"566872","wall")
+						part(c+Vector3(4.1,4.39,5.2),Vector3(11.3,.18,14.1),PALE)
+					2:
+						for j in range(5):
+							solid(c+Vector3(-side*2.8,.24,j*2.4),Vector3(width*.39,.48,1.9),"2c485c","glass")
+						for rail in 6:
+							part(c+Vector3(-side*2.8+width*.39*(rail/5.-.5),.495,4.8),Vector3(.087,.041,11.51),PALE)
+			for k in [-1,1]:
+				part(c+Vector3(k*(width*.5-.21),.24,0),Vector3(.26,.47,depth),METAL)
+			if type==0:
+				part(c-Vector3.UP*.76,Vector3(width+1.17,.24,depth+1.17),PALE)
 		if tower:
 			# The paired North Bank radio masts frame the approach from the quay.
 			if beacon:
@@ -137,12 +199,16 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 				for dx in [-1,1]:
 					for dz in [-1,1]:
 						part(Vector3(x+dx*width*.48,height*.5,z+dz*depth*.48),Vector3(1.7,height+2,2.4),accent)
-			for step in 3:
+			for step in (3 if beacon else 1+type):
 				var h := 10.8 if step<2 else 7.2
 				var size := Vector3(width-(step+1)*4,h,depth-(step+1)*6)
 				solid(c+Vector3.UP*h*.5,size,color,"wall")
 				c.y += h
 				part(c-Vector3.UP*size.y*.02, size*Vector3(1.05,.04,1.05),WARM if beacon else accent,"lit" if beacon else "matte")
+			if type==0 and not beacon:
+				for fin in range(7):
+					var tip := float(8+fin*2)
+					part(c+Vector3(-8+fin*2.5,tip/2.,0),Vector3(.45,tip,depth*.38),accent)
 			part(c+Vector3.UP*8,Vector3(.46,16,.46),METAL)
 			part(c+Vector3.UP*16,Vector3(.5,.74,.5),"ff4325","lit")
 		elif marker:
@@ -156,11 +222,11 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 		if not tower:
 			solid(c+Vector3(side*7,1.69,-10),Vector3(5.8,3.38,7),DECK)
 			part(c+Vector3(side*7,3.265,-10),Vector3(6.1,.23,7.4),METAL)
-			for i in 3:
+			for i in (3 if marker else 1+code%3):
 				var vent := c+Vector3(side*7,.9,4+i*3.6)
 				solid(vent,Vector3(3.4,1.8,2.8),"97a6a7")
 				part(vent+Vector3.UP*.84,Vector3(2.2,.15,2.2),METAL,"round")
-			if code%3==1:
+			if (code/3)%3==1:
 				var tank := c+Vector3(-side*7,4,-10)
 				solid(tank,Vector3(4,4.5,4),"875845","round")
 				for j in [-1,1]:
@@ -181,33 +247,39 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 		for j in [-1,1]:
 			part(c+Vector3(j*(width*.5-.16),.065,0),Vector3(.17,.13,depth),DECK)
 			part(c+Vector3(0,.065,j*(depth*.5-.16)),Vector3(width,.13,.17),DECK)
-		for i in 3:
+		for i in (3 if marker else 1+code%3):
 			var vent := c+Vector3(side*7,.9,4+i*3.6)
 			for j in 4:
 				part(vent+Vector3(-side*1.72,-.5+.28*j,0),Vector3(.11,.16,2.3),METAL)
-		if code%3==1:
+		if (code/3)%3==1:
 			var tank := c+Vector3(-side*7,4,-10)
 			for y in [-2,-1,1,2]:
 				part(tank+Vector3.UP*y,Vector3(4.13,.14,4.13),METAL,"round")
 	if row>1:
 		return
-	# Vertical fins, cornices and recessed retail bays on the boulevard.
-	for bay in 9:
-		var p := Vector3(face,0,z+(bay-4)*3.6)
-		if code%3==1 or tower:
-			part(p+Vector3(0,height*.5+2,0),Vector3(.48,height-4,.24),accent)
-		part(p+Vector3(-side*.085,1.92,0),Vector3(.23,3.55,3.45),"213a43","glass")
-		part(p+Vector3(-side*.23,1.97,1.72),Vector3(.48,3.8,.28),METAL)
-		part(p+Vector3(-side*.26,2.92,0),Vector3(.1,.105,3.38),accent)
-		part(p+Vector3(-side*.26,1.45,0),Vector3(.1,2.8,.106),METAL)
-		part(p+Vector3(-side*.27,2.65,0),Vector3(.06,.13,3.2),WARM,"lit")
-		if bay%3==1:
-			part(p+Vector3(-side*1.05,3.27,0),Vector3(2.3,.18,8.6),accent,"matte",side*-.13)
-			part(p+Vector3(-side*2.14,3.11,0),Vector3(.13,.28,8.6),METAL)
-	if code%3==2:
-		for k in range(2,int(height/3.6),2):
-			part(Vector3(face,3.6*k,z),Vector3(1.42,.25,depth+.16),PALE)
-			part(Vector3(face-side*.68,3.6*k+.58,z),Vector3(.13,.9,depth),"365463","glass")
+	var yaw := PI if side>0 else 0.
+	var bay_width := depth/10.
+	var key: String = ["Foundry","Terrace","Louvre"][type]
+	var shop: String = ["Bourse","Roastery","Portico"][type]
+	for bay in 10:
+		var p := Vector3(face,.0,z+(bay-4.5)*bay_width)
+		module(shop,p,yaw,Vector3(1,1,bay_width/3.6))
+		if row==0:
+			for floor_id in range(1,mini(12,int(height/3.6))):
+				if type==1 and (bay%4==0 or floor_id%3==0):
+					continue
+				if type==0 and bay%5==4:
+					continue
+				module(key,p+Vector3(0,3.6*floor_id+.41,0),yaw,Vector3(1,.888,bay_width/3.6))
+		if type!=1 or bay%4==0:
+			part(p+Vector3(-side*.18,height*.5+2.1,bay_width*.5),Vector3(.54,height-4.2,.23),PALE if type==0 else METAL)
+	# Cross-street faces share the kit, with deep spandrels on upper levels.
 	if row==0:
-		part(Vector3(face-side*.46,4.91,z),Vector3(.45,1.52,11),METAL)
-		signs.append([Vector3(face-side*.71,4.91,z),-side*PI*.5,["N O R D","QUAY   09","ARC   HOTEL","TIDELINE","THE   LOFT","ORIEL","ATLAS   BANK"][code%7]])
+		for j in range(7):
+			module(shop,Vector3(x+(j-3)*width/7,0,z+depth*.5),-PI*.5,Vector3(1,1,width/25.2))
+		for k in range(2,int(height/3.6),2 if type==1 else 3):
+			part(Vector3(x,3.6*k,z),Vector3(width+.69,.29,depth+.7),METAL if type==2 else PALE)
+		var brands := ["NORTH   EXCHANGE","MERCER   &   CO.","ARC   HOTEL","TIDELINE","PORT   COFFEE","ORIEL","ATLAS   BANK","CIVIC   HALL","THE   LOFT"]
+		var label: String = brands[posmod(code,9)]
+		part(Vector3(face-side*.68,3.86,z),Vector3(.18,.78,10.42),METAL)
+		signs.append([Vector3(face-side*.79,3.86,z),-side*PI*.5,label])

@@ -18,7 +18,8 @@ void fragment() {
 	float rim=1.-abs(dot(NORMAL,VIEW));
 	ALPHA=cluster*.63+leaf*.37;
 	ALPHA_SCISSOR_THRESHOLD=.29+.3*rim;
-	ALBEDO=COLOR.rgb*(.3+.7*cluster+.2*leaf);
-	ROUGHNESS=.82;
-	BACKLIGHT=ALBEDO*.43;
+	ALBEDO=COLOR.rgb*(.14+.41*cluster+.17*leaf)*vec3(.63,.82,.42);
+	ROUGHNESS=.92;
+	SPECULAR=.17;
+	BACKLIGHT=ALBEDO*.22;
 }
