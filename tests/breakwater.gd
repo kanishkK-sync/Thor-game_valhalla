@@ -15,6 +15,16 @@ var peak_speed := 0.0
 var max_step := 0.0
 var previous := Vector3.ZERO
 var replaying := false
+var held_inputs := {}
+var injected_pause := false
+
+func hold_action(action: StringName, strength := 1.0) -> void:
+	held_inputs[action] = strength
+	Input.action_press(action,strength)
+
+func end_action(action: StringName) -> void:
+	held_inputs.erase(action)
+	Input.action_release(action)
 
 func check(ok: bool, message: String) -> void:
 	print("PASS: " if ok else "FAIL: ",message)
@@ -45,6 +55,13 @@ func _physics_process(_delta: float) -> void:
 		print("QUAY_FOCUS pause at ",hero.global_position)
 		check(game.pause_menu.root.visible and Engine.time_scale==1.0,"focus pause before replay resume")
 		game.resume()
+	# A focus change clears even synthetic Input actions. Restore only actions
+	# still down on the replay timeline. Never synthesize input in the game.
+	if replaying:
+		for action: StringName in held_inputs:
+			if not Input.is_action_pressed(action):
+				Input.action_press(action,held_inputs[action])
+				print("QUAY_RESTORE ",action)
 	if not recording.begins_with("flight"):
 		return
 	var p := hero.global_position
@@ -170,15 +187,15 @@ func run() -> void:
 	var bone := hero.imported_hero.skeleton
 	var hand := bone.find_bone("Hand.R")
 	var at_rest := bone.get_bone_global_pose(hand)
-	Input.action_press("move_forward")
+	hold_action("move_forward")
 	await ticks(22)
 	check(hero.imported_hero.current_state==&"run" or hero.imported_hero.current_state==&"walk","moving animation")
-	Input.action_press("sprint")
+	hold_action("sprint")
 	await ticks(32)
 	check(hero.imported_hero.playback.get_current_node()==&"sprint","sprint in AnimationTree")
 	check(at_rest.origin.distance_to(bone.get_bone_global_pose(hand).origin)>.03,"hand moved during playback")
-	Input.action_release("sprint")
-	Input.action_release("move_forward")
+	end_action("sprint")
+	end_action("move_forward")
 	await ticks(25)
 	await launch(.58)
 	await ticks(125)
@@ -188,26 +205,26 @@ func run() -> void:
 	await ticks(57)
 	check(hero.imported_hero.playback.get_current_node()==&"flight","bank to level flight")
 	await photo("flight")
-	Input.action_release("sprint")
-	Input.action_press("jump")
+	end_action("sprint")
+	hold_action("jump")
 	await ticks(68)
-	Input.action_release("jump")
+	end_action("jump")
 	check(hero.mode==hero.Mode.HOVER and hero.motion.horizontal_speed<1,"precision air brake")
-	Input.action_press("slam_dive")
+	hold_action("slam_dive")
 	await ticks(2)
-	Input.action_release("slam_dive")
+	end_action("slam_dive")
 	await ticks(10)
 	check(hero.diving and hero.imported_hero.current_state==&"dive","dive animation interrupt")
-	Input.action_press("jump")
+	hold_action("jump")
 	await ticks(6)
-	Input.action_release("jump")
+	end_action("jump")
 	check(hero.mode==hero.Mode.HOVER and hero.velocity.y>=-1.51,"abort dive without impact")
 	await launch(.66)
 	await ticks(96)
 	hero.look(Vector2(0,-hero.pivot.rotation.x))
 	await ticks(36)
-	Input.action_release("sprint")
-	Input.action_press("jump")
+	end_action("sprint")
+	hold_action("jump")
 	await ticks(55)
 	hero.look(Vector2(.42,-.47))
 	await frames(26)
@@ -215,7 +232,7 @@ func run() -> void:
 	start("skyline")
 	await frames(125)
 	recording = ""
-	Input.action_release("jump")
+	end_action("jump")
 	var laps := 0
 	var extended := "--extended" in OS.get_cmdline_user_args()
 	var soak := "--soak" in OS.get_cmdline_user_args()
@@ -241,6 +258,7 @@ func run() -> void:
 		if failures or (not soak and laps>=minimum_laps) or (soak and Time.get_ticks_msec()-begin>=600000):
 			break
 	if stress:
+		check(injected_pause,"focus loss exercised during flight")
 		check(laps>=24 and Engine.get_physics_frames()-first_tick>=36000,"ten minutes of simulated traversal")
 	if soak:
 		print("QUAY_SOAK elapsed_ms=",Time.get_ticks_msec()-begin," laps=",laps)
@@ -276,10 +294,10 @@ func run() -> void:
 func launch(pitch: float) -> void:
 	hero.look(Vector2(0,pitch-hero.pivot.rotation.x))
 	if hero.is_on_floor():
-		Input.action_press("jump")
+		hold_action("jump")
 		await ticks(2)
-		Input.action_release("jump")
-	Input.action_press("sprint")
+		end_action("jump")
+	hold_action("sprint")
 	await ticks(2)
 
 func verify_preferences() -> void:
@@ -314,9 +332,16 @@ func fly_to(id: int) -> void:
 		await launch(1.23)
 		await ticks(59)
 	else:
-		Input.action_press("sprint")
+		hold_action("sprint")
 	start("flight_out" if id<0 else "flight_return")
 	for i in 800:
+		if i==135 and not injected_pause and "--stress" in OS.get_cmdline_user_args():
+			injected_pause = true
+			game.pause()
+			Input.action_release("sprint")
+			await ticks(2)
+			check(not get_tree().paused and Input.is_action_pressed("sprint") and hero.flying,
+				"replay recovers held flight after focus flush")
 		var diff := goal-hero.global_position
 		var horizontal := Vector2(diff.x,diff.z).length()
 		if horizontal<1.85:
@@ -325,7 +350,7 @@ func fly_to(id: int) -> void:
 		var pitch := clampf((65-hero.global_position.y)*.028,-.15,.32)
 		hero.look(Vector2(angle_difference(hero.rotation.y,heading),pitch-hero.pivot.rotation.x))
 		await ticks(1)
-	Input.action_release("sprint")
+	end_action("sprint")
 	var from := goal+Vector3.UP*32
 	var hit := hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,goal-Vector3.UP,1))
 	check(not hit.is_empty() and absf(hit.position.y-goal.y)<.08,"Jolt roof support ready before dive")
@@ -333,9 +358,9 @@ func fly_to(id: int) -> void:
 	var cover := hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
 		vent+Vector3.UP*4,vent-Vector3.UP,1))
 	check(not cover.is_empty() and absf(cover.position.y-vent.y-(1.9 if id==0 else 1.8))<(.07 if id==0 else .04),"rooftop equipment has resident collision")
-	Input.action_press("slam_dive")
+	hold_action("slam_dive")
 	await ticks(2)
-	Input.action_release("slam_dive")
+	end_action("slam_dive")
 	for i in 165:
 		if hero.motion.landing:
 			break
