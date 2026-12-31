@@ -1,3 +1,9 @@
+# Operation 02 · project-authored additions
+
+31 December 2026. [Archive.blend](../art/architecture/Archive.blend), [Archive.glb](../world/Archive.glb), archive and paving shaders, sign layouts, display sculptures and the title emblem were created in this project. The [Kestrel revision](BLENDER_PIPELINE.md) edits the original project-owned rig. No new licensed models, photos, third-party textures, fonts, music or runtime dependencies were added. Existing owner terms apply. Preserve the existing Godot and Terrain3D notices.
+
+The packager now requires both Kestrel.glb and Archive.glb. The latter lives under world. The filter under assets remains the same. Runtime SHA-256 digests are `36975425277C95197B175440218D692F5A5330B29A399A0729F1AB6A5E7C1358` for the suit and `D0B8CFBE5A079E1E0CF05945F4E6B24132182A60ED9461712B09EC196795F94C` for the archive. The images under validation/operation02 were captured in Godot. Local review MP4s are silent FFmpeg encodes of the captured frames.
+
 # Asset provenance · Breakwater
 
 The source checkout includes historical game assets with incomplete provenance. They remain available to internal regression scenes only. Project ownership here describes where the content came from. It does not grant a public license to reuse the original project.

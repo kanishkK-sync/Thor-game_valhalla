@@ -1,3 +1,36 @@
+# Operation 02 · 31 December 2026
+
+Implementation `724def1` followed by distant geometry at `778cb76` on `dev/valhalla-breakwater`. The verified before state is `5a5b876`. See [matched screenshots, motion, sampling limitations and video instructions](CENTRAL_QUAY.md), [authoring](BLENDER_PIPELINE.md) and [profile](PERFORMANCE_REPORT.md).
+
+## Tests run on Windows 11
+
+| Run | Result | Reproduction and evidence |
+|---|---|---|
+| Unmodified baseline | Verified | Fresh release via validate_breakwater.py before editing game files. `build/quay-20261231-121556` includes the unmodified executable and profile. Local recovery branch `checkpoint/op01-5a5b876`. |
+| Blender round trip | Passed | Blender 4.5.11 loaded and saved the editable suit, exported the revised GLB and reimported 25 runtime bones and 18 actions. Godot also verified imported ancestry, loops, clip lengths, root and attachments. |
+| Harbor, coast and authoring regressions | 20 steps and 340 assertions passed | `python -B tools/validate_phase2.py --release --godot $godot`. Full output under `build/validation/run-6grwooo5`. Includes 41 packaged coastal route assertions and 65 Kestrel checks. |
+| Central Quay | 33 checks passed | On the RTX 3050 with fixed simulation, title focus, settings bounds, display navigation, pause/HUD visibility, shader materials, joinery range, walking, running, sprinting, jump returns, foot contact, three vertical ray tests, entering and leaving the loggia, capsule blocking, camera collision, powered flight, rooftop plant collision, dive and landing. `build/central-final/test.log`, `sole.csv`, video and PNGs. |
+| Accelerated traversal | 305 assertions passed | 24 round trips and 48 roof landings. 37,984 physics ticks at 60 Hz, or 633.07 simulated seconds. Measured flight windows covered 22,349.36 m. Peak 48 m/s, 165 activations, 161 evictions and zero missing local strips. First and last checkpoints each had 916 nodes, 98 resources and zero orphans. Static allocation rose 11,408 bytes between them. See `build/stress02/stress.log`. No graphics timing inference. |
+| Native package and rendered replay | Player launched twice. 149 replay assertions passed including extra laps. | `build/quay-20261231-123310` includes the two startup logs, raw interval CSVs, pack table and run metadata. |
+
+The latest successful legacy runner exercised the final game assets, with no change to the orbit assertion. The optional extended replay logic and a guard for unwritable traces in the new fixture were added independently of that suite. The final headless fixture also passed after the guard. The rendered test runner changes only its own virtual input and isolated profile. The main player package has the normal game entry point and excludes regression scenes.
+
+The integrated suite, fixed-time films and stress checks preceded the additional far-detail mesh. The final archive also passed 31 headless assertions including a vertex-colour, surface-count and LOD parent check in `build/proxy/test.log`. The new mesh is visual only. Its three-dimensional collision still comes from the same two detailed meshes. The second release run exercised the final export. See [the performance report](PERFORMANCE_REPORT.md) for the distinction between both sets of samples.
+
+The extended-run executable contains 269 embedded entries and has SHA-256 `8fd2da061e07c9a35d636042cf9fa48ee42158388c05290f5b71f4041e71a2f6`. Keep the adjacent DLL and two notices. The [benchmark](PERFORMANCE_REPORT.md) separates the matched sample from the additional repeat.
+
+The verified launcher package at `build/Breakwater` comes from `build/quay-20261231-123837`. Both player launches and 71 release replay assertions passed. SHA-256 of the 101,158,464-byte executable is `cda2625b97f5502a32a3f1ed96c188d6fb4e7be6a64cdbd164c248679ba0000c`. The extended test preceded this additional level of detail.
+
+## Debugging record
+
+* The first import timed out before the new Blender source directory had its own .gdignore. Windows also denied cleanup of the loaded debug extension in that disposable run. Added the import exclusion, retaining the GLB under world. Subsequent fresh Vulkan imports succeeded. An intermediate headless import printed two dummy-renderer texture lookup errors. Use the pinned Vulkan import for qualification.
+* The orbit cascade assertion failed once during concurrent recording. With no parallel graphics capture it passed on the same assertion. Timing contention is a possible cause. It has not been isolated experimentally.
+* The first new fixture used the shared shutdown routine without assigning its viewport. The baseline data and captures were saved, then a null viewport error appeared at exit. The fixture now assigns the viewport. The separate unmodified package baseline passed cleanly.
+* Corrected two fixture issues discovered in development. Live focus recovery had resumed a deliberate pause during a check. It is now disabled during that assertion. Normalized the blended ankle basis before quaternion conversion. The fixed-step and rendered gameplay replays subsequently ran without those errors.
+* No separate ten-minute real-time soak, second machine, exhaustive facade or per-foot geometry sweep, or comparison of alternate presets was completed in this operation. Test outcomes support this block and route only.
+
+## Historical baseline
+
 # Breakwater verification · 30 December 2026
 
 The Windows package passed startup and the separate release replay passed 71 assertions. The accelerated traversal passed 305 assertions. The playable checkpoint covers one district. Long rendered sessions, other PCs, directional foot planting and an expanded streaming world still need validation.

@@ -1,3 +1,14 @@
+# Operation 02 · Central Quay rendering review
+
+Compare [the original entrance](validation/operation02/before-lobby.png) with [the current entrance](validation/operation02/after-lobby.png). In particular, check the depth of the soffit, the floor joints, the illuminated entrance and the repeated stone bays around the corner. [Technical notes](CENTRAL_QUAY.md) describe the three visual ranges and the first paving pass that was rejected during inspection.
+
+* Retained current screen-space reflections, cascaded sun shadows and procedural road ripples. Ground roughness varies by spatial noise. The local profile reduces the bright wet patches seen on the first iteration. Screen-edge losses remain possible. The glazing uses opaque reflection and emissive colour.
+* Preserved the existing suit coat, lit leaf approximation and atmospheric scattering. Sky radiance is static. The archive uses geometry for façade depth. These changes do not establish a separate light-shaft or subsurface-scattering pass.
+* No photoscans or parallax occlusion were necessary for the modelled entrance. Heat haze, volumetric smoke and per-object motion blur remain deferred. No new full-screen pass was justified by these captures. No isolated technique benchmark was performed.
+* Tuned SSAO, shadow bias, ambient level and distance haze for the selected block. This provides local darkening and existing shadow-map contact. There is no separate contact-shadow ray pass. No automatic exposure, dynamic GI or colour LUT was added. The existing AGX response and contrast control set the grade.
+
+The following review and imagery belong to Operation 01.
+
 # Rendering review · Breakwater
 
 The [harbor baseline](PROJECT_AUDIT_PHASE1.md) and this branch use Godot 4.4.1 Forward+ on the same 4 GiB device. The new district is a separate environment and art pass. Its route measures the whole scene. The images below show the final Windows test export. None of the eleven effects has yet passed an independent visual, GPU and residency gate.

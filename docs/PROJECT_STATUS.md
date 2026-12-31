@@ -1,3 +1,7 @@
+# Operation 02 · Central Quay
+
+31 December 2026. Continue from [MARE Maritime Archive](CENTRAL_QUAY.md) on dev/valhalla-breakwater. The playable district retains its original bounds and seven strips. The updated suit, contact correction, archive, paving, lighting and title, pause, settings and HUD revisions share the existing controller and scene. No engine change or new encounter was introduced. See [current verification](TEST_REPORT.md), [profile](PERFORMANCE_REPORT.md) and [handover](NEXT_SESSION_HANDOVER.md). The milestone table below describes the preceding checkpoint.
+
 # Project Valhalla · Breakwater checkpoint
 
 **30 December 2026 · Windows x64 · dev/valhalla-breakwater**

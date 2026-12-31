@@ -1,3 +1,17 @@
+# Operation 02 · archive and character
+
+The 31 December revision of [Kestrel](../art/hero/Kestrel.blend) is the current editable source. [Motion evidence](CENTRAL_QUAY.md) records the rebake and remaining turn drift. Continue to use the exporter below. Do not rerun either reconstruction script over later artwork. The one-time [correction](../tools/refine_kestrel.py) consumes a clean copy of the original 5a5b876 Blender file and rejects an already corrected rig. Use Blender 4.5.11 with auto-execution disabled. The suit's 18 clip names and lengths, existing parent graph, socket offsets and 25 exported bones remain unchanged.
+
+For the [archive](../art/architecture/Archive.blend), edit Fabric and Joinery in place and keep the Distant proxy aligned, keep their names and material slots, and export the entire scene with modifiers enabled, animation disabled and +Y up to [world/Archive.glb](../world/Archive.glb). The scene uses the district origin, so leave object origins and placement intact. Use Blender in background mode with the saved file and the following Python expression via --python-expr from the project root.
+
+```python
+import bpy, pathlib
+bpy.data.objects['Distant'].hide_set(False)
+bpy.ops.export_scene.gltf(export_vertex_color='ACTIVE',filepath=str(pathlib.Path('world/Archive.glb').resolve()),export_apply=True,export_animations=False)
+```
+
+[forge_archive.py](../tools/forge_archive.py) is a full procedural rebuild from factory settings that replaces both archive files. The .gdignore next to the architecture source keeps Godot from trying to launch Blender during import. Import the GLBs in the pinned Vulkan editor. Recheck labels, ramp placement, material keys, culling and collisions after any geometry changes. The original fitting instructions below remain relevant for the character pipeline.
+
 # Kestrel · authoring and export
 
 Use the original [Kestrel.blend](../art/hero/Kestrel.blend) in **Blender 4.5.11 LTS**, hash 4db51e9d1e1e. The locally extracted portable executable is in `build/author/blender-4.5.11-windows-x64/blender.exe`. No global install, Claude or MCP connection is required. The 4.5.18 executable in another project is outside this pin. No Blender bridge was exposed to this session. The background API opened the project, read the original 12 actions, reported 33 pose bones and successfully ran glTF export and reimport. Blender warned that its user extension cache was unwritable in the sandbox. It could still save and validate the files.

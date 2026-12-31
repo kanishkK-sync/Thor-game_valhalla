@@ -1,3 +1,50 @@
+# Operation 02 · 31 December 2026
+
+## Final package · 778cb76
+
+The final pass adds a single-surface level of detail beyond 115 m. Same release route and settings. [Raw summary](validation/operation02/final-metrics.json) and local `build/quay-20261231-123837` include the new run. The release test lasted 74.39 s including startup and captures. The title became ready after 6.268 s on a fresh profile and 2.064 s on a warm restart.
+
+| Segment | Frames | Seconds | Mean FPS | 1% low | p50 / p95 / p99 ms | Max ms | Above 33.33 ms | Viewport CPU / GPU ms | Median draws / objects |
+|---|---:|---:|---:|---:|---|---:|---:|---|---|
+| Street | 134 | 2.20 | 60.89 | 56.15 | 16.668 / 17.256 / 17.542 | 17.811 | 0 | 0.66 / 5.00 | 341.0 / 441.0 |
+| Skyline | 124 | 2.03 | 60.96 | 57.61 | 16.660 / 17.106 / 17.295 | 17.359 | 0 | 0.56 / 4.95 | 210.0 / 264.0 |
+| Flight | 2035 | 33.89 | 60.05 | 51.44 | 16.669 / 17.177 / 17.504 | 27.183 | 0 | 0.63 / 4.66 | 221.0 / 263.0 |
+| Roof | 356 | 5.85 | 60.82 | 56.58 | 16.669 / 17.253 / 17.475 | 17.859 | 0 | 0.62 / 4.76 | 241.5 / 318.5 |
+| All | 2649 | 43.98 | 60.24 | 52.54 | 16.668 / 17.190 / 17.475 | 27.183 | 0 | 0.62 / 4.74 | 221.0 / 265.0 |
+
+Median process and physics samples were 3.69 and 1.28 ms. Peak process working set was 898.7 MiB. The whole GPU peaked at 1374 MiB including the desktop. Peak draws were 341, with up to 441 objects and 927 nodes. `QUAY_ROUTE metres=1599.97847788408 peak_speed=48.0000190734863 step=0.91666793823242 missing=0 adds=17 evictions=13 worst_activate_us=1675`.
+
+The average matched the fresh reference to two decimals. The 1% low fell 0.62 FPS, p95 increased 0.201 ms and p99 increased 0.213 ms. The slowest measured interval was 27.183 ms. Both samples exceeded the strict 16.67 ms target at p95. The final route had 39 more median draws than Operation 01, 11 fewer than the first Operation 02 build and the same 341-draw street peak as the first revision. Peak process working set increased by 89.3 MiB relative to Operation 01. Both final lap checks recorded 917 nodes, 101 resources and no orphan nodes.
+
+The final repeat used a temporary Windows display and system sleep request, released at the end. The GPU reached P0 during the flight samples. Clock state and background activity differed between trials. The changes in low FPS cannot be attributed to the distant mesh alone. This is a short capped test with some remaining pacing cost. The longer test below used the previous revision and showed less consistent results.
+
+## Baseline and first Operation 02 package
+
+A fresh run on the unchanged 5a5b876 build precedes the revised 724def1 build. Both used the RTX 3050 Laptop GPU and Godot 4.4.1 Windows release template, 1920 × 1080 Balanced, 90% linear internal scale, 60 FPS cap, TAA and Vulkan Forward+. Same laptop and sampling definitions as the historical profile below. Timing excludes screenshot windows. The comparison covers the ordinary boulevard, skyline, flight and landing route. The archive entrance still needs its own cost measurement. See [before data](validation/operation02/before-metrics.json) and [after data](validation/operation02/after-metrics.json).
+
+| Segment | Frames | Seconds | Mean FPS | 1% low | p50 / p95 / p99 ms | Max ms | Above 33.33 ms | Viewport CPU / GPU ms | Median draws / objects |
+|---|---:|---:|---:|---:|---|---:|---:|---|---|
+| Operation 01 fresh run | 2649 | 43.98 | 60.24 | 53.16 | 16.668 / 16.989 / 17.262 | 27.255 | 0 | 0.61 / 4.80 | 182.0 / 216.0 |
+| Operation 02 | 2649 | 44.00 | 60.20 | 37.92 | 16.667 / 17.122 / 17.594 | 49.602 | 2 | 0.61 / 36.78 | 232.0 / 278.0 |
+| Street | 134 | 2.20 | 60.89 | 56.86 | 16.675 / 17.134 / 17.405 | 17.586 | 0 | 0.68 / 4.93 | 341.0 / 441.0 |
+| Flight | 2035 | 33.91 | 60.00 | 35.65 | 16.668 / 17.127 / 17.812 | 49.602 | 2 | 0.62 / 37.33 | 232.0 / 276.0 |
+| Skyline | 124 | 2.03 | 60.97 | 57.60 | 16.668 / 17.143 / 17.223 | 17.360 | 0 | 0.62 / 4.96 | 210.0 / 264.0 |
+| Roof | 356 | 5.85 | 60.83 | 44.94 | 16.660 / 17.029 / 17.384 | 27.744 | 0 | 0.56 / 36.78 | 243.5 / 320.5 |
+| Extra laps | 9591 | 159.54 | 60.12 | 36.86 | 16.663 / 17.114 / 23.946 | 31.984 | 0 | 0.52 / 38.05 | 232.0 / 294.0 |
+
+The additional real-time test ran in the same process after the normal sample. Its clock includes takeoffs and turnarounds, and its separate CSV covers flight and settled-roof timing windows. The test export ran for 261.57 seconds overall. The median process and physics counters for the comparable short route were 4.35 and 1.16 ms. Maximum recorded draws were 341, with up to 441 rendered objects, 926 nodes, 98 resources and 5 active strips.
+
+* Baseline and revised peak process working sets were 809.4 and 975.1 MiB. Device-wide memory peaks were 1344 and 1382 MiB. The revised run includes extra laps in these peaks. Device values include other desktop processes.
+* Time to the title marker with a fresh user profile was 7.377 s before and 6.551 s after. Warm starts were 1.708 s and 2.220 s. This is one pair of trials with uncontrolled driver caches.
+* Normal route telemetry was `QUAY_ROUTE metres=1599.97847788408 peak_speed=48.0000190734863 step=0.91666793823242 missing=0 adds=17 evictions=13 worst_activate_us=2568`.
+* Extended telemetry was `EXTENDED_COMPLETE elapsed_ms=186694 laps=7 missing=0 worst_activate_us=2568`. A publication interval measures just activating generated detail on the main thread.
+
+The 1% low deteriorated in the first revision. During the second half of that sample the renderer GPU counter frequently exceeded the wall interval. Separate driver polling during the repeat recorded long stretches at P8 around 210 MHz. Avoid interpreting these counters as precise per-frame costs or attributing all timing changes to the asset. There was no change to the Windows power plan. The repeat ran for seven additional laps with 916 nodes and 98 resources at each checkpoint.
+
+Raw evidence remains in `build/quay-20261231-121556` and `build/quay-20261231-123310`. The focused contact replay and accelerated stress run are excluded from all graphics figures.
+
+## Historical profile
+
 # Performance · 30 December 2026
 
 **Balanced on the actual laptop.** The final Windows test export recorded 2,649 frames over 43.98 measured seconds. Mean 60.24 FPS, slowest 1% equivalent 52.65 FPS, median 16.675 ms, p95 17.030 ms, p99 17.394 ms, maximum 27.482 ms. No measured interval exceeded 33.33 ms. The 60 Hz cap limits interpretation and the p95 exceeds a strict 16.67 ms budget. Do not extrapolate to an expanded city.

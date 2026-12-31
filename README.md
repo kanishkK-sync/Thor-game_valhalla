@@ -1,5 +1,7 @@
 # Project Valhalla · Breakwater
 
+[Operation 02 · Central Quay](docs/CENTRAL_QUAY.md) includes the new MARE facade, its rooftop and the revised Kestrel stride. From the start, head forward along the left sidewalk to the green canopy.
+
 Native Windows exploration on Godot 4.4.1, Vulkan Forward+ and Jolt. The default scene is [Breakwater](core/breakwater.tscn). Choose **Explore** to enter the waterfront as Kestrel. The [current status](docs/PROJECT_STATUS.md), [reproduction guide](docs/NEXT_SESSION_HANDOVER.md), [asset rules](docs/ASSET_MANIFEST.md) and [measurements](docs/PERFORMANCE_REPORT.md) cover this development checkpoint.
 
 Double-click **Play-Valhalla.cmd** to launch a verified local build in `build/Breakwater`. For source play set `VALHALLA_GODOT_EXE` to the full path of the 4.4.1 editor or open project.godot and press F5. Executables, generated imports and caches stay local. To build from a clone use `python -B tools/validate_breakwater.py --godot <console-editor-path>` with matching Windows templates. Keep Valhalla.exe, the Terrain3D DLL and both license files together.
