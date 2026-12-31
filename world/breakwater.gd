@@ -21,6 +21,9 @@ func _ready() -> void:
 	launch_mode = get_window().mode
 	lighting()
 	make_materials()
+	var archive := preload("res://world/archive.gd").new()
+	archive.name = "Archive"
+	add_child(archive)
 	for id in range(Kit.FIRST,Kit.LAST+1):
 		var kit := Kit.new()
 		kit.base(id)
@@ -59,23 +62,25 @@ func lighting() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = .48
+	environment.ambient_light_energy = .45
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	environment.tonemap_exposure = 1.04
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.13
+	environment.adjustment_contrast = 1.10
 	environment.adjustment_saturation = 1.12
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("7287ad")
 	environment.fog_light_energy = .65
-	environment.fog_density = .00175
+	environment.fog_density = .00152
 	environment.fog_sky_affect = .04
 	environment.fog_sun_scatter = .038
 	environment.volumetric_fog_density = .00036
 	environment.volumetric_fog_length = 84
 	environment.volumetric_fog_anisotropy = .42
 	environment.glow_enabled = true
-	environment.glow_intensity = .19
+	environment.glow_intensity = .12
+	environment.ssao_radius = .68
+	environment.ssao_intensity = 1.85
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
@@ -83,7 +88,7 @@ func lighting() -> void:
 	sun.light_energy = 2.15
 	sun.shadow_enabled = true
 	sun.directional_shadow_blend_splits = true
-	sun.shadow_normal_bias = 1.1
+	sun.shadow_normal_bias = .87
 	add_child(sun)
 	sun.look_at(Vector3(.48,-.28,.84))
 	Settings.changed.connect(apply_graphics)
@@ -122,7 +127,7 @@ func apply_graphics() -> void:
 			window.move_to_center()
 
 func make_materials() -> void:
-	for style in ["wall","matte","lit","round","glass","crown","asphalt","roof"]:
+	for style in ["wall","matte","lit","round","glass","crown","asphalt","roof","quay"]:
 		var mesh: PrimitiveMesh = BoxMesh.new()
 		if style == "round":
 			var tank := CylinderMesh.new()
@@ -153,6 +158,10 @@ func make_materials() -> void:
 				shader_mat.set_shader_parameter("base_color",Color("454951"))
 				shader_mat.set_shader_parameter("puddle_coverage",.54)
 			mesh.material = shader_mat
+		if style == "quay":
+			var stone := ShaderMaterial.new()
+			stone.shader = preload("res://shaders/quay_paving.gdshader")
+			mesh.material = stone
 		if style == "roof":
 			var panels := ShaderMaterial.new()
 			panels.shader = preload("res://shaders/quay_roof.gdshader")

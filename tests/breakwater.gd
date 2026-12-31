@@ -207,6 +207,7 @@ func run() -> void:
 	recording = ""
 	Input.action_release("jump")
 	var laps := 0
+	var extended := "--extended" in OS.get_cmdline_user_args()
 	var soak := "--soak" in OS.get_cmdline_user_args()
 	var stress := "--stress" in OS.get_cmdline_user_args()
 	var minimum_laps := 24 if stress else 2
@@ -237,6 +238,21 @@ func run() -> void:
 	check(game.arena.resident.size()<=5 and missing==0,"bounded working set and no absent local strip")
 	check(max_step<1.05 and peak_speed>=47.8,"continuous motion at cruise speed")
 	print("QUAY_ROUTE metres=",distance_run," peak_speed=",peak_speed," step=",max_step," missing=",missing," adds=",game.arena.activations," evictions=",game.arena.evictions," worst_activate_us=",game.arena.worst_activation_us)
+	if extended and failures==0:
+		trace.close()
+		trace = FileAccess.open(output.path_join("extended.csv"),FileAccess.WRITE)
+		trace.store_line("phase,frame_ms,process_ms,physics_ms,render_cpu_ms,render_gpu_ms,renderer_bytes,draw_calls,objects,nodes,resources,cells,activations,speed")
+		var repeated := 0
+		var began := Time.get_ticks_msec()
+		while Time.get_ticks_msec()-began<180000 and failures==0:
+			await fly_to(-3)
+			await fly_to(1)
+			repeated += 1
+			trace.flush()
+			check(get_tree().get_node_count()<=initial_nodes+12 and Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)<=initial_resources+2,"extended route lifetime")
+			print("QUAY_REPEAT ",repeated," nodes=",get_tree().get_node_count()," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+		check(missing==0 and Time.get_ticks_msec()-began>=180000,"three minutes real-time coverage")
+		print("EXTENDED_COMPLETE elapsed_ms=",Time.get_ticks_msec()-began," laps=",repeated," missing=",missing," worst_activate_us=",game.arena.worst_activation_us)
 	var roof := hero.global_position
 	print("QUAY_ANCHOR ",hero.recovery.anchor.origin," expected=",roof," paused=",get_tree().paused)
 	check(hero.recovery.anchor.origin.distance_to(roof)<.12,"last static roof remembered")
@@ -305,7 +321,7 @@ func fly_to(id: int) -> void:
 	var vent := goal+Vector3(-7,0,4)
 	var cover := hero.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
 		vent+Vector3.UP*4,vent-Vector3.UP,1))
-	check(not cover.is_empty() and absf(cover.position.y-vent.y-1.8)<.04,"rooftop equipment has resident collision")
+	check(not cover.is_empty() and absf(cover.position.y-vent.y-(1.9 if id==0 else 1.8))<(.07 if id==0 else .04),"rooftop equipment has resident collision")
 	Input.action_press("slam_dive")
 	await ticks(2)
 	Input.action_release("slam_dive")

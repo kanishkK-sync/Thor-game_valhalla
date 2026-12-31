@@ -44,7 +44,7 @@ def inspect_pack(path):
                ('assets/models/', 'textures/imported/', 'heromotion.glb', 'hero.gltf', 'suit.gltf',
                 'custom_mjolnir', 'custom_stormbreaker', 'sakaaran_shield', 'alien_trooper.', 'alien_mech.',
                 'alien_drone.', 'car.glb', 'tests/', '.blend'))]
-    if blocked or not any('Kestrel.glb' in n for n in names):
+    if blocked or not all(any(asset in n for n in names) for asset in ('Kestrel.glb','Archive.glb')):
         raise ValueError(f'Pack asset check failed: {blocked}')
     return names
 
@@ -70,7 +70,7 @@ def summary(trace):
     with trace.open() as f:
         rows = list(csv.DictReader(f))
     report = {}
-    for name in ['street', 'skyline', 'flight', 'roof', 'all']:
+    for name in (['all'] if trace.name=='extended.csv' else ['street','skyline','flight','roof','all']):
         group = [r for r in rows if name=='all' or r['phase'].startswith(name)]
         if not group:
             raise ValueError('Missing route section '+name)
@@ -91,7 +91,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--godot', default=os.environ.get('VALHALLA_GODOT_EXE', DEFAULT))
     parser.add_argument('--soak', action='store_true')
+    parser.add_argument('--extended',action='store_true',
+                        help='Follow the standard sample with three minutes of real-time repeated landings')
     args = parser.parse_args()
+    if args.extended and args.soak:
+        parser.error('Choose the combined run or the ten-minute soak')
     godot = Path(args.godot).resolve()
     version = subprocess.check_output([godot, '--version']).decode().strip()
     if not version.startswith('4.4.1.'):
@@ -138,7 +142,7 @@ def main():
                     try:
                         while proc.poll() is None:
                             elapsed = time.monotonic()-begin
-                            if elapsed>(800 if args.soak and profile else 180):
+                            if elapsed>(800 if (args.soak or args.extended) and profile else 180):
                                 raise TimeoutError(name)
                             if profile:
                                 samples.append([elapsed,*sample(proc)])
@@ -153,7 +157,7 @@ def main():
                     device.wait()
             lines = log.read_text(encoding='utf8',errors='replace').splitlines()
             errors = [s for s in lines if BAD.search(s)]
-            evidence = [s for s in lines if s.startswith(('Vulkan ','BREAKWATER_READY','QUAY_','WARNING:'))]
+            evidence = [s for s in lines if s.startswith(('Vulkan ','BREAKWATER_READY','QUAY_','EXTENDED_COMPLETE ','WARNING:'))]
             ok = proc.returncode==0 and not errors and marker in '\n'.join(lines)
             report['checks'][name] = dict(ok=ok,code=proc.returncode,errors=errors[:12],metrics=evidence,
                 seconds=time.monotonic()-begin,passed=sum(s.startswith('PASS:') for s in lines))
@@ -190,8 +194,14 @@ def main():
         run('route_export',export+[route])
         command = [route,'--resolution','1920x1080','--','--output='+str(out)]
         command += ['--soak'] if args.soak else ['--capture']
+        if args.extended:
+            command.append('--extended')
         run('route',command,True,'QUAY_FAILURES=0',True)
         report['profile'] = summary(out/'quay.csv')
+        if args.extended:
+            if not any(line.startswith('EXTENDED_COMPLETE ') for line in report['checks']['route']['metrics']):
+                raise RuntimeError('Missing extended run completion')
+            report['extended'] = summary(out/'extended.csv')['all']
         if (out/'device.csv').exists():
             # The NVIDIA process may have an unflushed final partial record on termination.
             with (out/'device.csv').open() as stream:

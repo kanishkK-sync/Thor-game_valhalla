@@ -18,13 +18,13 @@ func _ready() -> void:
 	player.clock.pause(get_tree())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.global_position = Vector3(-17.5,28.80,-39)
-	player.rotation.y = 2.52
+	player.rotation.y = 2.96
 	add_child(shot)
-	shot.fov = 39
+	shot.fov = 38
 	shot.global_position = player.global_position+Vector3(-1.25,1.36,1.84)
 	shot.look_at(player.global_position+Vector3(-.50,1.24,-.34))
 	var key := OmniLight3D.new()
-	key.light_energy = 4.2
+	key.light_energy = 3.45
 	key.light_color = Color("ffdcad")
 	key.light_cull_mask = 2
 	key.omni_range = 5

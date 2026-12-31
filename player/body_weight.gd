@@ -2,6 +2,7 @@ extends SkeletonModifier3D
 ## Post-animation offsets. SkeletonModifier3D restores the authored pose after each update.
 var pitch: float
 var roll: float
+var counter_turn := 0.0
 var compression: float
 var strike_age: float = 1.0
 var strike_side: float = 1.0
@@ -35,6 +36,8 @@ func update_weight(delta: float, speed: float, turning: float, grounded: bool) -
 	var response := 1.0-exp(-9.0*delta)
 	pitch = lerpf(pitch,-0.09*clampf(speed/11.0,0,1) if grounded else 0.0,response)
 	roll = lerpf(roll,clampf(-turning*speed*0.006,-0.12,0.12),response)
+	if hips < 0 and not shoulders.is_empty():
+		counter_turn = lerpf(counter_turn,clampf(turning*.037,-.21,.21) if grounded else 0.0,response)
 	phase += delta * 1.85
 	breath = sin(phase)*(1.0-smoothstep(0.1,4.0,speed)) if grounded else 0.0
 	strike_age += delta
@@ -66,7 +69,7 @@ func _process_modification() -> void:
 	for shoulder in shoulders:
 		rig.set_bone_pose_rotation(shoulder,rig.get_bone_pose_rotation(shoulder)*Quaternion(Vector3.RIGHT,breath*0.019))
 	if chest >= 0:
-		var offset := Quaternion.from_euler(Vector3(pitch-compression*0.12+breath*0.014,twist,roll))
+		var offset := Quaternion.from_euler(Vector3(pitch-compression*0.12+breath*0.014,twist+counter_turn,roll))
 		rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*offset)
 	if hips >= 0:
 		rig.set_bone_pose_position(hips,rig.get_bone_pose_position(hips)+Vector3.DOWN*compression*0.09)

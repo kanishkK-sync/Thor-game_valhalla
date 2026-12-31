@@ -90,6 +90,11 @@ func _ready() -> void:
 		if imported_hero.skeleton:
 			weight = BodyWeight.new()
 			imported_hero.skeleton.add_child(weight)
+			if hero_asset == "kestrel":
+				var contact := preload("res://player/quay_contact.gd").new()
+				contact.name = "QuayContact"
+				contact.body = self
+				imported_hero.skeleton.add_child(contact)
 		if imported_hero.socket:
 			hand = imported_hero.socket
 		else:

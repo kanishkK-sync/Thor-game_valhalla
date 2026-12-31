@@ -63,6 +63,19 @@ func box(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
 
 func build(section: StringName, left: bool = false) -> VBoxContainer:
 	page = section
+	if flight_suit:
+		left = true
+		for kind in ["Button","OptionButton","CheckButton"]:
+			var t := root.theme
+			var amber := Color("ffbd74")
+			t.set_color("font_hover_color",kind,amber)
+			t.set_color("font_focus_color",kind,amber)
+			var background := Color("132334df") if kind=="OptionButton" else Color.TRANSPARENT
+			t.set_stylebox("normal",kind,box(background,background,0))
+			var mark := box(Color("ffb97012"),amber,0)
+			mark.border_width_left = 3
+			for state in ["focus","hover","pressed"]:
+				t.set_stylebox(state,kind,mark)
 	status = null
 	for child in root.get_children():
 		root.remove_child(child)
@@ -73,6 +86,9 @@ func build(section: StringName, left: bool = false) -> VBoxContainer:
 	grad.offsets = PackedFloat32Array([0.0,0.38,0.75,1.0])
 	grad.colors = PackedColorArray([Color("060e18f8"),Color("060e18e0"),Color("060e1840"),Color("060e1820")])
 	var texture := GradientTexture2D.new()
+	if flight_suit:
+		grad.offsets = PackedFloat32Array([0.0,.365,.70,1.0])
+		grad.colors = PackedColorArray([Color("060f1cfb"),Color("07131ef1"),Color("04112132"),Color("04112100")])
 	texture.gradient = grad
 	shade.texture = texture if left else null
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -87,9 +103,9 @@ func build(section: StringName, left: bool = false) -> VBoxContainer:
 	root.add_child(placement)
 	placement.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if left:
-		placement.anchor_right = 0.43
+		placement.anchor_right = .48 if flight_suit else .43
 	panel = PanelContainer.new()
-	panel.custom_minimum_size.x = 626 if left else 646
+	panel.custom_minimum_size.x = 684 if flight_suit else (626 if left else 646)
 	if left:
 		panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	else:
@@ -103,6 +119,9 @@ func build(section: StringName, left: bool = false) -> VBoxContainer:
 	body = VBoxContainer.new()
 	body.add_theme_constant_override("separation",12)
 	panel.add_child(body)
+	if flight_suit and page!=&"title":
+		body.add_theme_constant_override("separation",14)
+		label(body,"B R E A K W A T E R     /     K E S T R E L",16,Color("ffbd74"))
 	return body
 
 func label(parent: Control, value: String, pixels: int, tint: Color = TEXT) -> Label:
@@ -115,7 +134,7 @@ func label(parent: Control, value: String, pixels: int, tint: Color = TEXT) -> L
 
 func rule(parent: Control, tint: Color = ICE) -> void:
 	var divider := ColorRect.new()
-	divider.color = tint
+	divider.color = Color("a6bece52") if flight_suit else tint
 	divider.custom_minimum_size.y = 2
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(divider)
@@ -126,7 +145,12 @@ func button(parent: Control, caption: String, action: Callable, primary: bool = 
 	item.custom_minimum_size.y = 54
 	item.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	item.pressed.connect(action)
-	if primary:
+	if flight_suit:
+		item.add_theme_font_size_override("font_size",25)
+		item.mouse_entered.connect(item.grab_focus)
+		if primary:
+			item.add_theme_color_override("font_color",Color("ffcb91"))
+	elif primary:
 		item.add_theme_stylebox_override("normal",box(Color("b8e7ef"),ICE))
 		item.add_theme_color_override("font_color",INK)
 		item.add_theme_color_override("font_focus_color",INK)

@@ -30,7 +30,7 @@ func base(id: int) -> void:
 	for side: int in [-1,1]:
 		for row in 4:
 			var center := Vector3(side*(26+row*44),0,z)
-			solid(center+Vector3.UP*.075,Vector3(36,.15,95),DECK)
+			solid(center+Vector3.UP*.075,Vector3(36,.15,95),DECK,"quay" if id==0 and side==-1 and row==0 else "matte")
 			for block in 2:
 				building(id,side,row,block,false)
 		# Long lines and zebra crossings are a permanent navigation cue.
@@ -49,6 +49,8 @@ func detail(id: int) -> void:
 			for block in 2:
 				building(id,side,row,block,true)
 		for i in 5:
+			if id==0 and side==-1 and i in [1,2]:
+				continue
 			var p := Vector3(side*8.5,0,z-41+i*20)
 			part(p+Vector3.UP*3.55,Vector3(.135,7,.135),METAL)
 			part(p+Vector3.UP*.6,Vector3(.32,1.2,.32),METAL)
@@ -65,8 +67,12 @@ func detail(id: int) -> void:
 				for dz in [2,4]:
 					part(p+Vector3(side*1.1,.36,dz),Vector3(.59,.5,.23),METAL)
 		for i in 47:
+			if id==0 and side==-1 and i in range(10,15):
+				continue
 			part(Vector3(side*8.08,.165,z-46+i*2),Vector3(.29,.045,1.94),PALE)
 		for k in 3:
+			if id==0 and side==-1 and k<2:
+				continue
 			var p := Vector3(side*9.3,0,z-31+31*k)
 			part(p+Vector3.UP*2.4,Vector3(.1,4.8,.1),METAL)
 			part(p+Vector3(0,3.5,.59),Vector3(.085,2.3,1.1),COPPER if id%2 else "2d6c76")
@@ -88,6 +94,8 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 	var x := side*(26+row*44)
 	var z := id*SPAN + (23 if block else -23)
 	var marker := row==0 and block==0 and side==-1
+	if marker and id==0:
+		return # Original Archive.glb owns both passes at this site.
 	var tower := row>0 and (code%4==0 or (id==-2 and row==1 and block==1))
 	var beacon := id==-2 and row==1 and block==1
 	var height := 3.6*(5+code%8+row*2)

@@ -21,9 +21,18 @@ func show_title() -> void:
 	save_preferences()
 	var column := build(&"title",true)
 	column.add_theme_constant_override("separation",5)
-	spaced(column,"PROJECT",23,11,AMBER)
-	spaced(column,"VALHALLA",110,3,TEXT)
-	spaced(column,"BREAKWATER    /    FREE FLIGHT",18,3,MUTED)
+	var crest := Control.new()
+	crest.custom_minimum_size.y = 64
+	crest.draw.connect(func():
+		for side in [-1,1]:
+			for j in 3:
+				var origin := Vector2(44+side*3,47-j*11)
+				var end := origin+Vector2(side*(27+j*7),-19)
+				crest.draw_colored_polygon(PackedVector2Array([origin,end,end+Vector2(-side*9,0),origin+Vector2(0,-6)]),AMBER))
+	column.add_child(crest)
+	spaced(column,"PROJECT",19,10,AMBER)
+	spaced(column,"VALHALLA",112,6,TEXT)
+	spaced(column,"BREAKWATER     /     FREE FLIGHT",19,3,Color("bacbd5"))
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 68
 	column.add_child(spacer)
@@ -38,13 +47,12 @@ func show_title() -> void:
 		var item := button(actions,key,routes[key])
 		item.add_theme_font_size_override("font_size",29)
 		item.add_theme_stylebox_override("normal",box(Color.TRANSPARENT,Color.TRANSPARENT,0))
-		var bar := box(Color("111e29b0"),AMBER,0)
+		var bar := box(Color("ffbb6612"),AMBER,0)
 		bar.border_width_left = 4
 		for state in ["focus","hover","pressed"]:
 			item.add_theme_stylebox_override(state,bar)
 		item.add_theme_color_override("font_hover_color",AMBER)
 		item.add_theme_color_override("font_focus_color",AMBER)
-		item.mouse_entered.connect(item.grab_focus)
 		if key=="Explore":
 			item.grab_focus()
 

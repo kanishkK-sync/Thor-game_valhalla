@@ -113,7 +113,7 @@ func bind(model: Node3D) -> void:
 			source.loop_mode = Animation.LOOP_NONE if state in ["attack","stagger","death"] else Animation.LOOP_LINEAR
 		var animation := AnimationNodeAnimation.new()
 		animation.animation = clip
-		if state in ["walk","run"]:
+		if state in ["walk","run","sprint"]:
 			var stride := AnimationNodeBlendTree.new()
 			stride.add_node("Clip",animation)
 			stride.add_node("Cadence",AnimationNodeTimeScale.new())
@@ -134,7 +134,7 @@ func bind(model: Node3D) -> void:
 				var transition := AnimationNodeStateMachineTransition.new()
 				transition.xfade_time = 0.14 if to in ["attack","attack_repeat","stagger"] else 0.2
 				if asset_key == "kestrel":
-					transition.xfade_time = 0.09 if to in ["jump","dive","impact","land","attack"] else 0.16
+					transition.xfade_time = 0.078 if to in ["jump","dive","impact","land","attack","sprint","run"] else 0.15
 				machine.add_transition(from,to,transition)
 	if clips.is_empty():
 		return
@@ -243,7 +243,9 @@ func flight_suit_motion(frame: MotionFrame) -> void:
 	var flight := frame.mode == &"FLIGHT"
 	var dt := get_physics_process_delta_time()
 	bank_response = lerpf(bank_response,clampf(frame.turn_rate,-4.0,4.0) if flight else 0.0,1-exp(-dt*7))
-	match_stride(frame.horizontal_speed,2.0,5.8)
+	# Reference speeds of the retargeted contact windows in Kestrel.blend.
+	match_stride(frame.horizontal_speed,1.6,7.0/1.25)
+	animation_tree.set("parameters/sprint/Cadence/scale",clampf(frame.horizontal_speed*.12,.8,1.5))
 	if flight:
 		if frame.vertical_velocity > 25:
 			desired = &"ascent"
@@ -255,6 +257,8 @@ func flight_suit_motion(frame: MotionFrame) -> void:
 		desired = &"fall"
 	elif frame.grounded and frame.horizontal_speed > 9.5:
 		desired = &"sprint"
+	elif frame.grounded and frame.horizontal_speed > 3.6:
+		desired = &"run"
 	if frame.ability_interrupt or frame.mode == &"RECOVERY":
 		action_remaining = 0
 		bank_response = 0
@@ -262,9 +266,9 @@ func flight_suit_motion(frame: MotionFrame) -> void:
 		play_action(&"attack",0.42)
 	elif frame.landing:
 		var heavy := last_mode == &"DIVE" or frame.impact_speed > 20
-		play_action(&"impact" if heavy else &"land",0.52 if heavy else 0.27)
+		play_action(&"impact" if heavy else &"land",0.63 if heavy else 0.34)
 	elif frame.takeoff:
-		play_action(&"launch",0.58)
+		play_action(&"launch",0.51)
 	elif frame.jump:
 		play_action(&"jump",0.38)
 	elif last_mode == &"FLIGHT" and frame.mode in [&"AIRBORNE",&"HOVER"]:
