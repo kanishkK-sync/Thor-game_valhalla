@@ -1,3 +1,34 @@
+# Operation 03 · Native validation · 31 December 2026
+
+The current shipping source is `61c2493`. Later commits through `f3c2357` change only capture and test tools. See [gameplay evidence](OPERATION_03.md), [performance measurements](PERFORMANCE_REPORT.md) and [reproduction commands](NEXT_SESSION_HANDOVER.md).
+
+| Coverage | Result | Evidence |
+|---|---|---|
+| Authoring | Passed | Blender 4.5.11 reimported the new suit with 25 runtime bones and 18 actions. Godot verified the rig and animation contracts. |
+| Existing Windows regressions | 20 steps, 340 assertions passed | [Legacy run](validation/operation03/legacy.json) at `3156f29`, before the district-only ventilation and shelter correction. Covers both rig tests, original harbor, equipment, session switching, wet street, exploration, test-only package and asset fixture. No legacy code changed after this run. |
+| Central Quay | 41 assertions passed | [Support and interaction](validation/operation03/contact.json) on the corrected district. Includes the original street and roof checks, new terrace, flue, solar rack, HVAC, east camera obstruction, canopy and glazing samples. |
+| Simulated stress | 308 assertions passed | [24 round trips](validation/operation03/stress.json), 37,784 physics ticks and 22.29 km. Includes the synthetic pause and held-action flush. No missing local strips, orphan nodes or sustained scene growth. |
+| Gameplay capture | 29 assertions passed in each revised lighting mode | [Captured PNG hashes and checks](validation/operation03/capture.json). Mapped suit surfaces, clear coat, sky dimensions, settings transition, sprint, field of view, low flight speed and roof contact. Review included sampled frames of normal and quarter-speed video. The offline comparison page passed a separate script check for 54 paths, navigation, lighting selection and divider state. |
+| Final Windows package | Passed | [Paired export](validation/operation03/paired.json) at `f3c2357`. Both startup checks passed, then 72 capped and 73 uncapped route assertions on the same instrumented export. |
+| Real-time soak | Passed | [Full trace summary](validation/operation03/soak.json). 273 assertions, 603.192 s of timed traversal, 23 laps. No rejected log entries. A real focus pause restored sprint and the flight continued. The route recorded 21.35 km, zero missing strips and three frames above 33.33 ms. |
+
+## Contacts and interruptions
+
+At the west sidewalk and MARE roof the displayed sole probes showed median horizontal motion per adjacent support pair of 0.00 mm walking (151 pairs each), 0.003 mm running (12 each) and 27.63 / 27.62 mm sprinting (20 each). Worst sampled steady penetration was about 0.10 mm. The new boots maintain the earlier correction. The results do not prove locked feet during rapid turns, steps or uneven ground.
+
+The [two interrupted runs](validation/operation03/interrupted.txt) used an older automation revision. Each lost synthetic sprint during a desktop focus change and missed a landing. The replay now records held actions and reasserts them when necessary. Player pause behavior is unchanged. The stress fixture injects the interruption, checks that pause is visible and requires restored flight before the original landing checks.
+
+A [subsequent 603.205 s run](validation/operation03/audio-interruption.json) handled a real focus pause and completed 23 laps with no failed gameplay assertions. Windows invalidated the audio endpoint and Godot logged a WASAPI buffer error. That run failed the engine-log gate. The next full run used the same settings and validator. The application cannot guarantee seamless hot swapping of audio devices.
+
+## Released files
+
+The shipped four-file set is copied from `build/quay-20261231-212110` to `build/Breakwater`. The clean soak is in `build/quay-20261231-212421`. The [handover](NEXT_SESSION_HANDOVER.md) explains recovery. Test executables stay separate. The two runs have identical source hashes and independently generated EXE hashes. The shipping pack has 302 entries. It requires Kestrel, MARE, PortKit, representative textures and the sky and excludes test scenes, editable Blender sources and legacy models. Each archive member was compared to the launcher copy.
+
+- Valhalla.exe SHA-256 `5e5f6556c3d644e397f6ee10975bb5427a1718fc223aa23ca08873d153b47df1`
+- Local `build/Valhalla-Operation03-Win64.zip` SHA-256 `6e552d107ce49a901c8a233eaf87f74d18cdce57cac93d37075c63afae62fe27`
+
+Other GPUs, prolonged idle, every roof or prop approach, independent manual controller testing and other Windows machines remain unverified.
+
 # Operation 02 · 31 December 2026
 
 Implementation `724def1` followed by distant geometry at `778cb76` on `dev/valhalla-breakwater`. The verified before state is `5a5b876`. See [matched screenshots, motion, sampling limitations and video instructions](CENTRAL_QUAY.md), [authoring](BLENDER_PIPELINE.md) and [profile](PERFORMANCE_REPORT.md).

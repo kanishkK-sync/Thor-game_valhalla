@@ -1,3 +1,23 @@
+# Operation 03 · Rendering decisions
+
+Compare [the original road](validation/operation03/base-junction.jpg), [replacement with the earlier light](validation/operation03/dusk-junction.jpg) and [release daylight](validation/operation03/final-junction.jpg). The middle image isolates most of the surface and geometry changes. A new sun angle, the [Poly Haven sky](ASSET_MANIFEST.md), AgX, reduced bloom and lower fog density then make the crown of the road, brick reveals and foliage easier to read. The shader caps the brightest sky samples separately for the visible background and ambient lighting. A directional sun supplies direct illumination. This is a static time of day.
+
+| Technique | Decision for this scene |
+|---|---|
+| Photoscanned surfaces | Use three photo-based PBR sets for asphalt, masonry and concrete. The [manifest](ASSET_MANIFEST.md) explains the available capture provenance. Normal and roughness maps preserve relief when specular glare falls away. |
+| Clear coat | Use a 0.09 layer on the blue K3 panels only. Keep textile, rubber, exposed metal and visor separate. [Close view](validation/operation03/final-visor.jpg) |
+| Parallax occlusion | Defer. The near arches, balcony edges, mullions and doors have geometry. Ray marching at grazing angles would compete with window filtering. |
+| Dynamic reflections | Retain Godot SSR on Balanced plus sky radiance. Glazing is an opaque approximation. Off-screen objects may vanish from reflections. Asphalt roughness bottoms out at 0.37 and the specular response is restrained. |
+| Vegetation translucency | Darken the cutout crowns and reduce backlight. The result is a two-sided lighting approximation. [Street](validation/operation03/final-street.jpg) |
+| Cascaded shadows | Keep blended directional splits and the Balanced 62 m distance. SSAO at 1.38 and local joint shading support small contact details. |
+| Ripples | Remove the earlier road-wide ripple effect from the active district. Static moisture and wheel paths suit the drier street. The previous shader remains available to legacy scenes. |
+| Volumetric smoke | Defer. No continuous emission source on this route. Atmospheric fog remains active on Balanced. |
+| Heat haze | Defer. Distortion would compete with the fine geometry moving past Kestrel at cruise speed. |
+| God rays | Existing scattering and shadows provide some atmospheric depth. No dedicated shaft pass. |
+| Per-object motion blur | Defer. The suit silhouette and roof approach need clear edges. Camera distance, bank, speed and lens changes convey acceleration. |
+
+These are visual design decisions. The [profile](PERFORMANCE_REPORT.md) measures the combined release. It does not establish individual millisecond savings for the deferred effects.
+
 # Operation 02 · Central Quay rendering review
 
 Compare [the original entrance](validation/operation02/before-lobby.png) with [the current entrance](validation/operation02/after-lobby.png). In particular, check the depth of the soffit, the floor joints, the illuminated entrance and the repeated stone bays around the corner. [Technical notes](CENTRAL_QUAY.md) describe the three visual ranges and the first paving pass that was rejected during inspection.

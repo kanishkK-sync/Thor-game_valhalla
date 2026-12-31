@@ -1,3 +1,37 @@
+# Operation 03 · Windows release · 31 December 2026
+
+Godot 4.4.1 Forward+, Vulkan, RTX 3050 Laptop GPU with 4 GB. Release tests at `f3c2357` used the 1920 × 1080 viewport, Balanced preset, 0.90 internal 3D scale (nominally 1728 × 972) and isolated profiles. The desktop window client measured 1920 × 1055 with viewport stretching. This distinguishes viewport resolution from physical presentation. The paired runs share one instrumented release executable. The shipping export has its own startup checks and excludes the tests.
+
+| Run | Frames | Sampled s | Mean FPS | 1% low | p50 / p95 / p99 ms | Max ms | Over 33.33 ms | GPU median ms | Whole GPU peak MiB |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| Operation 02 capped | 2,649 | 43.98 | 60.24 | 52.54 | 16.668 / 17.190 / 17.475 | 27.183 | 0 | 4.74 | 1374 |
+| Operation 03 capped | 2,629 | 43.64 | 60.24 | 51.27 | 16.672 / 17.319 / 18.012 | 26.895 | 0 | 4.70 | 1406 |
+| Operation 03 uncapped | 7,826 | 36.69 | 213.32 | 146.27 | 4.687 / 5.640 / 6.068 | 18.337 | 0 | 4.14 | n/a |
+| Operation 03 soak | 31,226 | 519.38 | 60.12 | 50.08 | 16.672 / 17.294 / 18.085 | 45.770 | 3 | 4.71 | 2162 |
+
+The short capped mean matched Operation 02 to two decimals. Relative to that baseline p95 rose 0.129 ms, p99 rose 0.537 ms and 1% low fell 1.27 FPS. Worst frame time fell 0.288 ms. Those are single runs with different visual workloads and movement tuning. They do not establish a repeatable improvement in pacing. The 60 FPS target is an average here. A locked frame rate is not demonstrated. Uncapped throughput measures this scene with both the engine limit and VSync disabled. It does not predict all other scenes or heavy GPU settings.
+
+## Segment detail
+
+Each cell gives mean FPS, p95 frame time in ms, median viewport GPU time in ms and median draw count.
+
+| Section | Capped | Uncapped | Soak |
+|---|---|---|---|
+| Street | 60.89 / 17.44 / 4.80 / 411 | 184.22 / 6.26 / 4.93 / 411 | 60.52 / 17.13 / 4.74 / 411 |
+| Skyline | 60.96 / 17.25 / 5.01 / 236 | 203.62 / 5.75 / 4.41 / 234 | 60.48 / 17.01 / 5.06 / 236 |
+| Flight | 60.05 / 17.34 / 4.63 / 241 | 214.44 / 5.61 / 4.11 / 243 | 60.04 / 17.29 / 4.69 / 247 |
+| Roof | 60.83 / 17.17 / 4.70 / 261 | 207.22 / 5.66 / 4.35 / 261 | 60.66 / 17.34 / 4.76 / 261 |
+
+## Measurement notes
+
+- The soak repeated 23 complete return trips over 603.192 real seconds. The timer starts after warm-up and the initial movement sequence. Rows are recorded during named segments. Some launch, transition, idle and capture intervals are outside those windows. Reported sample seconds differ from the wall clock. Fixed-rate movies and headless stress tests are excluded.
+- Frame intervals come from the Godot process callback. Mean FPS is 1000 divided by mean milliseconds. The 1% low uses the mean of the slowest rounded 1% of those intervals. GPU times are Godot viewport counters. Some driver and presentation costs are outside them.
+- Capped and uncapped renderer allocation peaks were 299.0 and 301.3 MiB. Peak process working sets were 893.0, 959.8 and 880.6 MiB for capped, uncapped and soak. NVIDIA telemetry is sampled at 500 ms for the whole GPU, including other processes. The short uncapped NVIDIA file did not flush a complete record. There is no whole-device peak for that run.
+- On the shipped pair's executable, the title reported ready at 6.215 s on first launch with an isolated profile and 1.676 s on repeat. Shader and driver caches can differ. The executable is 126,665,056 bytes.
+- Development samples before the final roof corrections measured 60.24 FPS capped and 176.16 FPS uncapped. A 133.705 ms frame immediately followed the switch out of VSync. The runner now configures the limit before title warm-up. All measured samples were retained in each run. The two older interrupted replay attempts and [the Windows audio incident](validation/operation03/audio-interruption.json) are documented in [the test report](TEST_REPORT.md).
+
+[Paired metrics](validation/operation03/paired.json) · [Soak metrics](validation/operation03/soak.json) · [Capped CSV](validation/operation03/capped.csv.gz) · [Uncapped CSV](validation/operation03/uncapped.csv.gz) · [Soak CSV](validation/operation03/soak.csv.gz) · [Operation 02 metrics](validation/operation02/final-metrics.json)
+
 # Operation 02 · 31 December 2026
 
 ## Final package · 778cb76

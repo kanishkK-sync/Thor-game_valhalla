@@ -1,3 +1,20 @@
+# Operation 03 · Port kit, materials and Kestrel
+
+The new [PortKit source](../art/architecture/PortKit.blend), [kit generator](../tools/forge_port.py), [tailored suit](../art/hero/Kestrel.blend), suit map bakes, shaders, geometry layouts and UI revisions are original project work. Blender and FFmpeg are authoring tools only. The release keeps the Godot and Terrain3D notices. No third-party character, city model, music or fonts were added.
+
+## Source photography
+
+The following assets were obtained from Poly Haven under [CC0](https://polyhaven.com/license). Direct file URLs, SHA-256 and sizes are in the [asset inventory](validation/operation03/assets.json). Sources were checked against the published download lengths and MD5 values. The project includes local copies and requires no runtime download. Poly Haven describes both [photogrammetry and photometric stereo](https://docs.polyhaven.com/en/faq). Individual catalog records do not establish which process was used for each map.
+
+| Source | Credit | Use in Breakwater |
+|---|---|---|
+| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel | 3 m road aggregate, fissures and surface response |
+| [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) | Dimitrios Savva, photography · Rob Tuytel, processing | Exposed masonry between windows |
+| [Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni, photography · Dario Barresi, processing | 2 m surface detail on paving |
+| [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, original · Jarod Guest, sky edits | 2048 × 1024 Radiance panorama |
+
+Each surface uses one 1K diffuse, one OpenGL tangent-space normal and one roughness JPEG. The HDRI remains HDR at import. Four additional 512² Kestrel maps come from [the project baker](../tools/bake_suit.py). The inventory includes the source and runtime model pairs. Release pack checks require the block, archive, suit, representative maps and sky. Complete source attribution lives here and the title credits identify Poly Haven.
+
 # Operation 02 · project-authored additions
 
 31 December 2026. [Archive.blend](../art/architecture/Archive.blend), [Archive.glb](../world/Archive.glb), archive and paving shaders, sign layouts, display sculptures and the title emblem were created in this project. The [Kestrel revision](BLENDER_PIPELINE.md) edits the original project-owned rig. No new licensed models, photos, third-party textures, fonts, music or runtime dependencies were added. Existing owner terms apply. Preserve the existing Godot and Terrain3D notices.

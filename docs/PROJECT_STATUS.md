@@ -1,3 +1,9 @@
+# Operation 03 · 31 December 2026
+
+The current district remains a native Windows exploration slice. [Review 18 game views under three conditions](OPERATION_03.md), [authoring notes](BLENDER_PIPELINE.md), [source assets](ASSET_MANIFEST.md), [test log](TEST_REPORT.md), [profile](PERFORMANCE_REPORT.md) and [handover](NEXT_SESSION_HANDOVER.md) supersede the earlier sections. The controller, 25 runtime bones, 18 actions, MARE, seven strips and previous harbor and coast remain. No new districts or story systems.
+
+Kestrel has a replacement skin, separate armor construction and detail bakes. Central Quay has three facade families, three street modules, shelters, junctions, new roof arrangements and a daylight material pass. The denser geometry is concentrated along the central route. Distant walls still use procedural windows. The largest remaining limitations are planted sprint slide, rigid suit junctions, street prop collision coverage, repeated distant layouts and the visible city edge. This milestone does not establish AAA production quality.
+
 # Operation 02 · Central Quay
 
 31 December 2026. Continue from [MARE Maritime Archive](CENTRAL_QUAY.md) on dev/valhalla-breakwater. The playable district retains its original bounds and seven strips. The updated suit, contact correction, archive, paving, lighting and title, pause, settings and HUD revisions share the existing controller and scene. No engine change or new encounter was introduced. See [current verification](TEST_REPORT.md), [profile](PERFORMANCE_REPORT.md) and [handover](NEXT_SESSION_HANDOVER.md). The milestone table below describes the preceding checkpoint.

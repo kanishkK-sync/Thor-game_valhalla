@@ -1,3 +1,19 @@
+# Operation 03 · Editable assets
+
+Use Blender 4.5.11 LTS and work from the repository root. [Kestrel.blend](../art/hero/Kestrel.blend) is the current authoring file. The rigged mesh is under Hero. The hidden **Kestrel | detail study** collection holds a separate unrigged copy with 1.2 mm three-segment bevels and weighted normals for inspecting hard edges. It does not follow later runtime mesh edits automatically. The lower-cost skin is authored directly at 17,561 vertices and 12,920 polygons before export splits and triangulation. Export the armature hierarchy only. Keep the eight K3 material names and PanelUV. The alloy, knit, lens and lamp responses depend on those names in [AssetLibrary](../core/asset_library.gd).
+
+The baked maps come from oversampled 2048² analytic height and wear fields, reduced to 512² OpenGL normals and roughness in Blender. These capture weave and tool marks. There is no sculpt-to-mesh ray projection. The glTF supplies UVs and base material factors. Godot binds the separate maps and clear coat. To rebuild just the maps or export the edited suit with the existing round-trip checks, use the following commands with the local Blender path.
+
+```powershell
+$blender = '.\build\author\blender-4.5.11-windows-x64\blender.exe'
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/bake_suit.py
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/export_hero.py -- --kestrel
+```
+
+[tailor_kestrel.py](../tools/tailor_kestrel.py) reconstructs the skin and study on the existing rig and explicitly requires `-- --replace-suit`. [forge_port.py](../tools/forge_port.py) rebuilds both PortKit files. Either reconstruction overwrites hand edits. Work in a disposable checkout when comparing generated output.
+
+[PortKit.blend](../art/architecture/PortKit.blend) contains eight separate meshes with point-domain float colours. Metres, Z up, exterior normal along +X. The object spacing is for inspection. Godot uses each local mesh at its bay origin, with the 3.6 m width scaled to fit the frontage. Keep names, origins and active colour attributes intact. Export all objects to [PortKit.glb](../world/PortKit.glb) with Y up, active vertex colours and no animations. Reimport in Godot and check the matched shop, junction and district views after changes. Review [the runtime kit](../world/quay_kit.gd) separately for any collision change.
+
 # Operation 02 · archive and character
 
 The 31 December revision of [Kestrel](../art/hero/Kestrel.blend) is the current editable source. [Motion evidence](CENTRAL_QUAY.md) records the rebake and remaining turn drift. Continue to use the exporter below. Do not rerun either reconstruction script over later artwork. The one-time [correction](../tools/refine_kestrel.py) consumes a clean copy of the original 5a5b876 Blender file and rejects an already corrected rig. Use Blender 4.5.11 with auto-execution disabled. The suit's 18 clip names and lengths, existing parent graph, socket offsets and 25 exported bones remain unchanged.

@@ -1,5 +1,7 @@
 # Project Valhalla · Breakwater
 
+[Operation 03 · Gameplay comparison](docs/OPERATION_03.md) covers the revised Kestrel, daylight and Central Quay architecture. Open [the local comparison viewer](docs/validation/operation03/index.html) from a checkout to compare all 18 views with the previous lighting and current daylight.
+
 [Operation 02 · Central Quay](docs/CENTRAL_QUAY.md) includes the new MARE facade, its rooftop and the revised Kestrel stride. From the start, head forward along the left sidewalk to the green canopy.
 
 Native Windows exploration on Godot 4.4.1, Vulkan Forward+ and Jolt. The default scene is [Breakwater](core/breakwater.tscn). Choose **Explore** to enter the waterfront as Kestrel. The [current status](docs/PROJECT_STATUS.md), [reproduction guide](docs/NEXT_SESSION_HANDOVER.md), [asset rules](docs/ASSET_MANIFEST.md) and [measurements](docs/PERFORMANCE_REPORT.md) cover this development checkpoint.

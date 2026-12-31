@@ -1,3 +1,40 @@
+# Next session · Operation 03
+
+Continue **dev/valhalla-breakwater**. `9e4c5c4` is the Operation 02 recovery point, also saved locally as `checkpoint/op02-9e4c5c4`. Its four Windows runtime files remain in `build/Breakwater-Op02`. `f09ece2` introduces the new assets and cameras, `3156f29` adds the previous lighting comparison, `61c2493` corrects the roof layouts and shelter collision, `1191fe3` pairs release measurements, and `f3c2357` restores synthetic held inputs after focus loss. The remaining changes are reports and review media. Older instructions below are historical.
+
+Start with [the 18-view review](OPERATION_03.md), the [local comparison viewer](validation/operation03/index.html), [latest test evidence](TEST_REPORT.md), [performance report](PERFORMANCE_REPORT.md), [material credits](ASSET_MANIFEST.md) and [Blender workflow](BLENDER_PIPELINE.md). The live game runs through **Play-Valhalla.cmd** from the verified `build/Breakwater` directory. The title remains a live rooftop. The launcher honours an explicit `VALHALLA_GODOT_EXE` override.
+
+## Reproduce on this laptop
+
+Use the console executable and Windows release templates for Godot 4.4.1. Run the GPU jobs separately. Use test profiles or a temporary project copy for source captures. The validation scripts already isolate their project and user state.
+
+```powershell
+$godot = 'C:\Users\kanishk\Documents\Projects\footballer\project valhalla\Godot-4.4.1\Godot_v4.4.1-stable_win64_console.exe'
+python -B tools/validate_phase2.py --release --godot $godot
+python -B tools/validate_breakwater.py --godot $godot --compare
+python -B tools/validate_breakwater.py --godot $godot --soak
+```
+
+For fixed-step checks in a disposable checkout, use the following commands. The visual run writes PNGs and sequential movie frames. Preserve the first directory before capturing the old lighting.
+
+```powershell
+$dir = (New-Item -ItemType Directory -Force build/review).FullName
+$env:APPDATA = "$dir/user"
+$env:LOCALAPPDATA = "$dir/local"
+& $godot --path . --import
+& $godot --path . --headless --fixed-fps 60 --quit-after 2600 res://tests/central_quay.tscn -- "--output=$dir"
+& $godot --path . --headless --fixed-fps 60 --quit-after 65000 res://tests/breakwater.tscn -- --stress "--output=$dir"
+& $godot --path . --resolution 1920x1080 --fixed-fps 60 --quit-after 2100 res://tests/visual03.tscn -- "--output=$dir" --movie
+$evening = (New-Item -ItemType Directory -Force build/evening).FullName
+& $godot --path . --resolution 1920x1080 --fixed-fps 60 --quit-after 2100 res://tests/visual03.tscn -- "--output=$evening" --op02-light
+```
+
+The source captures on this machine are in `build/op03-base`, `build/op03-evening` and `build/op03-release`. The last folder contains normal, quarter and vertically stacked comparison MP4s. Source recordings use simulation time. Use release CSVs to assess pacing. After a successful build copy the verified EXE, terrain DLL and both notices as one set. Keep the previous package.
+
+## Next inspection points
+
+The marked contact sites remain the west sidewalk (−8, 0.15, 17) and MARE deck (−26, 28.8, −23). Inspect planted sprint drift and rapid turns, suit panel intersections under the arms, small HUD type over the bright deck and the regular outer skyline. Test the shelter ends, patio plants and roof approaches if geometry changes. The module positions and collision boxes are in [quay_kit.gd](../world/quay_kit.gd). The module meshes come from [PortKit.blend](../art/architecture/PortKit.blend). Keep the old scenes available and use the source export procedure for the rig.
+
 # Next session · after Operation 02
 
 Use the existing GitHub repository [kanishkK-sync/Thor-game_valhalla](https://github.com/kanishkK-sync/Thor-game_valhalla/tree/dev/valhalla-breakwater). The development branch is **dev/valhalla-breakwater**. Do not start again from the December audit or merge the prototype into the district. The local workspace is `C:\Users\kanishk\Documents\Projects\Thor-game_valhalla-main`. The latest commit is the branch tip, available via `git log -1 --oneline`. The last implementation revision is recorded below. Documentation-only updates can follow it.
