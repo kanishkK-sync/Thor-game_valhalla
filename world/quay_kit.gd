@@ -39,6 +39,14 @@ func base(id: int) -> void:
 			solid(center+Vector3.UP*.075,Vector3(36,.15,95),DECK,"quay")
 			for block in 2:
 				building(id,side,row,block,false)
+		# Keep shelter support resident, independent of the streamed mesh.
+		var stop := Vector3(side*10.11,.15,z+10.7)
+		for member in [[Vector3(0,2.83,0),Vector3(1.91,.202,4.84)],
+				[Vector3(side*.75,1.6,0),Vector3(.124,1.81,4.36)],
+				[Vector3(side*.282,.31,0),Vector3(.56,.62,3.51)],
+				[Vector3(side*.39,1.42,-2.26),Vector3(.81,2.79,.173)],
+				[Vector3(side*.39,1.42,2.26),Vector3(.81,2.79,.173)]]:
+			solids.append(AABB(stop+member[0]-member[1]*.5,member[1]))
 		# Side streets carry a broken median, stop lines and painted pedestrian refuge.
 		for j in range(1,4):
 			var lane := side*(4+j*44)
@@ -115,6 +123,16 @@ func planter(p: Vector3, seed_id: int) -> void:
 		if i<6:
 			part(p+Vector3(sin(a)*.62,3.45,r*cos(a)*.32),Vector3(.12,2.08,.12),"533132","matte",sin(a)*.73)
 
+# Base pass owns Jolt boxes and the streamed pass adds grille slats.
+# Lift the plant onto terrace penthouses. Clear the rear ridge on foundries.
+func plant_position(c: Vector3, side: int, kind: int, marker: bool, i: int) -> Vector3:
+	if not marker:
+		if kind==1:
+			return c+Vector3(1.34,5.38,1.6+3.6*i)
+		if kind==0:
+			return c+Vector3(side*6.45,.9,-1.7+3.6*i)
+	return c+Vector3(side*7,.9,4+3.6*i)
+
 func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 	var code := posmod(id*47+side*17+row*13+block*29,113)
 	var x := side*(26+row*44)
@@ -168,7 +186,7 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 				match type:
 					0:
 						for j in [-1,1]:
-							solid(c+Vector3(j*(width*.5-1.25),1.37,0),Vector3(1.58,2.74,depth*.67),color)
+							solid(c+Vector3(j*(width*.5-.75),1.37,0),Vector3(1.22,2.74,depth*.67),color)
 						solid(c+Vector3(0,1.03,depth*.3),Vector3(width*.74,2.06,5.2),METAL)
 					1:
 						solid(c+Vector3(4.1,2.24,5.2),Vector3(10.8,4.48,13.6),"566872","wall")
@@ -223,7 +241,7 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 			solid(c+Vector3(side*7,1.69,-10),Vector3(5.8,3.38,7),DECK)
 			part(c+Vector3(side*7,3.265,-10),Vector3(6.1,.23,7.4),METAL)
 			for i in (3 if marker else 1+code%3):
-				var vent := c+Vector3(side*7,.9,4+i*3.6)
+				var vent := plant_position(c,side,type,marker,i)
 				solid(vent,Vector3(3.4,1.8,2.8),"97a6a7")
 				part(vent+Vector3.UP*.84,Vector3(2.2,.15,2.2),METAL,"round")
 			if (code/3)%3==1:
@@ -248,7 +266,7 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 			part(c+Vector3(j*(width*.5-.16),.065,0),Vector3(.17,.13,depth),DECK)
 			part(c+Vector3(0,.065,j*(depth*.5-.16)),Vector3(width,.13,.17),DECK)
 		for i in (3 if marker else 1+code%3):
-			var vent := c+Vector3(side*7,.9,4+i*3.6)
+			var vent := plant_position(c,side,type,marker,i)
 			for j in 4:
 				part(vent+Vector3(-side*1.72,-.5+.28*j,0),Vector3(.11,.16,2.3),METAL)
 		if (code/3)%3==1:

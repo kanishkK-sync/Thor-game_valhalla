@@ -113,6 +113,11 @@ func run() -> void:
 		if not String(action).begins_with("ui_"):
 			InputMap.action_erase_events(action)
 	hero.set_process_unhandled_input(false)
+	# Configure pacing before title warm-up so swapchain recreation does
+	# not fall inside the first street sample.
+	if "--uncapped" in OS.get_cmdline_user_args():
+		Engine.max_fps = 0
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	DisplayServer.window_set_title("Project Valhalla   /   Automated flight test")
 	await frames(50)
 	check(game.in_title and get_tree().paused and game.shot.current,"live rooftop title")
@@ -154,9 +159,10 @@ func run() -> void:
 	if "--quick" in OS.get_cmdline_user_args():
 		await finish()
 		return
-	if "--uncapped" in OS.get_cmdline_user_args():
-		Engine.max_fps = 0
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	if DisplayServer.get_name()!="headless":
+		check(get_viewport().get_texture().get_size()==Vector2(1920,1080),"1080p viewport")
+		if "--uncapped" in OS.get_cmdline_user_args():
+			check(Engine.max_fps==0 and DisplayServer.window_get_vsync_mode()==DisplayServer.VSYNC_DISABLED,"uncapped route")
 	print("QUAY_PACING fps_limit=",Engine.max_fps," vsync=",DisplayServer.window_get_vsync_mode()," scale=",get_viewport().scaling_3d_scale," window=",get_viewport().size," viewport=",get_viewport().get_texture().get_size())
 	start("street")
 	await frames(135)
