@@ -55,6 +55,13 @@ class Memory(ctypes.Structure):
         (k, ctypes.c_size_t) for k in ('peak', 'working', 'pp', 'p', 'np', 'n', 'page', 'page_peak')]
 
 
+def power_source():
+    status = (ctypes.c_ubyte * 12)()  # SYSTEM_POWER_STATUS, first byte is ACLineStatus.
+    if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)):
+        return 'unknown'
+    return {0: 'battery', 1: 'AC'}.get(status[0], 'unknown')
+
+
 def sample(process):
     handle = wintypes.HANDLE(int(process._handle))
     mem = Memory()
@@ -100,12 +107,16 @@ def main():
     parser.add_argument('--extended',action='store_true',
                         help='Follow the standard sample with three minutes of real-time repeated landings')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--qualify', action='store_true',
+                      help='Check the release, both city configurations and a real-time district soak in one isolated checkout')
     mode.add_argument('--city-pair', action='store_true', help='Pair active and dormant circuits on the same district itinerary')
     mode.add_argument('--district-soak', action='store_true', help='Ten minutes of rendered crossings with both hubs')
     args = parser.parse_args()
     experiment = args.city_pair or args.district_soak
-    if experiment and (args.compare or args.soak or args.extended or args.uncapped or args.districts):
+    if (experiment or args.qualify) and (args.compare or args.soak or args.extended or args.uncapped or args.districts):
         parser.error('Run the city experiment separately from regular validation')
+    if args.qualify:
+        args.compare = args.districts = True
     if args.extended and args.soak:
         parser.error('Choose the combined run or the ten-minute soak')
     if args.compare and (args.uncapped or args.soak or args.extended):
@@ -149,6 +160,7 @@ def main():
                     creationflags=subprocess.CREATE_NO_WINDOW)
             begin = time.monotonic()
             samples = []
+            power = []
             try:
                 with (folder/(name+'.stdout') if packaged else log).open('wb') as stream:
                     proc = subprocess.Popen(command,cwd=Path(command[0]).parent if packaged else root,
@@ -156,10 +168,13 @@ def main():
                     try:
                         while proc.poll() is None:
                             elapsed = time.monotonic()-begin
-                            if elapsed>(820 if (args.soak or args.extended or args.district_soak) and profile else 180):
+                            if elapsed>(820 if (args.soak or args.extended or name=='soak') and profile else 180):
                                 raise TimeoutError(name)
                             if profile:
                                 samples.append([elapsed,*sample(proc)])
+                                source = power_source()
+                                if not power or power[-1][1] != source:
+                                    power.append([round(elapsed, 2), source])
                             time.sleep(.25)
                     finally:
                         if proc.poll() is None:
@@ -176,6 +191,7 @@ def main():
             report['checks'][name] = dict(ok=ok,code=proc.returncode,errors=errors[:12],metrics=evidence,
                 seconds=time.monotonic()-begin,passed=sum(s.startswith('PASS:') for s in lines))
             if samples:
+                stats['power'] = power
                 with (folder/'process.csv').open('w',newline='') as f:
                     writer = csv.writer(f)
                     writer.writerow(['seconds','cpu_seconds','working_bytes','peak_bytes'])
@@ -212,7 +228,7 @@ def main():
             stats['uncapped'] = uncapped
             if uncapped:
                 command.append('--uncapped')
-            if args.district_soak:
+            if label == 'soak':
                 command.append('--district-soak')
             if label == 'dormant':
                 command.append('--no-agents')
@@ -235,19 +251,23 @@ def main():
                                             peak_utilization=max(int(r[2]) for r in gpu))
             save()
 
-        if experiment:
-            config.write_bytes(config.read_bytes().replace(b'tests/breakwater.tscn',b'tests/metropolis.tscn'))
+        def experiments(labels):
+            nonlocal route
+            config.write_bytes(config.read_bytes().replace(b'tests/breakwater.tscn',b'tests/metropolis.tscn')
+                               .replace(b'tests/districts.tscn',b'tests/metropolis.tscn'))
             route = work/'MetropolisTest.exe'
             run('experiment_export',export+[route])
-            for label in (['active','dormant'] if args.city_pair else ['soak']):
+            for label in labels:
                 folder = out/label
                 folder.mkdir()
                 report[label] = {}
                 benchmark(label,folder,report[label],False,True)
                 metrics = report['checks'][label]['metrics']
-                required = 'QUAY_METROPOLIS ' if args.district_soak else 'QUAY_COST '
+                required = 'QUAY_METROPOLIS ' if label == 'soak' else 'QUAY_COST '
                 if not any(line.startswith(required) for line in metrics):
                     raise RuntimeError('Missing experiment evidence')
+        if experiment:
+            experiments(['active','dormant'] if args.city_pair else ['soak'])
             print('MEASURED',out,flush=True)
             return
         benchmark('route', out, report, args.uncapped)
@@ -266,6 +286,8 @@ def main():
             benchmark('districts', city_folder, report['districts'], args.uncapped, True)
             if not any(line.startswith('QUAY_CITY ') for line in report['checks']['districts']['metrics']):
                 raise RuntimeError('Missing district traversal evidence')
+        if args.qualify:
+            experiments(['active','dormant','soak'])
         shutil.copy2(ROOT/'addons/terrain_3d/LICENSE.txt',out/'Terrain3D-license.txt')
         print('VERIFIED',exe,flush=True)
 

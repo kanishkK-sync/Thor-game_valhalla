@@ -84,4 +84,4 @@ func report(label: String) -> void:
 		" vehicle_rays=",life.vehicle_rays," shapes=",stream.shape_count," loads=",stream.loads,
 		" shapes_us=",stream.shape_us," batch_us=",stream.batch_us," publish_us=",stream.publication_us,
 		" mount_max_us=",stream.worst_us," packing_us=",stream.packing_us,
-		" peak_queries=",life.peak_queries)
+		" peak_queries=",life.peak_queries," scans_saved=",stream.skipped_scans)

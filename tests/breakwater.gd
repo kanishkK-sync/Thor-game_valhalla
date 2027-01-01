@@ -31,6 +31,9 @@ func check(ok: bool, message: String) -> void:
 	failures += int(not ok)
 
 func _ready() -> void:
+	# These replays drive real button signals and virtual actions. Avoid
+	# physical clicks or Enter activating a focused button during warm-up.
+	get_viewport().gui_disable_input = true
 	run.call_deferred()
 
 func _process(_delta: float) -> void:

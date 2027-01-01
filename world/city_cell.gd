@@ -20,6 +20,9 @@ var packing_us := 0
 # This is pure CPU work. Only the main thread creates rendering resources.
 func prepare_buffers() -> void:
 	var began := Time.get_ticks_usec()
+	# All primitive sources fit a centred metre cube, including the cylinder
+	# and foliage sphere. Transform all three axes for rotated roof pieces.
+	var unit := AABB(Vector3.ONE*-.5,Vector3.ONE)
 	for style in groups:
 		if style not in ["matte","round","glass","lit","quay","roof","asphalt","wall","crown"]:
 			continue # PortKit bays use per-instance bounds for range culling.
@@ -28,8 +31,11 @@ func prepare_buffers() -> void:
 		raw.resize(items.size()*16)
 		var linear: bool = style in ["matte","round","glass"]
 		var n := 0
+		var bounds := AABB()
 		for item in items:
 			var tr: Transform3D = item[0]
+			var box := tr*unit
+			bounds = box if n==0 else bounds.merge(box)
 			var m := tr.basis
 			var tint: Color = item[1]
 			if linear:
@@ -52,6 +58,7 @@ func prepare_buffers() -> void:
 			raw[n+15] = tint.a
 			n += 16
 		buffers[style] = raw
+		buffer_bounds[style] = bounds.grow(.02)
 	packing_us = Time.get_ticks_usec()-began
 
 static func center(key: Vector2i) -> Vector3:

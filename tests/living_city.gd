@@ -20,11 +20,30 @@ func run() -> void:
 	replaying = true
 	await ticks(20)
 	graphics()
+	primitive_bounds()
 	await surfaces()
 	for side in [-1,1]:
 		await circuit(side)
 		await borders(side)
 	await finish()
+
+func primitive_bounds() -> void:
+	# Compare the worker's analytical boxes with the real mesh bounds,
+	# including rotated details and curved silhouettes on both landmarks.
+	for key in [Vector2i(-3,-1),Vector2i(3,-1),Vector2i(2,0)]:
+		var kit := Cell.new()
+		kit.build(key,true)
+		var complete := true
+		var count := 0
+		for style in kit.buffers:
+			var mesh: Mesh = game.arena.meshes[style]
+			var box: AABB = kit.buffer_bounds[style]
+			var source := mesh.get_aabb()
+			for item in kit.groups[style]:
+				var frame: Transform3D = item[0]
+				complete = complete and box.encloses(frame*source)
+				count += 1
+		check(complete and count>100,"packed bounds cover primitives "+str(key))
 
 func graphics() -> void:
 	var prefs := Settings.values.duplicate(true)
@@ -142,6 +161,8 @@ func borders(side: int) -> void:
 		var expected: bool = distance==111. or (distance==143. and is_instance_valid(block))
 		check(stream.active.has(key)==expected and stream.skyline[key].visible!=expected,"exclusive LOD at "+str(distance))
 	var updates: int = life.updates
+	var skipped: int = stream.skipped_scans
 	await ticks(15)
+	check(stream.skipped_scans>skipped,"stable residency reuses distance checks")
 	check(life.hub==0 and updates==life.updates and not life.visible,"no sleeping agent work")
 	check(stream.active.size()<=16 and stream.pending.size()<=2,"bounded publication queue")

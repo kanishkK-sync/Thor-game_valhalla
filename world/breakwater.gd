@@ -202,6 +202,9 @@ func batch(kit: Kit, parent: Node3D) -> void:
 		data.mesh = meshes[style]
 		data.instance_count = items.size()
 		if kit.buffers.has(style) and not data.mesh is ArrayMesh:
+			# A streamed batch is immutable. Supply its CPU bounds before
+			# upload so culling never needs to read transforms back.
+			data.custom_aabb = kit.buffer_bounds[style]
 			data.buffer = kit.buffers[style]
 		else:
 			for i in items.size():

@@ -12,6 +12,7 @@ const DECK := "626d72"
 const WARM := "ffbd6a"
 var groups := {}
 var buffers := {}
+var buffer_bounds := {}
 var solids: Array[AABB] = []
 var signs := []
 

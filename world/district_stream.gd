@@ -20,6 +20,9 @@ var packing_us := 0
 var batch_us := 0
 var publication_us := 0
 var shape_count := 0
+var scan_origin := Vector2.ZERO
+var scan_radius := 0.
+var skipped_scans := 0
 var player: PlayerController
 var arena: Node3D
 
@@ -71,6 +74,7 @@ func mount(key: Vector2i, kit: Cell) -> void:
 		# A shape owner keeps a local transform and a shared shape on
 		# the static body without creating one scene node per primitive.
 		var owner_id := body.create_shape_owner(body)
+		body.shape_owner_set_transform(owner_id,Transform3D(Basis.IDENTITY,box.get_center()))
 		if kit.drums.has(i):
 			if not cylinders.has(box.size):
 				var cylinder := CylinderShape3D.new()
@@ -84,7 +88,6 @@ func mount(key: Vector2i, kit: Cell) -> void:
 				cube.size = box.size
 				shapes[box.size] = cube
 			body.shape_owner_add_shape(owner_id,shapes[box.size])
-		body.shape_owner_set_transform(owner_id,Transform3D(Basis.IDENTITY,box.get_center()))
 	var shaped := Time.get_ticks_usec()
 	shape_count += kit.solids.size()
 	shape_us += shaped-start
@@ -106,29 +109,55 @@ func resolve(key: Vector2i) -> Cell:
 	pending.erase(key)
 	return task.kit
 
+func _process(_delta: float) -> void:
+	# Submit at most one prefetched block per rendered frame. This keeps
+	# mesh construction out of catch-up physics ticks. Collision and visual
+	# publication remain atomic, and mount timing includes both.
+	if pending.is_empty():
+		return
+	var p := player.global_position
+	if player.recovery.invalid(player.global_transform,player.velocity):
+		p = player.recovery.anchor.origin
+	if not p.is_finite():
+		return
+	for key: Vector2i in pending.keys():
+		if WorkerThreadPool.is_task_completed(pending[key].ticket):
+			var kit := resolve(key)
+			scan_radius = 0.
+			if distance_to_cell(p,key)<KEEP:
+				mount(key,kit)
+				break
+
 func _physics_process(_delta: float) -> void:
 	var p := player.global_position
 	if player.recovery.invalid(player.global_transform,player.velocity):
 		p = player.recovery.anchor.origin
 	if not p.is_finite():
 		return
+	# A block's planar distance can only change by the distance travelled.
+	# Cache the smallest margin to a load or eviction boundary. Never skip
+	# pending completions, large recovery jumps or a change of district.
+	var here := Vector2(p.x,p.z)
+	if pending.is_empty() and here.distance_squared_to(scan_origin)<scan_radius*scan_radius:
+		skipped_scans += 1
+		return
+	scan_origin = here
+	scan_radius = 0.
+	# Rows beyond the search window start at least 216 m away.
+	var margin := 16.
 	for key: Vector2i in active.keys():
-		if distance_to_cell(p,key)>KEEP:
+		var d := distance_to_cell(p,key)
+		if d>KEEP:
 			var body: StaticBody3D = active[key]
 			remove_child(body)
 			body.queue_free()
 			active.erase(key)
 			skyline[key].show()
 			unloads += 1
-	var mounted := false
-	for key: Vector2i in pending.keys():
-		if WorkerThreadPool.is_task_completed(pending[key].ticket):
-			var kit := resolve(key)
-			if distance_to_cell(p,key)<KEEP:
-				mount(key,kit)
-				mounted = true
-				break
+		else:
+			margin = minf(margin,KEEP-d)
 	if absf(p.x)<180.-REQUEST:
+		scan_radius = minf(margin,180.-REQUEST-absf(p.x))
 		return
 	var next := Vector2i.ZERO
 	var best := INF
@@ -154,14 +183,18 @@ func _physics_process(_delta: float) -> void:
 					kit.build(key,true)
 				urgent += 1
 				mount(key,kit)
-			elif d<REQUEST and not pending.has(key):
+			elif d>=REQUEST:
+				margin = minf(margin,d-REQUEST)
+			elif not pending.has(key):
 				var score := .45*d+.55*distance_to_cell(ahead,key)
 				if score<best:
 					best = score
 					next = key
-	if next.x!=0 and pending.size()<2 and not mounted:
+	if next.x!=0 and pending.size()<2:
 		var kit := Cell.new()
 		pending[next] = {"kit":kit,"ticket":WorkerThreadPool.add_task(kit.build.bind(next,true))}
+	elif next.x==0 and pending.is_empty():
+		scan_radius = margin
 
 func _exit_tree() -> void:
 	for key: Vector2i in pending.keys():
