@@ -1,3 +1,17 @@
+# Operation 06 · Directional actions and PortKit
+
+This section supersedes the forward-only guidance below. Use the checked-in [25-bone rig](../art/hero/Kestrel.blend), [clip manifest](../art/hero/kestrel.json) and [architectural kit](../art/architecture/PortKit.blend) with Blender 4.5.11 LTS. Back up manual changes before regeneration. The first script replaces nine named actions on the existing rig and saves the source and manifest. The last one rebuilds the entire kit. Run from the repository root with `$blender` pointing to the LTS executable.
+
+```powershell
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/author_metropolis.py
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/export_hero.py -- --kestrel
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/forge_port.py
+```
+
+The [authoring script](../tools/author_metropolis.py) keys limb poses at 30 Hz. Left and right strafe loops each span 16 frames, backpedal 18, standing pivots 21. Reversal, push, stop and moving landing span 8, 6, 9 and 11 frames. Land_Roll is a recovery step. The exporter reimported [the GLB](../assets/character/Kestrel.glb) with 25 bones and 27 actions, including the previous 18. Keep the weapon sockets unchanged. The travel carrier follows velocity while the skin compensates for lateral and backward travel. Check the visible rig heading with [living_motion](../tests/living_motion.gd), then the sole and support tests. Do not rotate the directional actions a second time.
+
+[PortKit](../world/PortKit.glb) has twelve modules. Keep module names stable for the instance groups. The market canopy, cinema, dry dock and condenser share the existing finish. Check range bounds in the rendered [living_city](../tests/living_city.gd) fixture and compare occupied street views after export. A Blender extension cache write warning during kit generation did not prevent saving or exporting. No extension installation is required.
+
 # Operation 05 · Hinge skinning
 
 The current [Kestrel source](../art/hero/Kestrel.blend) and [runtime GLB](../assets/character/Kestrel.glb) were rebuilt with Blender 4.5.11 LTS. The skin now has 17,705 vertices and 12,932 polygons before glTF splitting. The parent influence rolls off across the shoulder, hip, elbow and knee. A corresponding distal blend carries the sleeves and trousers into the next joint. Six folded rings on each elbow and knee follow the same weights. The kneecaps, joint pins, shoulder plates, equipment and outsole retain their individual bone carriers. The hidden inspection copy is regenerated with the skin.

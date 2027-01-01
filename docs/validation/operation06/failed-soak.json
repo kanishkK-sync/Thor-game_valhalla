@@ -1,0 +1,88 @@
+{
+  "commit": "15040eb5ed4ae839b2c428ab43342d6f1b3723a1",
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "checks": {
+    "import": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU"
+      ],
+      "seconds": 23.399309000000358,
+      "passed": 0
+    },
+    "export": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [],
+      "seconds": 10.524022800003877,
+      "passed": 0
+    },
+    "cold": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=10943 strips=3"
+      ],
+      "seconds": 19.7637019000249,
+      "passed": 0
+    },
+    "warm": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=2038 strips=3"
+      ],
+      "seconds": 5.5234656000102405,
+      "passed": 0
+    },
+    "experiment_export": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [],
+      "seconds": 8.520054499997059,
+      "passed": 0
+    },
+    "soak": {
+      "ok": false,
+      "code": 3221225477,
+      "errors": [],
+      "metrics": [],
+      "seconds": 37.80547890000162,
+      "passed": 0
+    }
+  },
+  "source_sha256": "1dea0ce7c7c6c82215007c4b520d3003dd7c2b26979da73307c2e4328b96ebb1",
+  "pack_entries": 310,
+  "exe_sha256": "fa1caeecfb94e8fe7ed1ad7a111af018abedfd104b37a8d31db6e745dea765e7",
+  "soak": {
+    "uncapped": false,
+    "peak_working_bytes": 983425024,
+    "cpu_machine_pct": 2.8853272025188996
+  },
+  "status": "Failed with Windows access violation. Incomplete trace ends mid-record.",
+  "stdout_tail": [
+    "PASS: soak always exercises both street circuits",
+    "CITY_LEG (-3.0, 10.0, -54.0) actual=(-2.986485, 10.25915, -52.55138)",
+    "PASS: flight waypoint (-3.0, 10.0, -54.0)",
+    "CITY_LEG (-396.0, 10.0, -54.0) actual=(-394.4653, 10.02652, -54.02341)",
+    "PASS: flight waypoint (-396.0, 10.0, -54.0)",
+    "PASS: Yards circuit live",
+    "PASS: moving traffic west",
+    "PASS: pedestrian path advances west",
+    "PASS: walking pedestrians west",
+    "CITY_LEG (-540.0, 85.0, -108.0) actual=(-538.7003, 84.93346, -107.2603)",
+    "PASS: flight waypoint (-540.0, 85.0, -108.0)",
+    "CITY_ROOF timeworks (-539.3885, 60.00228, -107.6415)",
+    "PASS: land on timeworks",
+    "PASS: remember timeworks",
+    "PASS: circuit asleep on timeworks"
+  ]
+}

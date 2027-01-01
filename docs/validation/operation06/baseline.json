@@ -1,0 +1,557 @@
+{
+  "commit": "cd9a338ede7d5b990d9a650d127c49cfa7a22f4b",
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "checks": {
+    "import": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU"
+      ],
+      "seconds": 19.377659199992195,
+      "passed": 0
+    },
+    "export": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [],
+      "seconds": 8.770182200009003,
+      "passed": 0
+    },
+    "cold": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=7385 strips=3"
+      ],
+      "seconds": 13.570074300019769,
+      "passed": 0
+    },
+    "warm": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=1927 strips=3"
+      ],
+      "seconds": 5.273855399980675,
+      "passed": 0
+    },
+    "route_export": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [],
+      "seconds": 8.272310200001812,
+      "passed": 0
+    },
+    "route": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=3006 strips=3",
+        "QUAY_PACING fps_limit=60 vsync=1 scale=0.89999997615814 window=(1920, 1055) viewport=(1920.0, 1080.0)",
+        "QUAY_CONTACT (-26.0, 28.8, -347.0) actual=(-25.94167, 28.80053, -346.7094)",
+        "QUAY_CONTACT (-26.0, 28.8, 85.0) actual=(-25.99652, 28.80087, 84.53808)",
+        "QUAY_LAP 1 nodes=1580 resources=147 orphans=0.0 cells=4 static=0 ticks=1183",
+        "QUAY_CONTACT (-26.0, 28.8, -347.0) actual=(-25.98671, 28.8011, -346.5864)",
+        "QUAY_CONTACT (-26.0, 28.8, 85.0) actual=(-25.99144, 28.80126, 84.7201)",
+        "QUAY_LAP 2 nodes=1580 resources=147 orphans=0.0 cells=4 static=0 ticks=2776",
+        "QUAY_ROUTE metres=1594.28013394028 peak_speed=48.0000190734863 step=0.91666793823242 missing=0 adds=17 evictions=13 worst_activate_us=1850",
+        "QUAY_ANCHOR (-25.99144, 28.88021, 84.7201) expected=(-25.99144, 28.80021, 84.7201) paused=false",
+        "QUAY_RECOVERED (-25.99144, 28.80011, 84.7201) mode=5",
+        "QUAY_FAILURES=0"
+      ],
+      "seconds": 72.15838070001337,
+      "passed": 72
+    },
+    "uncapped": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=1994 strips=3",
+        "QUAY_PACING fps_limit=0 vsync=0 scale=0.89999997615814 window=(1920, 1055) viewport=(1920.0, 1080.0)",
+        "QUAY_CONTACT (-26.0, 28.8, -347.0) actual=(-25.90669, 28.80004, -346.5371)",
+        "QUAY_CONTACT (-26.0, 28.8, 85.0) actual=(-26.01276, 28.80075, 84.69392)",
+        "QUAY_LAP 1 nodes=1581 resources=147 orphans=0.0 cells=4 static=0 ticks=1059",
+        "QUAY_CONTACT (-26.0, 28.8, -347.0) actual=(-25.98666, 28.80073, -346.3705)",
+        "QUAY_CONTACT (-26.0, 28.8, 85.0) actual=(-26.00169, 28.80072, 84.16135)",
+        "QUAY_LAP 2 nodes=1581 resources=147 orphans=0.0 cells=4 static=0 ticks=2524",
+        "QUAY_ROUTE metres=1596.20263952762 peak_speed=48.0000190734863 step=0.91666793823242 missing=0 adds=17 evictions=13 worst_activate_us=1257",
+        "QUAY_ANCHOR (-26.00169, 28.88072, 84.16135) expected=(-26.00169, 28.80072, 84.16135) paused=false",
+        "QUAY_RECOVERED (-26.00169, 28.80062, 84.16135) mode=5",
+        "QUAY_FAILURES=0"
+      ],
+      "seconds": 60.51675559999421,
+      "passed": 73
+    },
+    "district_export": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [],
+      "seconds": 9.274527900008252,
+      "passed": 0
+    },
+    "districts": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+        "BREAKWATER_READY ms=2943 strips=3",
+        "QUAY_PACING fps_limit=60 vsync=1 scale=0.89999997615814 viewport=(1920.0, 1080.0)",
+        "QUAY_CITY distance=2586.37347988784 speed=48.0000190734863 max_step=0.80003035068512 seams=17 unique=10 probes=6586 holes=0 missing=0 loads=44 evictions=32 urgent=0 peak=12 mount_us=3156 ai_frames=1184",
+        "QUAY_FAILURES=0"
+      ],
+      "seconds": 85.82989000002271,
+      "passed": 30
+    }
+  },
+  "source_sha256": "8183979208f5c3ccc19734f6a4ef2f507027021b645eb8e12a37e5e01758279e",
+  "pack_entries": 310,
+  "exe_sha256": "583dca726f44bec6ae34e7b943c3c626cb4a4606c3437e2a6bbe5e11cbec6de0",
+  "uncapped": false,
+  "peak_working_bytes": 952086528,
+  "cpu_machine_pct": 3.5548070842536297,
+  "profile": {
+    "street": {
+      "frames": 134,
+      "seconds": 2.200626,
+      "fps": 60.89176443430187,
+      "low_1pct": 56.856947919035704,
+      "p50": 16.649,
+      "p95": 17.1,
+      "p99": 17.469,
+      "maximum": 17.588,
+      "over_33ms": 0,
+      "medians": {
+        "process_ms": 5.544,
+        "physics_ms": 1.353,
+        "render_cpu_ms": 0.8575000166893,
+        "render_gpu_ms": 5.03700017929077,
+        "draw_calls": 461.0,
+        "objects": 581.0
+      },
+      "peaks": {
+        "renderer_bytes": 313543184.0,
+        "draw_calls": 461.0,
+        "objects": 581.0,
+        "nodes": 1565.0,
+        "resources": 147.0,
+        "cells": 3.0
+      }
+    },
+    "skyline": {
+      "frames": 124,
+      "seconds": 2.034094,
+      "fps": 60.96080122157579,
+      "low_1pct": 56.59309564233163,
+      "p50": 16.654,
+      "p95": 16.954,
+      "p99": 17.313,
+      "maximum": 17.67,
+      "over_33ms": 0,
+      "medians": {
+        "process_ms": 3.648,
+        "physics_ms": 1.009,
+        "render_cpu_ms": 0.658000022172925,
+        "render_gpu_ms": 5.015499830245975,
+        "draw_calls": 250.0,
+        "objects": 304.0
+      },
+      "peaks": {
+        "renderer_bytes": 313787712.0,
+        "draw_calls": 251.0,
+        "objects": 305.0,
+        "nodes": 1580.0,
+        "resources": 147.0,
+        "cells": 4.0
+      }
+    },
+    "flight": {
+      "frames": 2016,
+      "seconds": 33.574023999999994,
+      "fps": 60.04642160260563,
+      "low_1pct": 51.04879754557382,
+      "p50": 16.665,
+      "p95": 17.043,
+      "p99": 17.418,
+      "maximum": 27.129,
+      "over_33ms": 0,
+      "medians": {
+        "process_ms": 3.777,
+        "physics_ms": 1.262,
+        "render_cpu_ms": 0.7184999883174901,
+        "render_gpu_ms": 4.82800006866455,
+        "draw_calls": 266.5,
+        "objects": 309.0
+      },
+      "peaks": {
+        "renderer_bytes": 314115984.0,
+        "draw_calls": 345.0,
+        "objects": 407.0,
+        "nodes": 1596.0,
+        "resources": 147.0,
+        "cells": 5.0
+      }
+    },
+    "roof": {
+      "frames": 356,
+      "seconds": 5.852294,
+      "fps": 60.83084684398973,
+      "low_1pct": 57.97185466456036,
+      "p50": 16.657,
+      "p95": 17.027,
+      "p99": 17.172,
+      "maximum": 17.329,
+      "over_33ms": 0,
+      "medians": {
+        "process_ms": 3.574,
+        "physics_ms": 1.182,
+        "render_cpu_ms": 0.68999999761581,
+        "render_gpu_ms": 4.83300018310547,
+        "draw_calls": 283.0,
+        "objects": 380.0
+      },
+      "peaks": {
+        "renderer_bytes": 313838208.0,
+        "draw_calls": 319.0,
+        "objects": 435.0,
+        "nodes": 1583.0,
+        "resources": 147.0,
+        "cells": 4.0
+      }
+    },
+    "all": {
+      "frames": 2630,
+      "seconds": 43.661038,
+      "fps": 60.23677219950657,
+      "low_1pct": 52.341159678786326,
+      "p50": 16.663,
+      "p95": 17.04,
+      "p99": 17.391,
+      "maximum": 27.129,
+      "over_33ms": 0,
+      "medians": {
+        "process_ms": 3.777,
+        "physics_ms": 1.262,
+        "render_cpu_ms": 0.7154999971389799,
+        "render_gpu_ms": 4.84800004959106,
+        "draw_calls": 267.0,
+        "objects": 311.0
+      },
+      "peaks": {
+        "renderer_bytes": 314115984.0,
+        "draw_calls": 461.0,
+        "objects": 581.0,
+        "nodes": 1596.0,
+        "resources": 147.0,
+        "cells": 5.0
+      }
+    }
+  },
+  "device": {
+    "samples": 118,
+    "peak_mib": 1131,
+    "peak_utilization": 60
+  },
+  "comparison": {
+    "uncapped": true,
+    "peak_working_bytes": 1033347072,
+    "cpu_machine_pct": 7.842188541440312,
+    "profile": {
+      "street": {
+        "frames": 134,
+        "seconds": 0.732571,
+        "fps": 182.91742370364102,
+        "low_1pct": 146.0493646852636,
+        "p50": 5.4825,
+        "p95": 6.277,
+        "p99": 6.583,
+        "maximum": 6.847,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 459.647,
+          "physics_ms": 3.799,
+          "render_cpu_ms": 0.688499987125395,
+          "render_gpu_ms": 4.93900012969971,
+          "draw_calls": 461.0,
+          "objects": 581.0
+        },
+        "peaks": {
+          "renderer_bytes": 313281040.0,
+          "draw_calls": 461.0,
+          "objects": 581.0,
+          "nodes": 1565.0,
+          "resources": 147.0,
+          "cells": 3.0
+        }
+      },
+      "skyline": {
+        "frames": 124,
+        "seconds": 0.602763,
+        "fps": 205.71932915590372,
+        "low_1pct": 169.92353440951572,
+        "p50": 4.925000000000001,
+        "p95": 5.499,
+        "p99": 5.762,
+        "maximum": 5.885,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 483.135,
+          "physics_ms": 0.754,
+          "render_cpu_ms": 0.498000010848045,
+          "render_gpu_ms": 4.379500150680545,
+          "draw_calls": 249.0,
+          "objects": 303.0
+        },
+        "peaks": {
+          "renderer_bytes": 313525568.0,
+          "draw_calls": 249.0,
+          "objects": 303.0,
+          "nodes": 1580.0,
+          "resources": 147.0,
+          "cells": 4.0
+        }
+      },
+      "flight": {
+        "frames": 7265,
+        "seconds": 33.630569,
+        "fps": 216.02370153178202,
+        "low_1pct": 159.47952872706935,
+        "p50": 4.618,
+        "p95": 5.422,
+        "p99": 5.61,
+        "maximum": 16.803,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 5.075,
+          "physics_ms": 0.89,
+          "render_cpu_ms": 0.56499999761581,
+          "render_gpu_ms": 4.08599996566772,
+          "draw_calls": 266.0,
+          "objects": 311.0
+        },
+        "peaks": {
+          "renderer_bytes": 316565152.0,
+          "draw_calls": 349.0,
+          "objects": 441.0,
+          "nodes": 1596.0,
+          "resources": 147.0,
+          "cells": 5.0
+        }
+      },
+      "roof": {
+        "frames": 356,
+        "seconds": 1.707129,
+        "fps": 208.5372575827603,
+        "low_1pct": 171.3575804309643,
+        "p50": 4.8665,
+        "p95": 5.5,
+        "p99": 5.643,
+        "maximum": 6.178,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 5.268,
+          "physics_ms": 8.917,
+          "render_cpu_ms": 0.50499999523163,
+          "render_gpu_ms": 4.3600001335144,
+          "draw_calls": 283.0,
+          "objects": 380.0
+        },
+        "peaks": {
+          "renderer_bytes": 313576064.0,
+          "draw_calls": 318.0,
+          "objects": 434.0,
+          "nodes": 1583.0,
+          "resources": 147.0,
+          "cells": 4.0
+        }
+      },
+      "all": {
+        "frames": 7879,
+        "seconds": 36.673032,
+        "fps": 214.84452117294256,
+        "low_1pct": 153.83147469861686,
+        "p50": 4.664,
+        "p95": 5.461,
+        "p99": 5.819,
+        "maximum": 16.803,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 5.077,
+          "physics_ms": 0.914,
+          "render_cpu_ms": 0.56199997663498,
+          "render_gpu_ms": 4.13600015640259,
+          "draw_calls": 266.0,
+          "objects": 312.0
+        },
+        "peaks": {
+          "renderer_bytes": 316565152.0,
+          "draw_calls": 461.0,
+          "objects": 581.0,
+          "nodes": 1596.0,
+          "resources": 147.0,
+          "cells": 5.0
+        }
+      }
+    }
+  },
+  "districts": {
+    "uncapped": false,
+    "peak_working_bytes": 953114624,
+    "cpu_machine_pct": 3.0189130943766087,
+    "profile": {
+      "street": {
+        "frames": 120,
+        "seconds": 1.983406,
+        "fps": 60.5019849692902,
+        "low_1pct": 56.40794223826714,
+        "p50": 16.6555,
+        "p95": 17.149,
+        "p99": 17.308,
+        "maximum": 17.728,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 4.408,
+          "physics_ms": 1.2665000000000002,
+          "render_cpu_ms": 0.760500013828275,
+          "render_gpu_ms": 4.990499973297115,
+          "draw_calls": 461.0,
+          "objects": 581.0
+        },
+        "peaks": {
+          "renderer_bytes": 311018224.0,
+          "draw_calls": 461.0,
+          "objects": 581.0,
+          "nodes": 1554.0,
+          "resources": 148.0,
+          "cells": 0.0
+        }
+      },
+      "skyline": {
+        "frames": 120,
+        "seconds": 1.983333,
+        "fps": 60.50421184944737,
+        "low_1pct": 56.09154139555755,
+        "p50": 16.668,
+        "p95": 17.067,
+        "p99": 17.713,
+        "maximum": 17.828,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 2.953,
+          "physics_ms": 1.585,
+          "render_cpu_ms": 0.55299997329712,
+          "render_gpu_ms": 4.8899998664856,
+          "draw_calls": 85.0,
+          "objects": 85.0
+        },
+        "peaks": {
+          "renderer_bytes": 311749712.0,
+          "draw_calls": 85.0,
+          "objects": 85.0,
+          "nodes": 2080.0,
+          "resources": 148.0,
+          "cells": 6.0
+        }
+      },
+      "flight": {
+        "frames": 3293,
+        "seconds": 54.78457,
+        "fps": 60.10816549258305,
+        "low_1pct": 50.656928255974066,
+        "p50": 16.662,
+        "p95": 17.141,
+        "p99": 18.789,
+        "maximum": 21.626,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 3.369,
+          "physics_ms": 1.876,
+          "render_cpu_ms": 0.71299999952316,
+          "render_gpu_ms": 4.72300004959106,
+          "draw_calls": 262.0,
+          "objects": 298.0
+        },
+        "peaks": {
+          "renderer_bytes": 313581392.0,
+          "draw_calls": 480.0,
+          "objects": 542.0,
+          "nodes": 2669.0,
+          "resources": 148.0,
+          "cells": 12.0
+        }
+      },
+      "roof": {
+        "frames": 178,
+        "seconds": 2.934371,
+        "fps": 60.660359579616895,
+        "low_1pct": 57.49274154138039,
+        "p50": 16.671,
+        "p95": 17.063,
+        "p99": 17.338,
+        "maximum": 17.449,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 3.231,
+          "physics_ms": 1.882,
+          "render_cpu_ms": 0.5625,
+          "render_gpu_ms": 4.6414999961853045,
+          "draw_calls": 95.0,
+          "objects": 95.0
+        },
+        "peaks": {
+          "renderer_bytes": 311768640.0,
+          "draw_calls": 107.0,
+          "objects": 107.0,
+          "nodes": 2081.0,
+          "resources": 148.0,
+          "cells": 6.0
+        }
+      },
+      "all": {
+        "frames": 3711,
+        "seconds": 61.68568,
+        "fps": 60.1598296395533,
+        "low_1pct": 50.96446812379132,
+        "p50": 16.662,
+        "p95": 17.135,
+        "p99": 18.511,
+        "maximum": 21.626,
+        "over_33ms": 0,
+        "medians": {
+          "process_ms": 3.324,
+          "physics_ms": 1.838,
+          "render_cpu_ms": 0.70099997520447,
+          "render_gpu_ms": 4.72800016403198,
+          "draw_calls": 250.0,
+          "objects": 272.0
+        },
+        "peaks": {
+          "renderer_bytes": 313581392.0,
+          "draw_calls": 480.0,
+          "objects": 581.0,
+          "nodes": 2669.0,
+          "resources": 148.0,
+          "cells": 12.0
+        }
+      }
+    },
+    "device": {
+      "samples": 121,
+      "peak_mib": 617,
+      "peak_utilization": 48
+    }
+  }
+}

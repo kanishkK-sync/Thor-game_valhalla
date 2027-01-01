@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Metropolis | Breakwater field review</title>
+<style>
+:root{color-scheme:dark;--sand:#eac487;--muted:#a3b2b8;--line:#33434b;--ink:#101a20}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(14px,3vw,48px);max-width:1540px;background:var(--ink);color:#f6f4ec;font:16px/1.5 system-ui,sans-serif}
+header,.bar,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:17px}
+h1,h2,p{margin:0}h1{font:normal clamp(32px,4.1vw,68px)/1.16 Georgia,serif;letter-spacing:-.045em}
+small,.tag{font:600 12px/1.4 system-ui;letter-spacing:.15em;color:var(--sand);text-transform:uppercase}
+a{color:var(--sand);text-underline-offset:5px}nav{justify-content:flex-start;gap:24px}
+nav a{text-decoration:none;color:#dbe4e7;font-size:14px}
+nav a:hover{text-decoration:underline}
+h2{font-weight:520;letter-spacing:-.04em;font-size:clamp(22px,2.4vw,36px)}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+button,select{font:inherit;padding:9px 14px;border-radius:3px;background:transparent;border:1px solid #5a6c76;color:inherit;cursor:pointer}
+select{background:#15242c;max-width:100%}
+button:hover,button[aria-pressed=true]{color:var(--ink);background:var(--sand);border-color:var(--sand)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9ee7f0;outline-offset:3px}
+.controls{justify-content:flex-start;gap:8px}
+figure{margin:20px 0 0;position:relative;aspect-ratio:16/9;background:#0b1116;overflow:hidden}
+figure img{position:absolute;width:100%;inset:0}
+#prior{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;pointer-events:none}
+#bar:after{content:'↔';display:grid;place-items:center;position:absolute;top:50%;left:-18px;width:38px;height:38px;background:#101a20;color:white;border-radius:50%}
+.tag{position:absolute;background:#101a20e8;color:white;padding:6px 11px;top:12px;pointer-events:none;font-size:11px;letter-spacing:.1em}
+#old{left:12px}#new{right:12px}
+input{accent-color:var(--sand);width:100%;margin:13px 0}
+p{color:#c0cbd0;max-width:79ch;margin-top:8px}
+#note{font-size:15px}
+#photos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
+#photos button{display:grid;gap:6px;padding:0;border:none;font-size:13px;line-height:1.35;text-align:left;color:var(--muted);background:none}
+#photos button img{width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid transparent}
+#photos button[aria-pressed=true],#photos button:hover{color:var(--sand)}
+#photos button[aria-pressed=true] img{border-color:var(--sand)}
+.motion{display:grid;grid-template-columns:1fr minmax(250px,.68fr);gap:5%;align-items:start}
+video{display:block;width:100%;max-height:84vh;background:#09131a}
+.motion .controls{margin:18px 0}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:11px 5px}
+th{color:var(--muted);font-size:14px;font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td:last-child{color:var(--sand)}
+footer{padding:24px 0;color:var(--muted);font-size:14px}
+@media(max-width:760px){.motion{display:flex;flex-direction:column;gap:22px}#photos{grid-template-columns:repeat(3,1fr)}.tag{top:6px;font-size:9px;padding:4px}#old{left:6px}#new{right:6px}nav{gap:16px}button,select{padding:7px 10px;font-size:14px}section{padding:18px 0}}
+</style>
+<header><div><small>Breakwater &nbsp; / &nbsp; Operation 06 · Work in progress</small><h1>Living Metropolis</h1></div>
+<nav><a href="#city">City views</a><a href="#motion">Kestrel</a><a href="#results">Measurements</a><a href="../../OPERATION_06.md">Report ↗</a></nav></header>
+<section id="city">
+<div class="bar"><h2 id="location"></h2><div class="controls"><button id="back" aria-label="Previous location">←</button><select id="view" aria-label="Location"></select><button id="next" aria-label="Next location">→</button></div></div>
+<figure id="stage"><img id="current" alt="Operation 06 gameplay"><img id="prior" alt="Operation 05 gameplay"><div id="bar"></div><span class="tag" id="old">05 &nbsp; Unbound</span><span class="tag" id="new">06 &nbsp; Living Metropolis</span></figure>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="Portion of the previous image">
+<div class="bar"><div class="controls"><button data-percent="100">Before</button><button data-percent="50">Split</button><button data-percent="0">After</button></div><a id="full" href="after/east_street.jpg">Full resolution ↗</a></div>
+<p id="note" aria-live="polite"></p>
+<div id="photos"></div>
+</section>
+<section class="motion" id="motion">
+<video id="movie" src="direction.mp4" controls muted playsinline preload="metadata" poster="direction.jpg"></video>
+<div><small>01 &nbsp; / &nbsp; Movement review</small><h2>Directional footwork</h2>
+<p>Operation 05 is above and Operation 06 below. Watch the torso during the reversal and backpedal. The same input sequence drives both runs.</p>
+<div class="controls"><button data-video="direction" aria-pressed="true">Directional</button><button data-video="stride" aria-pressed="false">Sidewalk &amp; roof</button></div>
+<div class="controls" id="chapters"></div>
+<div class="controls"><button data-rate="1" aria-pressed="true">1× speed</button><button data-rate=".25" aria-pressed="false">¼ speed</button></div>
+<p>Each reel samples every other frame of a fixed 60 Hz game replay. These development captures predate final verification. The rendered soak failed. See the report for timing from separate real-time runs.</p></div>
+</section>
+<section id="results"><small>02 &nbsp; / &nbsp; Contact</small><h2>Largest measured movement per support tick</h2>
+<table><thead><tr><th>Movement</th><th>05 · mm</th><th>06 · mm</th></tr></thead><tbody>
+<tr><td>Left</td><td>122.59</td><td>&lt;0.01</td></tr>
+<tr><td>Right</td><td>2.52</td><td>0.21</td></tr>
+<tr><td>Backpedal</td><td>86.60</td><td>5.67</td></tr></tbody></table>
+<p>Directional values use adjacent ankle positions within a 25 mm height band with speed over 6.5 m/s. These short windows contain 9–16 pairs. Separate longitudinal heel and toe measurements appear in the report.</p>
+</section>
+<footer>Captured in Godot 4.4.1 · Vulkan Forward+ · 1920 × 1080 Balanced · RTX 3050 Laptop</footer>
+<script>
+const views=[
+['east_street','Meridian Reach','North avenue','Look for the green market canopies, warm paving inlays, stop lines and the varied tree crowns.'],
+['west_life','Ember Yards','Loading bays','The factory block now has metal loading shutters and striped protective posts. The camera follows a walker, so framing varies with pace.'],
+['west_street','Ember Yards','Factory row','The loading bays alternate with shop displays. Compare the windows and roofline at the end of the street.'],
+['harbour','Ember Yards','Harbor','Look behind the gantry for the new turbine house and paired exhaust collars.'],
+['east_life','Meridian Reach','Market walk','Market displays break up the arcade. The location of the walker can vary.'],
+['reach','Meridian Reach','High approach','Compare the shape of the low towers with the two gallery buildings.'],
+['east_avenue','Meridian Reach','Arcade','Watch the podium returns and planting along the side street.'],
+['west_avenue','Ember Yards','Service road','Compare the road finish and the machinery on the neighboring roofs.'],
+['yards','Ember Yards','Timeworks','The western clock deck remains accessible.'],
+['clock','Ember Yards','Clock face','The same clock face marks the western landing.'],
+['gallery','Meridian Reach','Gallery','The high-level bridge is still the eastern dive target.'],
+['portal-1','Ember Yards','Western portal','The old low flight corridor passes under the same gantry.'],
+['portal1','Meridian Reach','Eastern portal','Compare the buildings beyond the upper truss.'],
+['corner','Central Quay','Archive','The original Archive block remains in place.'],
+['lobby','Central Quay','Entrance','The original entrance and ramp are retained.'],
+['guide','Central Quay','Flight bearings','Landmark guidance remains available with H.'],
+['return','Central Quay','Touchdown','The roof landing replay samples a live impact. Effects vary with timing.']]
+const el=id=>document.getElementById(id), view=el('view'), split=el('split'), movie=el('movie')
+const buttons=views.map(([key,area,title],i)=>{
+ view.add(new Option(title,i))
+ const b=document.createElement('button'), pic=new Image()
+ pic.src='after/'+key+'.jpg';pic.alt='';pic.loading='lazy'
+ b.append(pic,title);b.onclick=()=>{show(i);el('city').scrollIntoView()}
+ el('photos').append(b);return b
+})
+function show(n){
+ const i=(n+views.length)%views.length
+ view.selectedIndex=i
+ const [key,area,title,note]=views[i]
+ el('location').textContent=area
+ el('prior').src='before/'+key+'.jpg'
+ el('current').src='after/'+key+'.jpg'
+ el('full').href=el('current').src
+ el('note').textContent=note
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+}
+function reveal(n){
+ split.value=n
+ el('prior').style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ el('bar').style.left=n+'%'
+ el('bar').hidden=n===100||n===0
+ el('old').hidden=n<25
+ el('new').hidden=n>75
+}
+view.onchange=()=>show(view.selectedIndex)
+el('next').onclick=()=>show(view.selectedIndex+1)
+el('back').onclick=()=>show(view.selectedIndex-1)
+split.oninput=()=>reveal(+split.value)
+document.querySelectorAll('[data-percent]').forEach(b=>b.onclick=()=>reveal(+b.dataset.percent))
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
+ movie.defaultPlaybackRate=movie.playbackRate=+b.dataset.rate
+ document.querySelectorAll('[data-rate]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+})
+function chapter(name){
+ el('chapters').replaceChildren()
+ const cues=name==='direction'?[['Left',.3],['Reverse',.94],['Backpedal',2.61],['Pivot',4.04],['Landing',5.9]]:[['Walk',0],['Sprint',2.06],['Roof',5.15],['Dive',10.28]]
+ cues.forEach(([title,time])=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>{movie.currentTime=time;movie.play()};el('chapters').append(b)})
+}
+document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>{
+ const name=b.dataset.video
+ movie.poster=name+'.jpg';movie.src=name+'.mp4';chapter(name)
+ document.querySelectorAll('[data-video]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+})
+show(0);chapter('direction')
+</script>
+</html>

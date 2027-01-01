@@ -1,3 +1,7 @@
+# Operation 06 · Living Metropolis
+
+The [nine keyed actions](../tools/author_metropolis.py), [four new PortKit modules](../tools/forge_port.py), skyline and street geometry, surface variation, road markings, support and traffic code are original project work. Existing Kestrel and PortKit sources and their runtime GLBs have been updated in place. The Operation 03 surface, lighting and font credits below still apply. No new third-party art, sound, fonts, generators or plug-ins ship. The Windows archive includes Godot and Terrain3D notices. The [review gallery](validation/operation06/index.html) uses in-engine stills and silent gameplay footage from this project. Blender and FFmpeg are production tools only.
+
 # Operation 05 · Unbound
 
 The suit mesh and pleated joints are original changes to the existing Kestrel source. The new structural elements, street furniture, pedestrian details and shader code are original project work. Materials and source licenses from Operations 03 and 04 continue to apply. No new third-party assets, generated meshes or music enter the executable. [Tool trials](UNBOUND_TOOLS.md) took place under the ignored local build directory. The interactive comparison uses game captures and a silent recording from the project itself.

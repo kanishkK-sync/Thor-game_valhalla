@@ -1,3 +1,9 @@
+# Next session · Operation 06 paused
+
+Read the [Living Metropolis progress report](OPERATION_06.md) first. Resume on `dev/valhalla-breakwater` from the pushed checkpoint containing game changes `15040eb` and harness `227159b`. The last playable package remains Operation 05 at `cd9a338`. The prior handover below is historical.
+
+The Windows district soak exited with `0xC0000005` at 37.805 seconds after Timeworks. The shorter flight passed. The district physics target remains open. The user stopped work before packaging, the paired 06 study, legacy release checks and final capture review. Preserve the failed trace and follow the report's recovery steps before replacing any build.
+
 # Next session · Operation 05 Unbound
 
 Continue on **dev/valhalla-breakwater**. The implementation is **b126dcf**. Later evidence and documentation changes include a test-only street camera in tools. The verified parent was `cfb70bf`, backed up on local branch `checkpoint/op04-cfb70bf` and in `build/Breakwater-Op04`. The production Godot editor is 4.4.1, the authoring Blender is 4.5.11 LTS and the world is unchanged in extent. Leave main, the older builds, the harbor and the playable routes intact.
