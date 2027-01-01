@@ -1,3 +1,16 @@
+# Operation 05 · Hinge skinning
+
+The current [Kestrel source](../art/hero/Kestrel.blend) and [runtime GLB](../assets/character/Kestrel.glb) were rebuilt with Blender 4.5.11 LTS. The skin now has 17,705 vertices and 12,932 polygons before glTF splitting. The parent influence rolls off across the shoulder, hip, elbow and knee. A corresponding distal blend carries the sleeves and trousers into the next joint. Six folded rings on each elbow and knee follow the same weights. The kneecaps, joint pins, shoulder plates, equipment and outsole retain their individual bone carriers. The hidden inspection copy is regenerated with the skin.
+
+The Blender authoring script replaces the suit mesh. Save any manual mesh changes separately before rerunning it. From the repository root with the 4.5 LTS executable assigned to `$blender` run
+
+```powershell
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/tailor_kestrel.py -- --replace-suit
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/export_hero.py -- --kestrel
+```
+
+The round trip returned 25 bones and 18 actions. Existing UV conventions, runtime surface maps, material slots and clip library are retained. Validate the imported model at 60 fixed steps per second with [the sole probe](../tests/central_quay.gd) and [direction and impact checks](../tests/unbound.gd). The controller rotates the visual carrier independently, so editing a clip to face sideways would turn twice. Keep all authored travel forward. The optional 5.1.2 extension trial was isolated from these files and is unnecessary for export.
+
 # Operation 03 · Editable assets
 
 Use Blender 4.5.11 LTS and work from the repository root. [Kestrel.blend](../art/hero/Kestrel.blend) is the current authoring file. The rigged mesh is under Hero. The hidden **Kestrel | detail study** collection holds a separate unrigged copy with 1.2 mm three-segment bevels and weighted normals for inspecting hard edges. It does not follow later runtime mesh edits automatically. The lower-cost skin is authored directly at 17,561 vertices and 12,920 polygons before export splits and triangulation. Export the armature hierarchy only. Keep the eight K3 material names and PanelUV. The alloy, knit, lens and lamp responses depend on those names in [AssetLibrary](../core/asset_library.gd).

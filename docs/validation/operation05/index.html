@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakwater · Unbound field review</title>
+<style>
+*{box-sizing:border-box}body{background:#10171c;color:#f1f2ea;font:16px/1.5 system-ui;margin:0}main{max-width:1360px;margin:auto;padding:2.5vw 3vw}header,nav,.controls{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #435057;padding-bottom:16px}h1{font-size:clamp(24px,4vw,48px);line-height:1.1;letter-spacing:-.04em;margin:6px 0}small{color:#d4ad76;letter-spacing:.17em;font-size:12px}p{color:#c1c9cb;max-width:78ch}a{color:#d4ad76}select,button{background:#18262e;color:inherit;border:1px solid #627681;border-radius:3px;font:inherit;padding:8px 12px}select{max-width:100%}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#ebc084;color:#161e21}nav{margin:20px 0}figure{aspect-ratio:16/9;position:relative;margin:0;background:#16242b;overflow:hidden}img,video{width:100%;display:block}img{position:absolute;inset:0}#prior{clip-path:inset(0 50% 0 0)}#rule{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #fff7eb;pointer-events:none}
+figure span{position:absolute;top:10px;padding:5px 10px;background:#111b20e0;letter-spacing:.08em;font-size:12px;pointer-events:none}#old{left:10px}#now{right:10px}input{accent-color:#ebc084;flex:1;min-width:10ch}#split{width:100%;margin:14px 0}.controls{justify-content:start}h2{margin:36px 0 6px}video{max-width:830px;background:#080a0c;margin:15px 0}section{border-top:1px solid #435057;margin-top:24px}
+</style>
+<main>
+<header><div><small>PROJECT VALHALLA &nbsp; / &nbsp; 05</small><h1>Breakwater &nbsp;·&nbsp; Unbound</h1></div><a href="../../OPERATION_05.md">Field report</a></header>
+<nav aria-label="Location"><select aria-label="View" id="view"></select><div><button id="back" aria-label="Previous view">←</button> <button id="next" aria-label="Next view">→</button></div></nav>
+<figure id="comparison"><img id="current" alt="Unbound"><img id="prior" alt="Operation 04"><div id="rule"></div><span id="old">04</span><span id="now">05</span></figure>
+<input type="range" min="0" max="100" id="split" aria-label="Percentage of Operation 04 to show" value="50">
+<div class="controls"><button data-value="100">04 only</button><button data-value="50">Split</button><button data-value="0">05 only</button></div>
+<p id="caption" aria-live="polite"></p>
+<section><h2>Movement study</h2>
+<p>Operation 04 above, Operation 05 below. Each recording samples every other step of a 60 Hz replay. The camera follows the same sequence on the sidewalk and the Archive roof.</p>
+<div class="controls"><button data-rate="1" aria-pressed="true">1× speed</button><button data-rate=".25" aria-pressed="false">¼ speed</button><button data-time="1.96">Sprint</button><button data-time="2.95">Pivot</button><button data-time="10.4">Dive</button></div>
+<video id="movie" controls playsinline muted preload="metadata" src="movement.mp4"></video>
+</section>
+<section><h2>Street reactions</h2>
+<p>In the first shot a vehicle slows for Kestrel and starts again when the lane clears. The second shot places Kestrel in a walker's path. Both use the live simulation with a fixed inspection camera.</p>
+<video controls playsinline muted preload="metadata" src="crossing.mp4"></video>
+</section>
+</main>
+<script>
+const views=[
+['east_street','Meridian Reach · avenue','Look past the shelters to the corner piers and the rooftop aerial.'],
+['reach','Meridian Reach · skyline','A stepped observation tower breaks up the eastern waterfront.'],
+['gallery','Meridian Reach · gallery','Look for the bronze outer mullions framing the high landing bridge.'],
+['yards','Ember Yards · harbor','Compare the industrial skyline behind the clock tower.'],
+['clock','Ember Yards · clock','The north and south walls now have projecting ribs and cornices.'],
+['west_street','Ember Yards · avenue','Compare the curbside shelters and the service streets.'],
+['west_life','Ember Yards · footpath','The camera follows a moving walker. Framing varies with lane choice and speed.'],
+['east_life','Meridian Reach · footpath','The pedestrian positions and vehicle spacing can differ between runs.'],
+['portal-1','West · viaduct','Both passes retain the obstacle over the boulevard.'],
+['portal1','East · viaduct','The same low flight route remains open.'],
+['corner','Central Quay · Archive','The Archive and its sidewalk probes are preserved.'],
+['harbour','Ember Yards · crane','Compare the feed tanks and exchange towers beyond the gantry.'],
+['east_avenue','Meridian Reach · promenade','Look along the new skyline from the north-south avenue.'],
+['west_avenue','Ember Yards · works','Compare the street furniture and roof silhouettes.'],
+['guide','Central Quay · bearings','The same landmark routes remain usable.'],
+['lobby','Central Quay · lobby','The original recessed entrance remains in service.'],
+['return','Central Quay · landing','The landing shot is sampled after the rooftop approach.']
+]
+const el=id=>document.getElementById(id), view=el('view'), split=el('split'), movie=el('movie')
+views.forEach(([key,title],n)=>view.add(new Option(title,n)))
+function show(n){
+ view.selectedIndex=(n+views.length)%views.length
+ const [key,title,note]=views[view.selectedIndex]
+ el('prior').src='before/'+key+'.jpg'
+ el('current').src='after/'+key+'.jpg'
+ el('caption').textContent=note
+}
+function reveal(value){
+ split.value=value
+ el('prior').style.clipPath='inset(0 '+(100-value)+'% 0 0)'
+ el('rule').style.left=value+'%'
+ el('old').hidden=value<10
+ el('now').hidden=value>90
+}
+view.onchange=()=>show(view.selectedIndex)
+el('next').onclick=()=>show(view.selectedIndex+1)
+el('back').onclick=()=>show(view.selectedIndex-1)
+split.oninput=()=>reveal(+split.value)
+document.querySelectorAll('[data-value]').forEach(b=>b.onclick=()=>reveal(+b.dataset.value))
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
+ movie.playbackRate=+b.dataset.rate
+ document.querySelectorAll('[data-rate]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+})
+document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{movie.currentTime=+b.dataset.time;movie.play()})
+show(0)
+</script>
+</html>

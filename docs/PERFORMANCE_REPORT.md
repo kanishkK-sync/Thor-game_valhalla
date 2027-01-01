@@ -1,3 +1,37 @@
+# Operation 05 · Unbound on Windows
+
+[Release data](validation/operation05/windows.json) · [Quay trace](validation/operation05/quay.csv.gz) · [District trace](validation/operation05/districts.csv.gz) · [Uncapped trace](validation/operation05/uncapped.csv.gz) · [Operation 04 reference](validation/operation04/windows.json)
+
+The instrumented Windows exports ran on the RTX 3050 Laptop GPU with 4 GB VRAM using Godot 4.4.1, Forward+ and Vulkan. Balanced uses a 1920 × 1080 viewport, 90% internal scale, nominally 1728 × 972. The Quay log reports a 1920 × 1055 client area. The capped runs used 60 FPS and VSync. Measurements cover the scripted street, skyline, flight and roof intervals. They exclude load time, the screenshot gallery and menu dwell. The two releases have the same number of measured samples in each capped phase.
+
+| Route | Frames | Mean FPS | 1% low | p50 ms | p95 ms | p99 ms | Worst ms | >33 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 04 Quay | 2,629 | 60.22 | 52.20 | 16.666 | 16.949 | 17.192 | 30.777 | 0 |
+| 05 Quay | 2,629 | 60.24 | 53.56 | 16.660 | 16.947 | 17.195 | 26.684 | 0 |
+| 04 districts | 3,711 | 60.16 | 53.74 | 16.666 | 16.984 | 17.876 | 19.925 | 0 |
+| 05 districts | 3,711 | 60.16 | 51.73 | 16.668 | 17.306 | 18.431 | 20.715 | 0 |
+| 05 Quay, uncapped | 7,731 | 210.61 | 136.74 | 4.737 | 5.757 | 6.141 | 18.753 | 0 |
+
+## Where the time went
+
+- On the Quay the median GPU interval fell from 5.27 to 4.85 ms. The median physics interval fell from 1.11 to 0.95 ms. Draws rose from 262 to 267. Cold and warm ready messages arrived at 9.574 s and 1.973 s. The matched run started after the headless stress phase and near the end of the separate headless fixture checks.
+- Across the districts, GPU time fell from 5.24 to 4.76 ms. Median physics time rose from 1.62 to 2.05 ms and draws from 240 to 250. The busiest streaming mount took 2.944 ms versus 2.293 ms in 04. That timer covers main-thread assembly of one cell, excluding asynchronous generation. The district 1% low fell 2.01 FPS and p95 increased 0.322 ms. New solid geometry, controller reactions and physics queries warrant profiling separately. One paired sample cannot assign a cause.
+- The device sampler recorded peaks of 1,327 MiB on Quay and 817 MiB across districts. These include other processes. Renderer memory and process memory counters have separate scopes. Never add them to these figures.
+- The uncapped run used the same instrumented Quay executable with VSync off and FPS limit zero. Its frame-counted holds finish faster, so this is a headroom check only. A separate offline Blender extension probe overlapped part of that run. No uncapped district result was taken.
+- Resource work included caching immutable box shapes by exact size, reusing primitive arrays while baking agents, optimizing their indices for cache locality, sharing wall shading across levels of detail and using the existing instance groups for new architecture. The shape dictionary retains a finite set of block sizes. Eviction releases block bodies and detail meshes.
+
+The capped averages meet the 60 FPS target on these routes. Individual frames exceed 16.67 ms. Allow for power state, driver cache, scene order, background load and run-to-run variability. The next useful comparison is the same flight with pedestrian clearance queries and the extra supports timed independently.
+
+## Ten-minute rendered soak
+
+[Soak report and lap markers](validation/operation05/soak.json) · [Raw frame intervals](validation/operation05/soak.csv.gz)
+
+The real-time Windows release test ran 23 laps in **603.226 seconds** on the Central Quay loop, with live graphics and the same 1080p Balanced preset. The route made 164 activations and 160 evictions over 21.352 km of repeated travel, with zero missing strips. At every lap boundary the log recorded 1,580 nodes, 147 resources, four active strips and no orphan nodes. The longest strip activation took 2.686 ms.
+
+Timing data includes 31,228 frames across 519.402 seconds of labeled intervals. The route keeps rendering during transitions between those intervals. The total lap time comes from the monotonic clock in the game. The recorded phases averaged 60.12 FPS, 52.17 FPS 1% low, 16.664 ms p50, 17.102 ms p95 and 17.500 ms p99. The worst recorded interval was 28.843 ms. No recorded interval exceeded 33 ms. GPU time was 4.675 ms at the median. The NVIDIA sampler reported a device-wide high of 1,564 MiB in 1,205 samples.
+
+The prolonged test exercises repeated transitions and roof landings in the central district. The two adjacent circuits were tested separately on a shorter cross-city route. Sustained crowd performance for ten uninterrupted minutes remains unmeasured.
+
 # Operation 04 · District streaming · 1 January 2027
 
 [Windows metrics](validation/operation04/windows.json) · [Original route trace](validation/operation04/quay.csv.gz) · [District trace](validation/operation04/districts.csv.gz)

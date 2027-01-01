@@ -1,3 +1,38 @@
+# Operation 05 · Windows verification
+
+[All new evidence](OPERATION_05.md) · [Reproduction](NEXT_SESSION_HANDOVER.md) · [Performance](PERFORMANCE_REPORT.md)
+
+| Check | Outcome | What it exercised |
+|---|---|---|
+| [Full legacy regression](validation/operation05/legacy.json) | 20 stages, 340 assertions | Import and warm import, title, models, equipment, prototype, showcase, harbor gameplay, weather scene, original and Kestrel rigs, session switching, exploration, Windows release, standalone boot, packaged replay, reimport fixture |
+| [Central Quay](validation/operation05/tests.json) | 47 passed | Existing 41 plus six maximum, median and sample-count gates for street and roof contact |
+| [Three-district sweep](validation/operation05/tests.json) | 158 passed | Cruise and guard checks, teleported roof probes and actual dive contacts in all 42 wing cells, evicted-anchor recovery, agent sleep and lane yielding |
+| [Accelerated stress](validation/operation05/tests.json) | 308 passed | 24 laps, 37,784 physics ticks, 1,580 nodes and 147 resources at first and last lap, no orphan nodes in lap samples |
+| [Unbound](validation/operation05/tests.json) | 87 passed | Four headings and camera independence, neutral return, moving dive absorption and release, both hubs with inserted barriers and player crossings, queue spacing, dormancy, streaming drain and near/far wall equality |
+| [Packaged Windows tests](validation/operation05/windows.json) | 72 capped Quay, 73 uncapped Quay, 30 districts | Live input, UI, animation, export, independent streaming, rooftop approaches and lane movement |
+| [Rendered soak](validation/operation05/soak.json) | 273 passed | 603.226 seconds on the Central Quay route, 23 laps, 21.35 km, 164 activations and zero missing strips |
+| [Street recording](validation/operation05/crossing.mp4) | Four passed | Approach, stop, restart and sidewalk reaction in the live scene |
+| Blender 4.5.11 LTS | Round trip passed | 25 bones, 18 actions, rebuilt editable source and runtime skin |
+
+## Evidence and scope
+
+The normal Windows executable passed cold and warm startup, and the embedded pack check found 310 entries with the required assets. The instrumented route executables are separate test builds. No test entry, Blender project or legacy model library is required by the normal package. The release job captured its source just before the local implementation commit. Its digest matched the committed game files. The later soak was exported after README changes. The wrapper hashes README.md even though the export excludes it. Both independently built normal executables have identical SHA-256.
+
+The cross-district replay uses movement controls for the measured 2,586.37 m. It crossed 17 boundaries, sampled 10 distinct wing cells, peaked at 48.00 m/s, and had a maximum physics step of 0.8001 m rounded up. Current and 24 m forward foundation queries returned 6,586 hits with zero gaps or missing active cells. There were 44 loads, 32 evictions, a peak of 12 active blocks and no guard mounts. The separate 42-cell landing sweep and barrier tests deliberately reposition the observer between tests.
+
+No original assertion was removed or relaxed. The second contact pass added a 20 mm worst-pair ceiling, a 2 mm median ceiling, and minimum sample counts of 100 walking and 10 running or sprinting. The original gates still apply. Measured zeroes refer to the selected steady-state windows only.
+
+## Problems encountered
+
+- The first visual iteration exposed a large last-contact outlier despite a low sprint median. Widening every gait's acquisition window made running worse. The final solve restricts the wider window to high speed and blends vertical and horizontal support separately.
+- A full-turn equivalent angle persisted after stopping. The carrier now normalizes its yaw. The new obstacle test initially broke route ordering by placing one car among other cars. The corrected setup rotates the queue together and checks spacing on both circuits.
+- Two typing errors in an early facade pass prevented import. These were fixed before release. A scratch headless import also logged dummy-texture and editor-settings errors. One early headless sequence stopped after the district fixture reported zero failed assertions. The independent repeat returned exit zero from all four scenes. The real Vulkan imports and both Windows export checks ran separately.
+- The isolated Material Maker sample failed to export, and the isolated Blender extension raised a shutdown error. See [tool trials](UNBOUND_TOOLS.md). Neither tool forms part of the build.
+
+## Release files
+
+The executable digest is `583dca726f44bec6ae34e7b943c3c626cb4a4606c3437e2a6bbe5e11cbec6de0`. The local `build/Valhalla-Operation05-Win64.zip` is 69,228,357 bytes. Its SHA-256 is `b49e0f100874550de5318d5c64ebb1f6dc21ab4a85f2449fc80016ba156be5e9`. Each of the four files in the ZIP and in the launcher directory was compared with the verified release job. Preserve the DLL and both notice files beside Valhalla.exe.
+
 # Operation 04 · 1 January 2027
 
 [Route guide](OPERATION_04.md) · [Performance report](PERFORMANCE_REPORT.md) · [Reproduction](NEXT_SESSION_HANDOVER.md)

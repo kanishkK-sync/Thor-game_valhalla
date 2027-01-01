@@ -1,3 +1,49 @@
+# Next session · Operation 05 Unbound
+
+Continue on **dev/valhalla-breakwater**. The implementation is **b126dcf**. Later evidence and documentation changes include a test-only street camera in tools. The verified parent was `cfb70bf`, backed up on local branch `checkpoint/op04-cfb70bf` and in `build/Breakwater-Op04`. The production Godot editor is 4.4.1, the authoring Blender is 4.5.11 LTS and the world is unchanged in extent. Leave main, the older builds, the harbor and the playable routes intact.
+
+Read [the review and flight instructions](OPERATION_05.md), [test outcomes](TEST_REPORT.md), [performance analysis](PERFORMANCE_REPORT.md), [Blender workflow](BLENDER_PIPELINE.md) and [isolated tool findings](UNBOUND_TOOLS.md). The [offline comparison page](validation/operation05/index.html) needs the adjacent screenshots and two MP4s. Open it from a checkout.
+
+## Run and reproduce
+
+Use **Play-Valhalla.cmd** with no custom `VALHALLA_GODOT_EXE` override for the local build. The portable ZIP is `build/Valhalla-Operation05-Win64.zip`. Extract the entire Breakwater directory. The ignored ZIP and executables are local deliverables. The development branch carries source, Blender files, GLB, tests, traces and media.
+
+On a clean Windows checkout with Godot 4.4.1 and matching export templates, run the native jobs sequentially. Set the editor path to the installed console executable. The test harness isolates imported assets and app preferences.
+
+```powershell
+$godot = 'C:\Users\kanishk\Documents\Projects\footballer\project valhalla\Godot-4.4.1\Godot_v4.4.1-stable_win64_console.exe'
+python -B tools/validate_breakwater.py --godot $godot --compare --districts
+python -B tools/validate_phase2.py --godot $godot --release
+python -B tools/validate_breakwater.py --godot $godot --soak
+```
+
+The measured jobs were `build/quay-20270101-094426`, `build/validation/run-mgwwk1u9` and `build/quay-20270101-095254`. The first and third produced byte-identical normal executables. Look for VERIFIED and check the internal pack before updating the launcher. Copy Valhalla.exe, libterrain.windows.release.x86_64.dll, Godot-notices.txt and Terrain3D-license.txt from the verified output together. Keep instrumented test executables separate.
+
+For the isolated fixtures below, set `$scratch` to an imported copy of the project. Use the Vulkan editor for initial import. Each scene must return zero and print QUAY_FAILURES=0. The recorded run used `build/central-dev` with the same game scripts and a reduced asset subset. Keep each capture in its own fresh folder to avoid reusing old frames.
+
+```powershell
+$dest = (New-Item -Force -ItemType Directory build/replay05).FullName
+foreach ($scene in 'breakwater','districts','central_quay','unbound') {
+    $flag = if ($scene -eq 'breakwater') {'--stress'} elseif ($scene -eq 'districts') {'--sweep'} else {'--check'}
+    & $godot --path $scratch --headless --fixed-fps 60 --quit-after 65000 "res://tests/$scene.tscn" -- "--output=$dest" $flag
+    if ($LASTEXITCODE) { throw $scene }
+}
+& $godot --path $scratch --resolution 1920x1080 --fixed-fps 60 res://tests/central_quay.tscn -- "--output=$dest" --movie
+& $godot --path $scratch --resolution 1920x1080 --fixed-fps 60 res://tests/districts.tscn -- "--output=$dest" --capture --postcards
+$street = (New-Item -Force -ItemType Directory build/replay05-crossing).FullName
+& $godot --path $scratch --resolution 1920x1080 --fixed-fps 60 res://tools/unbound_reel.tscn -- "--output=$street"
+```
+
+Include the two unbound_reel files from tools in the scratch copy for the last command. The footage is silent and samples every other tick. Encode f%04d.jpg at 30 fps. The standard benchmark uses live wall time and no fixed timestep.
+
+## Priorities for the next pass
+
+- Profile district physics on the matched flight. Start by measuring clearance queries and shape attachment separately. The district p95 increased by 0.322 ms. Keep the 48 m guard and all coverage checks.
+- Inspect the actor at brisk reversals, curbs and irregular roof equipment. The contact solver assumes one support plane. Ground travel turns the mesh into velocity. There are no native strafe or backpedal cycles.
+- Improve the visibly repeated broad facades, flat roof areas and distant detail switches. The new wall function matches material response across LODs, while finer details still switch discretely.
+- Stress the two circuits for longer than a pass through the streets. Queueing, stopping, bypass and restart are checked on both sides. The agents are non-solid and cannot resolve arbitrary blockages.
+- Blender 5.1.2 and the trial extension remain isolated under build/isolated05. Do not enable them in the production authoring setup. No generated assets were integrated.
+
 # Next session · Operation 04
 
 Continue on `dev/valhalla-breakwater`. Operation 03 recovery is `825e70a` with local branch `checkpoint/op03-825e70a` and runtime backup `build/Breakwater-Op03`. The Operation 04 shipping implementation is `bdbe268`. Later changes cover test-only dive sweeps, recording, reports and media.

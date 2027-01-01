@@ -1,0 +1,24 @@
+{
+  "passed": {
+    "import": 0,
+    "warm_import": 0,
+    "title": 0,
+    "imported_models_smoke": 25,
+    "equipment_smoke": 15,
+    "prototype_smoke": 24,
+    "phase4_showcase_smoke": 24,
+    "gold_master_smoke": 40,
+    "wet_street_smoke": 0,
+    "rig_smoke": 53,
+    "session_switch": 5,
+    "exploration_smoke": 41,
+    "kestrel_rig": 65,
+    "export": 0,
+    "standalone": 0,
+    "export_route": 0,
+    "packaged_route": 41,
+    "asset_fixture": 0,
+    "reimport": 0,
+    "asset_check": 7
+  }
+}

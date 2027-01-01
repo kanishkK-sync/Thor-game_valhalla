@@ -1,3 +1,7 @@
+# Operation 05 · Unbound
+
+The suit mesh and pleated joints are original changes to the existing Kestrel source. The new structural elements, street furniture, pedestrian details and shader code are original project work. Materials and source licenses from Operations 03 and 04 continue to apply. No new third-party assets, generated meshes or music enter the executable. [Tool trials](UNBOUND_TOOLS.md) took place under the ignored local build directory. The interactive comparison uses game captures and a silent recording from the project itself.
+
 # Operation 04 · City extensions
 
 Ember Yards, Meridian Reach, the landmark geometry, district skyline shader, vehicle and pedestrian meshes, bearing display and inspection fixture are original project work. [CityCell](../world/city_cell.gd) and [Promenade](../world/promenade.gd) author the new geometry in code. The existing PortKit GLB and Operation 03 surface maps, daylight and character are reused. No third-party models, textures, audio, fonts or add-ons were acquired for this operation. The supplied external images were not embedded. [The gameplay captures](OPERATION_04.md) come from the live Godot scene.

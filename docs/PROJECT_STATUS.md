@@ -1,3 +1,9 @@
+# Operation 05 · Unbound
+
+[Current playable changes and limits](OPERATION_05.md) · [Test results](TEST_REPORT.md) · [Frame times](PERFORMANCE_REPORT.md) · [Production pipeline](BLENDER_PIPELINE.md)
+
+Kestrel turns into ground travel independently of the camera. A revised ankle solver, impact response and flexible elbow and knee sleeves run on the same rig. New skyline details, shelters and predictive loading cover the existing connected footprint. Local traffic now brakes at physical obstructions and for the player. Walkers can steer and pause. Moving actors remain non-solid. The existing harbor and flight routes remain available. There is no district expansion or engine migration.
+
 # Operation 04 · 1 January 2027
 
 [Ember Yards and Meridian Reach](OPERATION_04.md) now border Central Quay. The connected playable footprint measures 1,224 × 756 m. H toggles turn cues and deck heights. The 42 new blocks stream collision and detailed geometry independently around the pilot. Coarse skyline proxies and the original central foundations stay resident. Eight cars and sixteen walkers circulate near either demonstration block. The simplified actors do not participate in physics.

@@ -1,3 +1,9 @@
+# Project Valhalla · Operation 05 · Unbound
+
+[Play and compare](docs/OPERATION_05.md) · [Windows results](docs/TEST_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Developer handover](docs/NEXT_SESSION_HANDOVER.md)
+
+Run **Play-Valhalla.cmd** from the configured Windows workspace and select **Explore**. The handover covers rebuilding from a clean checkout. Try a directional sprint on Central Quay, approach the new water towers and rooftop gardens, or step in front of traffic on the two street circuits. Open [the comparison viewer](docs/validation/operation05/index.html) locally to review matched captures and movement.
+
 ## Operation 04 · Three districts
 
 [Open the route guide and screenshots](docs/OPERATION_04.md). Press **H** for bearings. From the starting street, head forward to the first intersection. Turn left for Ember Yards and the Timeworks clock, or right for Meridian Reach and the high gallery. Run `python -B tools/validate_breakwater.py --godot <console-editor-path> --districts` for both packaged routes.
