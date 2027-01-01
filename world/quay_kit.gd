@@ -11,6 +11,7 @@ const PALE := "d1c7a8"
 const DECK := "626d72"
 const WARM := "ffbd6a"
 var groups := {}
+var buffers := {}
 var solids: Array[AABB] = []
 var signs := []
 
@@ -119,7 +120,10 @@ func planter(p: Vector3, seed_id: int) -> void:
 		var a := seed_id+2.4*i
 		var r := (1.73-.037*i)*(.84+.12*posmod(seed_id,4))
 		var leaf := ["354925","263d22","786528","4d6331","243d25","3a5527"][posmod(seed_id*3+i/12,6)] as String
-		part(p+Vector3(sin(a)*r,3.7+.097*i,r*cos(a)),Vector3(1.71,1.5,1.66),leaf,"crown",a)
+		var form := posmod(seed_id,3)
+		var spread := .71 if form==0 else (1.15 if form==2 else .94)
+		var lift := .138 if form==0 else (.072 if form==2 else .105)
+		part(p+Vector3(sin(a)*r*spread,3.64+lift*i,r*cos(a)*spread),Vector3(1.56,1.53,1.49),leaf,"crown",a)
 		if i<6:
 			part(p+Vector3(sin(a)*.62,3.45,r*cos(a)*.32),Vector3(.12,2.08,.12),"533132","matte",sin(a)*.73)
 
@@ -168,6 +172,14 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 		# Stepped copper pilasters on the exchange towers. Each return
 		# narrows towards the crown and leaves the marked approach open.
 		if tower and not beacon:
+			# Articulated corner lantern on the seaward end of the roof.
+			var corner := c+Vector3(side*(width*.5-1.1),0,depth*.5-2.8)
+			var spire_height := 9.+(code%5)*3.6
+			solid(corner+Vector3.UP*spire_height*.5,Vector3(2.2,spire_height,4.6),METAL)
+			for dz in [-1,1]:
+				part(corner+Vector3(0,spire_height*.5,dz*2.16),Vector3(2.46,spire_height,.33),COPPER)
+			for k in 4:
+				part(corner+Vector3.UP*(spire_height-.65-k*.81),Vector3(2.46,.21,4.83),PALE)
 			for s in [-1,1]:
 				for tier in 3:
 					var rise := height-10.8*tier
@@ -302,7 +314,12 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 	var shop: String = ["Bourse","Roastery","Portico"][type]
 	for bay in 10:
 		var p := Vector3(face,.0,z+(bay-4.5)*bay_width)
-		module(shop,p,yaw,Vector3(1,1,bay_width/3.6))
+		var opening := shop
+		if bay in [4,5]:
+			opening = "Cinema" if type!=2 else "Market"
+		elif bay in [0,9] and type==0:
+			opening = "DryDock"
+		module(opening,p,yaw,Vector3(1,1,bay_width/3.6))
 		if row==0:
 			for floor_id in range(1,mini(12,int(height/3.6))):
 				if type==1 and (bay%4==0 or floor_id%3==0):

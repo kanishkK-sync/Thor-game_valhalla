@@ -6,6 +6,7 @@ const KEEP := 161.
 const GUARD := 48.
 # Identical immutable solids share a physics resource across active blocks.
 var shapes := {}
+var cylinders := {}
 var active := {}
 var skyline := {}
 var pending := {}
@@ -15,6 +16,7 @@ var urgent := 0
 var peak := 0
 var worst_us := 0
 var shape_us := 0
+var packing_us := 0
 var batch_us := 0
 var publication_us := 0
 var shape_count := 0
@@ -66,26 +68,27 @@ func mount(key: Vector2i, kit: Cell) -> void:
 	body.name = "Block_%d_%d"%[key.x,key.y]
 	for i in kit.solids.size():
 		var box: AABB = kit.solids[i]
-		var shape := CollisionShape3D.new()
+		# A shape owner keeps a local transform and a shared shape on
+		# the static body without creating one scene node per primitive.
+		var owner_id := body.create_shape_owner(body)
 		if kit.drums.has(i):
-			var cylinder := CylinderShape3D.new()
-			cylinder.radius = box.size.x*.5
-			cylinder.height = box.size.y
-			shape.shape = cylinder
+			if not cylinders.has(box.size):
+				var cylinder := CylinderShape3D.new()
+				cylinder.radius = box.size.x*.5
+				cylinder.height = box.size.y
+				cylinders[box.size] = cylinder
+			body.shape_owner_add_shape(owner_id,cylinders[box.size])
 		else:
 			if not shapes.has(box.size):
 				var cube := BoxShape3D.new()
 				cube.size = box.size
 				shapes[box.size] = cube
-			shape.shape = shapes[box.size]
-		shape.position = box.get_center()
-		body.add_child(shape)
+			body.shape_owner_add_shape(owner_id,shapes[box.size])
+		body.shape_owner_set_transform(owner_id,Transform3D(Basis.IDENTITY,box.get_center()))
 	var shaped := Time.get_ticks_usec()
 	shape_count += kit.solids.size()
 	shape_us += shaped-start
-	for style in ["matte","round","glass"]:
-		for item in kit.groups.get(style,[]):
-			item[1] = item[1].srgb_to_linear()
+	packing_us += kit.packing_us
 	arena.batch(kit,body)
 	var assembled := Time.get_ticks_usec()
 	batch_us += assembled-shaped

@@ -77,6 +77,74 @@ for variant,name in enumerate(["Bourse","Roastery","Portico"]):
     block(.591,3.54,0,.087,.043,3.48,light)
     block(.295,4.14,0,.722,.072,3.61,gold)
 
+# Three shopfronts with different entrances, sight lines and cornices.
+name="Cinema"
+wine=(.29,.026,.022)
+block(.05,2,0,.14,4,3.6,iron)
+for s in [-1,1]:
+    block(.16,1.46,s*.637,.12,2.78,1.19,glass)
+    block(.286,1.28,s*.13,.055,.65,.038,gold)
+    for k in range(4):
+        block(.31-.05*k,1.88,s*(1.31+.123*k),.38,3.7,.104,cream if k%2 else gold)
+    block(.28,1.68,s*.907,.07,.052,.59,gold)
+    block(.23,.47,s*.64,.12,.7,1.18,wine)
+block(.86,3.09,0,1.76,.27,3.58,wine)
+block(1.68,3.4,0,.28,.53,3.59,linen)
+for h in [3.15,3.32,3.49,3.66]:
+    block(1.86,h,0,.11,.028,3.6,iron)
+for j in range(13):
+    block(1.73,2.94,(j-6)*.27,.104,.07,.087,light)
+for j in range(-5,6):
+    block(.47,3.79,j*.295,.3,.72-.062*abs(j),.204,gold if j%2 else wine)
+
+name="Market"
+block(.064,2,0,.16,4,3.58,glass)
+for s in [-1,1]:
+    block(.287,2,s*1.676,.54,4,.235,patina)
+    block(.42,2.55,s*1.676,.43,.28,.37,cream)
+for j in range(8):
+    block(.75,3.21,(j-3.5)*.45,1.52,.12,.45,patina if j%2 else linen)
+    block(1.51,3.05,(j-3.5)*.45,.09,.286,.44,patina if j%2 else linen)
+block(.43,.55,0,.78,.87,3.24,wood)
+for j in range(5):
+    block(.84,.23+.17*j,0,.07,.037,3.24,iron)
+for i in range(4):
+    block(.49,1.016,(i-1.5)*.786,.72,.138,.74,cream)
+    for j in range(3):
+        block(.53,1.18,(i-1.5)*.786+(j-1)*.19,.48,.19+.074*(j%2),.17,
+              [(.48,.065,.021),(.234,.36,.045),gold,patina][i])
+block(.23,3.79,0,.49,.52,3.6,patina)
+for i in range(6):
+    block(.26,2.01,(i-2.5)*.52,.13,.75,.066,gold)
+
+name="DryDock"
+block(.08,2,0,.18,4,3.6,iron)
+for j in range(14):
+    block(.21,.27+j*.192,0,.15,.169,3.19,slate if j not in (8,9,10) else glass)
+for s in [-1,1]:
+    block(.27,1.98,s*1.66,.46,3.94,.22,tile)
+    for i in range(5):
+        block(.52,.36+i*.22,s*1.66,.091,.116,.23,gold)
+    block(.31,3.38,s*.82,.19,.336,1.57,glass)
+    block(.39,3.38,s*.82,.09,.35,.042,iron)
+block(.66,3.71,0,1.38,.17,3.61,iron)
+block(1.31,3.72,0,.13,.19,3.6,tile)
+block(.81,3.59,0,.16,.066,1.47,light)
+
+# Roof air handler. Dark plenum, twin vent grilles and side louvres.
+name="Condenser"
+block(0,.49,0,2.25,.98,4.5,slate)
+block(0,.94,0,2.32,.15,4.59,linen)
+for s in [-1,1]:
+    block(0,1.032,s*1.07,1.81,.054,1.81,iron)
+    for j in range(10):
+        block(0,1.073,s*1.07+(j-4.5)*.176,1.79,.037,.041,slate)
+    for j in range(4):
+        block(s*1.141,.19+j*.188,0,.087,.096,4.15,iron)
+    block(s*1.15,.49,.89,.097,.78,.38,cream)
+    block(s*1.21,.7,.89,.035,.11,.29,tile)
+    block(s*.92,.11,0,.26,.23,4.78,iron)
+
 # Cast-iron arches, residential deep balconies, and vertical brise soleil.
 for variant,name in enumerate(["Foundry","Terrace","Louvre"]):
     block(.03,1.52,0,.11,2.9,3.21,glass)

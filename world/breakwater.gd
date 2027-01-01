@@ -201,15 +201,18 @@ func batch(kit: Kit, parent: Node3D) -> void:
 		data.use_colors = true
 		data.mesh = meshes[style]
 		data.instance_count = items.size()
-		for i in items.size():
-			data.set_instance_transform(i,items[i][0])
-			data.set_instance_color(i,items[i][1])
+		if kit.buffers.has(style) and not data.mesh is ArrayMesh:
+			data.buffer = kit.buffers[style]
+		else:
+			for i in items.size():
+				data.set_instance_transform(i,items[i][0])
+				data.set_instance_color(i,items[i][1])
 		var visual := MultiMeshInstance3D.new()
 		visual.multimesh = data
 		if data.mesh is ArrayMesh:
 			visual.material_override = port_finish
-			visual.visibility_range_end = 174 if style in ["Louvre","Terrace","Foundry"] else 124
-			visual.visibility_range_end_margin = 10
+			visual.visibility_range_end = 174 if style in ["Louvre","Terrace","Foundry","Condenser"] else 148
+			visual.visibility_range_end_margin = 18
 		if style in ["lit","asphalt"]:
 			visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(visual)

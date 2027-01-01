@@ -4,6 +4,8 @@ var grounded := false
 var mode: StringName
 var actual_velocity := Vector3.ZERO
 var horizontal_speed := 0.0
+var local_travel := Vector2.ZERO
+var intent := Vector2.ZERO
 var vertical_velocity := 0.0
 var turn_rate := 0.0
 var facing := Vector3.FORWARD
@@ -18,6 +20,8 @@ func update(body: CharacterBody3D, state: StringName, turn: float) -> void:
 	mode = state
 	grounded = body.is_on_floor() and state != &"RECOVERY"
 	actual_velocity = body.get_real_velocity() if state != &"RECOVERY" else Vector3.ZERO
+	var relative := body.global_basis.inverse()*actual_velocity
+	local_travel = Vector2(relative.x,relative.z)
 	horizontal_speed = Vector2(actual_velocity.x, actual_velocity.z).length()
 	vertical_velocity = actual_velocity.y
 	turn_rate = turn

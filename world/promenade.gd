@@ -19,6 +19,23 @@ var strides := PackedFloat32Array()
 var offsets := PackedFloat32Array()
 var pace := PackedFloat32Array()
 var lane_stop := PackedFloat32Array()
+const GROUPS := 4
+const NEAR_SQ := 32.*32.
+var obstacle_range := PackedFloat32Array()
+var forward_range := PackedFloat32Array()
+var side_room := PackedFloat32Array()
+var delay := PackedFloat32Array()
+var waiting := PackedFloat32Array()
+var passing := PackedFloat32Array()
+var plaza_yields := 0
+var peak_walkers := 0
+var peak_queries := 0
+var work := 0
+var detours := 0
+var skins := []
+var jackets := []
+var arms := []
+var legs := []
 var responses := 0
 var avoided := 0
 var arrays := {}
@@ -53,7 +70,18 @@ func _ready() -> void:
 	for i in 4:
 		vehicle(i)
 		walker(i)
+	for palette in 4:
+		skins.append(batches["car%d"%palette])
+		jackets.append(batches["coat%d"%palette])
+		arms.append(batches["arm%d"%palette])
+		legs.append(batches["leg%d"%palette])
 	arrays.clear()
+	obstacle_range.resize(WALKERS)
+	forward_range.resize(WALKERS)
+	side_room.resize(WALKERS)
+	delay.resize(WALKERS)
+	waiting.resize(WALKERS)
+	passing.resize(WALKERS)
 	query.collision_mask = 1
 	query.exclude = [player.get_rid()]
 	query.hit_from_inside = true
@@ -210,6 +238,7 @@ func on_path(curve: Curve3D, distance: float, lift: float) -> Transform3D:
 
 func clearance(at: Vector3, forward: Vector3, reach: float) -> float:
 	var begin := Time.get_ticks_usec() if profiling else 0
+	work += 1
 	query.from = position+at+Vector3.UP*.73
 	query.to = query.from+forward*reach
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -229,6 +258,7 @@ func _physics_process(delta: float) -> void:
 	if hub and p.distance_to(position)>OUT_RADIUS:
 		hub = 0
 		hide()
+	var fresh := not hub
 	if not hub:
 		var candidate := Vector3(signf(p.x)*396,0,0)
 		if absf(p.x)<180 or p.distance_to(candidate)>IN_RADIUS:
@@ -243,31 +273,56 @@ func _physics_process(delta: float) -> void:
 			strides[i] = i*walk.get_baked_length()/WALKERS+sin(i*37.)*5.4
 			offsets[i] = .55*sin(i*18.)
 			pace[i] = 1.42
+			obstacle_range[i] = 3.62
+			forward_range[i] = 2.5
+			side_room[i] = 0.
+			waiting[i] = 0.
+			passing[i] = 0.
+			delay[i] = 0.
 		show()
 	var started := Time.get_ticks_usec() if profiling else 0
+	work = 0
+	var local_player := p-position
+	var foot_traffic := absf(local_player.y)<2.5
+	# The two zebra crossings on each approach have pedestrian priority.
+	# Reserve a lane while the player waits on its curb or crosses it.
+	var crossing := Vector3.ZERO
+	if foot_traffic:
+		if absf(absf(local_player.x)-59.)<1.7 and absf(absf(local_player.z)-50.6)<4.65:
+			crossing = Vector3(signf(local_player.x)*59.,0,signf(local_player.z)*50.6)
+		elif absf(absf(local_player.z)-41.)<1.6 and absf(absf(local_player.x)-68.5)<5.3:
+			crossing = Vector3(signf(local_player.x)*68.5,0,signf(local_player.z)*41.)
 	driving = true
 	updates += 1
 	var dt := minf(delta,.1)
 	for i in CARS:
 		var t := on_path(road,cars[i],.01)
 		var watch := Time.get_ticks_usec() if profiling else 0
-		var ahead := t.affine_inverse()*(p-position)
-		var future := ahead+t.basis.inverse()*player.velocity*clampf((ahead.z-3.)/maxf(speeds[i],1.),0.,.48)
-		var yielding := ahead.z>=0 and ahead.z<14 and ((absf(ahead.x)<1.72 and absf(ahead.y)<2.4)
-			or (absf(future.x)<1.72 and absf(future.y)<2.4))
+		var stop_line := INF
+		if t.origin.distance_squared_to(local_player)<22.*22.:
+			var ahead := t.basis.transposed()*(local_player-t.origin)
+			if ahead.z>=0 and ahead.z<14:
+				var future := ahead+t.basis.transposed()*player.velocity*clampf((ahead.z-3.)/maxf(speeds[i],1.),0.,.48)
+				if (absf(ahead.x)<1.72 and absf(ahead.y)<2.4) or (absf(future.x)<1.72 and absf(future.y)<2.4):
+					stop_line = ahead.z-3.55
+			if crossing!=Vector3.ZERO:
+				var stop := t.basis.transposed()*(crossing-t.origin)
+				if stop.z>0. and stop.z<15. and absf(stop.x)<2.2:
+					stop_line = minf(stop_line,stop.z-4.45)
+					plaza_yields += 1
 		if profiling:
 			proximity_us += Time.get_ticks_usec()-watch
 		# Refresh a pair each tick. Keep counting down the remaining
 		# distance between samples, even at low rendering rates.
-		if (updates+i)%4==0 or speeds[i]==7.:
+		if (updates+i)%GROUPS==0:
 			lane_stop[i] = 16.
 			for dx in [-.83,0.,.83]:
 				lane_stop[i] = minf(lane_stop[i],clearance(t.origin+t.basis.x*dx,t.basis.z,16.))
 		var gap := fposmod(cars[(i+1)%CARS]-cars[i],road.get_baked_length())
 		var target := minf(9.5,maxf(0,(gap-6.)*1.4))
 		var room := minf(gap-5.7,lane_stop[i]-2.85)
-		if yielding:
-			room = minf(room,ahead.z-3.55)
+		if is_finite(stop_line):
+			room = minf(room,stop_line)
 			yields += 1
 		room = maxf(0.,room)
 		target = minf(target,minf(room*1.85,sqrt(18.*room)))
@@ -275,49 +330,78 @@ func _physics_process(delta: float) -> void:
 		var advance := minf(speeds[i]*dt,room)
 		cars[i] = fposmod(cars[i]+advance,road.get_baked_length())
 		lane_stop[i] -= advance
-		batches["car%d"%(i%4)].set_instance_transform(i/4,t)
+		skins[i%4].set_instance_transform(i/4,t)
 	driving = false
+	var simulated := 0
 	for i in WALKERS:
+		delay[i] += dt
+		var sample := (updates+i)%GROUPS==0
+		# A distant pedestrian is advanced in one accumulated 15 Hz step.
+		# Close walkers still animate at 60 Hz using cached, counted-down rays.
+		if not fresh and not sample and people[i].distance_squared_to(local_player)>NEAR_SQ:
+			continue
+		simulated += 1
+		var step := minf(.1,delay[i])
+		delay[i] = 0.
 		var t := on_path(walk,strides[i],.15)
 		var watch := Time.get_ticks_usec() if profiling else 0
-		var delta_p := t.affine_inverse()*(p-position)
+		var nearby := foot_traffic and t.origin.distance_squared_to(local_player)<30.
+		var delta_p := t.basis.transposed()*(local_player-t.origin) if nearby else Vector3.ZERO
 		var home := .55*sin(i*18.)
 		var lane := home
-		var near_player := absf(delta_p.y)<2. and absf(delta_p.x)<2.35 and delta_p.z> -1. and delta_p.z<4.
+		var near_player := nearby and absf(delta_p.y)<2. and absf(delta_p.x)<2.35 and delta_p.z> -1. and delta_p.z<4.
 		if profiling:
 			proximity_us += Time.get_ticks_usec()-watch
-		var obstacle := clearance(t.origin+t.basis.x*home-t.basis.z*.62,t.basis.z,3.62)
+		if sample:
+			obstacle_range[i] = clearance(t.origin+t.basis.x*home-t.basis.z*.62,t.basis.z,3.62)
+			forward_range[i] = clearance(t.origin+t.basis.x*offsets[i],t.basis.z,2.5)
+		var obstacle := obstacle_range[i]
 		if near_player:
 			lane = -1.35 if delta_p.x>=0 else 1.35
 			responses += 1
 		elif obstacle<3.62:
-			lane = -1.35 if home>=0 else 1.35
+			lane = passing[i] if passing[i]!=0. else (-1.35 if home>=0 else 1.35)
 			avoided += 1
-		var change := move_toward(offsets[i],lane,dt*1.68)-offsets[i]
+		else:
+			passing[i] = 0.
+		var change := move_toward(offsets[i],lane,step*1.68)-offsets[i]
 		var pos := t.origin+t.basis.x*offsets[i]
-		if absf(change)>.0001 and clearance(pos,t.basis.x*signf(change),.54)>.48:
+		if sample:
+			side_room[i] = 0.
+			if absf(change)>.0001 and clearance(pos,t.basis.x*signf(change),.64)>.56:
+				side_room[i] = signf(change)
+		if side_room[i]*change>0.:
 			offsets[i] += change
 		t.origin += t.basis.x*offsets[i]
-		var room := clearance(t.origin,t.basis.z,2.5)-.53
+		var room := forward_range[i]-.53
+		waiting[i] = waiting[i]+step if room<.14 and obstacle<3.62 and not near_player else 0.
+		if waiting[i]>.64:
+			passing[i] = -signf(lane)*1.35
+			waiting[i] = 0.
+			detours += 1
 		if near_player and absf(delta_p.x-offsets[i])<1.:
 			room = minf(room,delta_p.z-1.)
 		var gap := fposmod(strides[(i+1)%WALKERS]-strides[i],walk.get_baked_length())
 		room = maxf(0.,minf(room,gap-1.12))
-		pace[i] = move_toward(pace[i],minf(1.39+.17*sin(i*4.),room*1.67),dt*4.2)
-		strides[i] = fposmod(strides[i]+minf(room,pace[i]*dt),walk.get_baked_length())
+		pace[i] = move_toward(pace[i],minf(1.39+.17*sin(i*4.),room*1.67),step*4.2)
+		var advance := minf(room,pace[i]*step)
+		forward_range[i] -= advance
+		strides[i] = fposmod(strides[i]+advance,walk.get_baked_length())
 		var phase := strides[i]*4.4
 		var swing_weight := minf(1.,pace[i]/1.22)
 		t.origin.y += .024*absf(sin(phase))*swing_weight
 		if near_player:
 			t.basis *= Basis(Vector3.UP,clampf((delta_p.x-offsets[i])*.32,-.53,.53)*smoothstep(4.,1.,delta_p.z))
 		people[i] = t.origin
-		batches["coat%d"%(i%4)].set_instance_transform(i/4,t)
+		jackets[i%4].set_instance_transform(i/4,t)
 		for side in 2:
 			var s := side*2-1
 			var swing := sin(phase)*s*.43*swing_weight
 			var arm := Transform3D(Basis(Vector3.RIGHT,-swing),Vector3(s*.24,1.391,0))
 			var leg := Transform3D(Basis(Vector3.RIGHT,swing),Vector3(s*.101,.899,0))
-			batches["arm%d"%(i%4)].set_instance_transform(i/4*2+side,t*arm)
-			batches["leg%d"%(i%4)].set_instance_transform(i/4*2+side,t*leg)
+			arms[i%4].set_instance_transform(i/4*2+side,t*arm)
+			legs[i%4].set_instance_transform(i/4*2+side,t*leg)
+	peak_walkers = maxi(peak_walkers,simulated)
+	peak_queries = maxi(peak_queries,work)
 	if profiling:
 		agent_us += Time.get_ticks_usec()-started

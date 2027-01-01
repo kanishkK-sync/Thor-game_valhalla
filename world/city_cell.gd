@@ -14,6 +14,45 @@ var origin := Vector3.ZERO
 var west := false
 var seed_id := 0
 var drums := {}
+var packing_us := 0
+
+# Row-major 3x4 transform and RGBA, the Godot 4 MultiMesh 3D color layout.
+# This is pure CPU work. Only the main thread creates rendering resources.
+func prepare_buffers() -> void:
+	var began := Time.get_ticks_usec()
+	for style in groups:
+		if style not in ["matte","round","glass","lit","quay","roof","asphalt","wall","crown"]:
+			continue # PortKit bays use per-instance bounds for range culling.
+		var items: Array = groups[style]
+		var raw := PackedFloat32Array()
+		raw.resize(items.size()*16)
+		var linear: bool = style in ["matte","round","glass"]
+		var n := 0
+		for item in items:
+			var tr: Transform3D = item[0]
+			var m := tr.basis
+			var tint: Color = item[1]
+			if linear:
+				tint = tint.srgb_to_linear()
+			raw[n] = m.x.x
+			raw[n+1] = m.y.x
+			raw[n+2] = m.z.x
+			raw[n+3] = tr.origin.x
+			raw[n+4] = m.x.y
+			raw[n+5] = m.y.y
+			raw[n+6] = m.z.y
+			raw[n+7] = tr.origin.y
+			raw[n+8] = m.x.z
+			raw[n+9] = m.y.z
+			raw[n+10] = m.z.z
+			raw[n+11] = tr.origin.z
+			raw[n+12] = tint.r
+			raw[n+13] = tint.g
+			raw[n+14] = tint.b
+			raw[n+15] = tint.a
+			n += 16
+		buffers[style] = raw
+	packing_us = Time.get_ticks_usec()-began
 
 static func center(key: Vector2i) -> Vector3:
 	return Vector3(signi(key.x)*(108+144*absi(key.x)),0,key.y*108)
@@ -46,6 +85,8 @@ func build(key: Vector2i, detailed: bool) -> void:
 		coast(key.y)
 	if key.y==-1 and absi(key.x)==1:
 		overpass()
+	if near:
+		prepare_buffers()
 
 func streets() -> void:
 	for side in [-1,1]:
@@ -61,6 +102,9 @@ func streets() -> void:
 		for i in 11:
 			part(origin+Vector3(side*71.78,.009,-40+i*8),Vector3(.09,.01,4),PALE)
 		for j in [-1,1]:
+			# Raised amber warning strips and stop bars at each crossing.
+			part(origin+Vector3(j*59,.169,side*46.86),Vector3(3.3,.029,.62),BRASS)
+			part(origin+Vector3(j*56.4,.013,side*50.73),Vector3(.37,.018,5.86),PALE)
 			for stripe in 6:
 				part(origin+Vector3(j*59,.014,side*(48.3+stripe*.99)),Vector3(3,.016,.43),PALE)
 				part(origin+Vector3(j*(64.9+stripe*1.22),.014,side*41),Vector3(.56,.016,2.8),PALE)
@@ -122,7 +166,15 @@ func shops(p: Vector3, width: float, facing: int, kind: String, label: String) -
 		return
 	var count := maxi(1,roundi(width/4.))
 	for i in count:
-		module(kind,p+Vector3(((i+.5)/count-.5)*width,0,0),-facing*PI*.5,Vector3(1,1,width/count/3.6))
+		var bay := kind
+		var rhythm := posmod(i+seed_id,8)
+		if west and rhythm in [0,1,2]:
+			bay = "DryDock"
+		elif not west and rhythm in [1,2,3]:
+			bay = "Market"
+		if absi(i*2+1-count)<3:
+			bay = "Cinema"
+		module(bay,p+Vector3(((i+.5)/count-.5)*width,0,0),-facing*PI*.5,Vector3(1,1,width/count/3.6))
 	part(p+Vector3(0,4.23,facing*.45),Vector3(width+.4,.79,1.32),IRON if west else AQUA)
 	signs.append([p+Vector3(0,4.23,facing*1.15),PI if facing<0 else 0.,label])
 
@@ -157,6 +209,18 @@ func yards() -> void:
 	var depot := back-Vector3(31,0,0)
 	var h := 14.4+3.6*(seed_id%5)
 	block(depot,Vector3(41,h,32),"a79170",IRON)
+	if seed_id%4==0:
+		# Turbine house with an eccentric lift shaft and exhaust collars.
+		var shaft := depot+Vector3(-13,h,3)
+		var lift := 15.+seed_id%16
+		block(shaft,Vector3(10,lift,14),"6e4436",IRON)
+		for z in [-1,1]:
+			drum(shaft+Vector3(0,lift,z*3.4),6.6,4.4,IRON)
+			for x in [-1,1]:
+				part(shaft+Vector3(x*4.89,lift*.5,z*6.84),Vector3(.74,lift,.83),BRASS)
+		for y in range(2,int(lift),4):
+			part(shaft+Vector3.UP*y,Vector3(10.7,.47,14.65),PALE)
+	air_handlers(depot+Vector3(12,h,-11))
 	shops(depot-Vector3(0,0,flip*16),39,-flip,"Bourse","D O C K    S U P P L Y")
 	if seed_id%4!=0:
 		waterworks(depot+Vector3(-11,h,3*flip))
@@ -176,7 +240,9 @@ func yards() -> void:
 			var access := hall+Vector3(53.18*s,0,0)
 			for k in range(-2,3):
 				part(access+Vector3(0,height*.5,k*6),Vector3(.64,height,.66),IRON)
-			for k in 3:
+			if s<0:
+				continue
+			for k in range(1,3):
 				part(depot+Vector3(-13+13*k,h+.3,3),Vector3(12,.59,16),METAL)
 				for slat in 10:
 					part(depot+Vector3(-13+13*k,h+.64,slat*1.5-3.75),Vector3(11,.13,.93),"456378","glass")
@@ -184,6 +250,17 @@ func yards() -> void:
 			part(origin+Vector3(16*j,.167,0),Vector3(10,.012,.11),BRASS)
 		for k in [-1,1]:
 			planter(origin+Vector3(k*56,.15,0),seed_id+k)
+
+func air_handlers(at: Vector3) -> void:
+	for k in [-1,1]:
+		var vent := at+Vector3(1.54*k,0,0)
+		if near:
+			module("Condenser",vent,0.)
+			solids.append(AABB(vent-Vector3(1.16,0,2.3),Vector3(2.32,1.095,4.6)))
+		else:
+			part(vent+Vector3.UP*.54,Vector3(2.32,1.08,4.6),DECK)
+	for k in [-1,1]:
+		part(at+Vector3(0,.12,k*2.41),Vector3(6.2,.24,.26),IRON)
 
 func timeworks() -> void:
 	# The brass clock faces point along the flight corridor.
@@ -274,11 +351,24 @@ func gardens() -> void:
 				for i in range(5):
 					part(tower+Vector3(7*i-14,h*.5,s*(deep*.5+.42)),Vector3(.59,h,1.2),STONE if variant==2 else AQUA)
 			tower.y+=h
+		# Small round winter gardens on alternating south corners.
+		if variant!=1 and x==1:
+			var bay := p+Vector3(14,10.8,-26)
+			var lift := 14.4+3.6*(seed_id%6)
+			drum(bay,lift,13.6,"345964")
+			for level in range(0,int(lift/3.6)+1):
+				part(bay+Vector3.UP*level*3.6,Vector3(14.86,.47,14.86),STONE,"round")
+			if near:
+				for k in 12:
+					var a := TAU*k/12.
+					part(bay+Vector3(6.82*sin(a),lift*.5,6.82*cos(a)),Vector3(.22,lift,.22),BRASS)
 		if x<0 and seed_id%4!=1:
 			observatory(tower,tint,variant)
 		else:
 			terrace(tower,x)
 			block(tower+Vector3(x*6,0,4),Vector3(9,3.6,11),"518486",METAL)
+		if variant==1:
+			air_handlers(p+Vector3(0,10.8,-x*27))
 		if near:
 			for k in [-1,1]:
 				for j in 4:

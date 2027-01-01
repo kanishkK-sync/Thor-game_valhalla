@@ -24,6 +24,12 @@ void fragment(){
 	float inset = 1.-smoothstep(.009,.022+fwidth(p.x),abs(abs(p.x+10.)-.095));
 	float shadow = smoothstep(-13.15,-11.9,-abs(p.x));
 	if(p.x<0. && abs(p.z+23.)<3.8) shadow = smoothstep(-16.8,-14.8,p.x);
+	if(abs(p.x)>180.){
+		vec2 kerb=vec2(abs(mod(abs(p.x)-180.+72.,144.)-72.)-8.,abs(mod(p.z,108.)-54.)-6.5);
+		float curb=min(kerb.x,kerb.y);
+		shadow=1.-smoothstep(5.,10.4,curb);
+		inset=1.-smoothstep(.028,.052+fwidth(curb),abs(curb-.85));
+	}
 	vec3 slate = vec3(.19,.19,.18)*(.82+hash(floor(uv))*.31+.09*grain);
 	vec2 sample_uv=p.xz*.45;
 	slate*=mix(vec3(.47),texture(concrete,sample_uv).rgb*2.,.76);

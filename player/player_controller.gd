@@ -94,6 +94,7 @@ func _ready() -> void:
 			imported_hero.skeleton.add_child(weight)
 			if hero_asset == "kestrel":
 				var contact := preload("res://player/quay_contact.gd").new()
+				floor_snap_length = .215
 				contact.name = "QuayContact"
 				contact.body = self
 				imported_hero.skeleton.add_child(contact)
@@ -163,6 +164,7 @@ func reset_for_mission() -> void:
 	if imported_hero:
 		if hero_asset == "kestrel":
 			imported_hero.rotation.y = 0
+			imported_hero.reset_heading()
 		imported_hero.action_remaining = 0
 		imported_hero.set_motion(&"idle")
 
@@ -229,6 +231,25 @@ func next_mode(grounded: bool) -> Mode:
 		return Mode.HOVER
 	return Mode.AIRBORNE
 
+# A raised trial sweep only follows a wall hit. Check overhead clearance
+# and a walkable landing before lifting the capsule over a low curb.
+func try_curb(delta: float) -> void:
+	var step := Vector3(velocity.x,0.,velocity.z)*delta
+	if step.length_squared()<.00001:
+		return
+	# A capsule stopped by a curb can have less than a centimetre of
+	# travel on its first re-acceleration tick. Probe past the rounded toe.
+	step = step.normalized()*maxf(.265,step.length())
+	var up := Vector3.UP*.195
+	var raised := global_transform.translated(up)
+	if test_move(global_transform,up) or test_move(raised,step):
+		return
+	var contact := KinematicCollision3D.new()
+	if test_move(raised.translated(step),-up,contact) and contact.get_normal().y>.76:
+		var rise := up.y+contact.get_travel().y
+		if rise>.008 and rise<.187:
+			global_position.y += rise+.002
+
 func recover_if_invalid(pose: Transform3D) -> bool:
 	if not recovery.invalid(pose, velocity):
 		return false
@@ -273,6 +294,8 @@ func _physics_process(delta: float) -> void:
 					velocity.y = minf(velocity.y,0)
 	var fall_speed := -velocity.y
 	if not flying and not diving:
+		if hero_asset=="kestrel" and grounded and not motion.jump and is_on_wall():
+			try_curb(delta)
 		velocity += combat_lunge
 		move_and_slide()
 		velocity -= combat_lunge
@@ -293,6 +316,7 @@ func _physics_process(delta: float) -> void:
 		mode = Mode.AIRBORNE
 	recovery.remember(self)
 	motion.update(self, mode_names[mode], turn_rate)
+	motion.intent = controls.move if not controls.attack else Vector2.ZERO
 	var ground_speed := motion.horizontal_speed
 	if weight:
 		if motion.landing:

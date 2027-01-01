@@ -33,7 +33,16 @@
     "Hero_Ascent_Loop": 42,
     "Hero_Brake_Once": 19,
     "Hero_Attack_Once": 14,
-    "Hero_Sprint_Loop": 18
+    "Hero_Sprint_Loop": 18,
+    "Hero_Strafe_Left_Loop": 16,
+    "Hero_Strafe_Right_Loop": 16,
+    "Hero_Backpedal_Loop": 18,
+    "Hero_Pivot_Left_Loop": 21,
+    "Hero_Pivot_Right_Loop": 21,
+    "Hero_Reverse_Once": 8,
+    "Hero_Push_Once": 6,
+    "Hero_Stop_Once": 9,
+    "Hero_Land_Roll_Once": 11
   },
   "parents": {
     "Root": null,

@@ -2,6 +2,9 @@ class_name AssetActor
 extends Node3D
 ## Shared imported geometry, per-instance skeletons, semantic animation states and bone mounts.
 var asset_key: String = ""
+var skin_root: Node3D
+var previous_input := Vector2.ZERO
+var view_offset := 0.
 var animation_tree: AnimationTree
 var animation_player: AnimationPlayer
 var playback: AnimationNodeStateMachinePlayback
@@ -60,6 +63,7 @@ func apply_invader_materials(model: Node3D) -> void:
 			visual.set_surface_override_material(index,invader_materials[key])
 
 func bind(model: Node3D) -> void:
+	skin_root = model
 	var players := model.find_children("*","AnimationPlayer",true,false)
 	var skeletons := model.find_children("*","Skeleton3D",true,false)
 	for existing in model.find_children("*","AnimationTree",true,false):
@@ -102,7 +106,11 @@ func bind(model: Node3D) -> void:
 			"ascent":["heroascentloop"], "dive":["herodiveloop"], "fall":["herofallloop"],
 			"jump":["herojumpstartonce"], "launch":["heroflightstartonce"], "brake":["herobrakeonce"],
 			"land":["herolandlightonce"], "impact":["herolandheavyonce"], "attack":["heroattackonce"],
-			"left":["heroflightturnleftloop"], "right":["heroflightturnrightloop"]}
+			"left":["heroflightturnleftloop"], "right":["heroflightturnrightloop"],
+			"side_l":["herostrafeleftloop"], "side_r":["herostraferightloop"],
+			"backpedal":["herobackpedalloop"], "pivot_l":["heropivotleftloop"],
+			"pivot_r":["heropivotrightloop"], "reverse":["heroreverseonce"],
+			"push":["heropushonce"], "stop":["herostoponce"], "roll_in":["herolandrollonce"]}
 	for state: String in aliases:
 		var clip := match_clip(aliases[state])
 		if clip == &"":
@@ -113,7 +121,7 @@ func bind(model: Node3D) -> void:
 			source.loop_mode = Animation.LOOP_NONE if state in ["attack","stagger","death"] else Animation.LOOP_LINEAR
 		var animation := AnimationNodeAnimation.new()
 		animation.animation = clip
-		if state in ["walk","run","sprint"]:
+		if state in ["walk","run","sprint","side_l","side_r","backpedal"]:
 			var stride := AnimationNodeBlendTree.new()
 			stride.add_node("Clip",animation)
 			stride.add_node("Cadence",AnimationNodeTimeScale.new())
@@ -134,7 +142,7 @@ func bind(model: Node3D) -> void:
 				var transition := AnimationNodeStateMachineTransition.new()
 				transition.xfade_time = 0.14 if to in ["attack","attack_repeat","stagger"] else 0.2
 				if asset_key == "kestrel":
-					transition.xfade_time = 0.078 if to in ["jump","dive","impact","land","attack","sprint","run"] else 0.15
+					transition.xfade_time = 0.078 if to in ["jump","dive","impact","land","attack","sprint","run","push","stop","reverse","roll_in","side_l","side_r","backpedal"] else 0.15
 				machine.add_transition(from,to,transition)
 	if clips.is_empty():
 		return
@@ -238,6 +246,34 @@ func apply_motion(frame: MotionFrame) -> void:
 var last_mode: StringName
 var bank_response := 0.0
 
+func reset_heading() -> void:
+	previous_input = Vector2.ZERO
+	view_offset = 0.
+	skin_root.rotation.y = 0.
+
+func directional(frame: MotionFrame, ordinary: StringName, dt: float) -> StringName:
+	# The carrier tracks displacement. Offset the authored rig by the
+	# clip's own axis, keeping the camera and equipped bones together.
+	var state := ordinary
+	var axis := 0.
+	if frame.grounded and frame.horizontal_speed>.48:
+		var v := frame.local_travel.normalized()
+		if v.y>.71:
+			state = &"backpedal"
+			axis = PI
+		elif absf(v.x)>.69:
+			state = &"side_l" if v.x<0 else &"side_r"
+			axis = PI*.5 if v.x<0 else -PI*.5
+		if axis!=0.:
+			animation_tree.set("parameters/%s/Cadence/scale"%state,clampf(frame.horizontal_speed/7.,.38,1.65))
+	elif frame.grounded and absf(frame.turn_rate)>1.1:
+		state = &"pivot_l" if frame.turn_rate>0 else &"pivot_r"
+	var goal := wrapf(atan2(-frame.local_travel.x,-frame.local_travel.y)-axis,-PI,PI) if axis!=0. else 0.
+	# Smooth in view space, including when the carrier turns 180 degrees.
+	view_offset = rotate_toward(view_offset,goal,dt*10.)
+	skin_root.rotation.y = angle_difference(rotation.y,view_offset)
+	return state
+
 func flight_suit_motion(frame: MotionFrame) -> void:
 	var desired := frame.locomotion()
 	var flight := frame.mode == &"FLIGHT"
@@ -259,6 +295,9 @@ func flight_suit_motion(frame: MotionFrame) -> void:
 		desired = &"sprint"
 	elif frame.grounded and frame.horizontal_speed > 3.6:
 		desired = &"run"
+	desired = directional(frame,desired,dt)
+	var was := previous_input
+	previous_input = frame.intent if frame.grounded else Vector2.ZERO
 	if frame.ability_interrupt or frame.mode == &"RECOVERY":
 		action_remaining = 0
 		bank_response = 0
@@ -266,13 +305,22 @@ func flight_suit_motion(frame: MotionFrame) -> void:
 		play_action(&"attack",0.42)
 	elif frame.landing:
 		var heavy := last_mode == &"DIVE" or frame.impact_speed > 20
-		play_action(&"impact" if heavy else &"land",0.63 if heavy else 0.34)
+		if not heavy and frame.horizontal_speed>1.:
+			play_action(&"roll_in",.19)
+		else:
+			play_action(&"impact" if heavy else &"land",0.63 if heavy else 0.34)
 	elif frame.takeoff:
 		play_action(&"launch",0.51)
 	elif frame.jump:
 		play_action(&"jump",0.38)
 	elif last_mode == &"FLIGHT" and frame.mode in [&"AIRBORNE",&"HOVER"]:
 		play_action(&"brake",0.34)
+	elif frame.grounded and action_remaining<=0. and was.dot(previous_input)<-.52:
+		play_action(&"reverse",.218)
+	elif frame.grounded and action_remaining<=0. and previous_input.is_zero_approx() and was.length()>.65 and frame.horizontal_speed>3.:
+		play_action(&"stop",.19)
+	elif frame.grounded and action_remaining<=0. and was.is_zero_approx() and previous_input.length()>.8 and frame.horizontal_speed<1.:
+		play_action(&"push",.113)
 	elif current_state != &"attack" and (frame.mode == &"DIVE" or
 			(current_state in [&"land",&"impact"] and frame.horizontal_speed > 1.0
 				and action_remaining < (.47 if current_state == &"impact" else .25)) or

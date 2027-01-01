@@ -5,7 +5,6 @@ var previous_tick := 0
 var continuous := false
 var began := 0
 var busy_entries := 0
-var reactions := 0
 
 func _process(delta: float) -> void:
 	if not continuous:
@@ -84,4 +83,5 @@ func report(label: String) -> void:
 		" navigation_pose_us=",other," agent_us=",life.agent_us," walker_rays=",life.walk_rays,
 		" vehicle_rays=",life.vehicle_rays," shapes=",stream.shape_count," loads=",stream.loads,
 		" shapes_us=",stream.shape_us," batch_us=",stream.batch_us," publish_us=",stream.publication_us,
-		" mount_max_us=",stream.worst_us)
+		" mount_max_us=",stream.worst_us," packing_us=",stream.packing_us,
+		" peak_queries=",life.peak_queries)
