@@ -1,3 +1,9 @@
+# Project Valhalla · Operation 07 · Cinematic Metropolis
+
+[Play and compare](docs/OPERATION_07.md) · [Verification](docs/TEST_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Handover](docs/NEXT_SESSION_HANDOVER.md)
+
+Run **Play-Valhalla.cmd** from the Windows workspace and choose **Explore**. Use **H** to locate the outer districts. The [local gallery](docs/validation/operation07/index.html) compares 33 views and four silent replays. The portable archive is `build/Valhalla-Operation07-Win64.zip` on the build machine. The 10-minute soak passed traversal. Frame pacing remains open. Earlier milestones follow.
+
 # Project Valhalla · Operation 06 · Living Metropolis
 
 [Play and compare](docs/OPERATION_06.md) · [Windows verification](docs/TEST_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Developer handover](docs/NEXT_SESSION_HANDOVER.md)

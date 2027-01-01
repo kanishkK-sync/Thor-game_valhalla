@@ -1,0 +1,41 @@
+{
+  "entries": 320,
+  "sha256": "a78cd31fa187d8f902a196d9cc9f126f971482a93e7f8c99ec3ff4aaa22697d6",
+  "palette_equal": true,
+  "assets": {
+    "Kestrel.glb": [
+      ".godot/imported/Kestrel.glb-24182fb22ed7b3bdffd8d32337e1acb1.scn",
+      "assets/character/Kestrel.glb.import"
+    ],
+    "Promenade.glb": [
+      ".godot/imported/Promenade.glb-f43adc9046273384a6787cccc96d7a5c.scn",
+      "world/Promenade.glb.import"
+    ],
+    "Promenade.poses": [
+      "world/Promenade.poses"
+    ],
+    "PortKit.glb": [
+      ".godot/imported/PortKit.glb-bf345d9f33834ab9559b3074761369e4.scn",
+      "world/PortKit.glb.import"
+    ],
+    "Archive.glb": [
+      ".godot/imported/Archive.glb-caa274abab3504a43e1f0f2210a09682.scn",
+      "world/Archive.glb.import"
+    ],
+    "flight_mark.png": [
+      ".godot/imported/flight_mark.png-907e6a345bc6ff0c1025ca110b159cd9.bptc.ctex",
+      "ui/flight_mark.png",
+      "ui/flight_mark.png.import"
+    ],
+    "flight_mark.svg": [
+      ".godot/imported/flight_mark.svg-71dd0537917594836ee750fd01631931.bptc.ctex",
+      "ui/flight_mark.svg.import"
+    ],
+    "street_motor.gdshader": [
+      "shaders/street_motor.gdshader"
+    ],
+    "street_people.gdshader": [
+      "shaders/street_people.gdshader"
+    ]
+  }
+}

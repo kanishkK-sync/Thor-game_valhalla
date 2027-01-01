@@ -1,3 +1,40 @@
+# Operation 07 · Windows verification
+
+[Overview](OPERATION_07.md) · [Rendering study](OPERATION_07_RENDERING.md) · [Timings](PERFORMANCE_REPORT.md) · [Reproduce](NEXT_SESSION_HANDOVER.md)
+
+Runtime development checkpoint `a4d5b11` and source revision `7309ec1` differ only by the Blender directory marker `art/street/.gdignore`. All gameplay assertions and timings use the same runtime assets. The six existing headless suites, legacy suite and benchmark routes retain their original acceptance criteria.
+
+| Coverage | Observed result |
+| --- | --- |
+| [Legacy Windows suite](validation/operation07/legacy.json) | 20 checks passed, 358 assertions. Includes harbor, exploration, switching, imported assets, equipment, both rig checks, asset fixture, standalone and packaged traversal. |
+| [Original headless scenes](validation/operation07/tests.json) | 663 assertions passed. Breakwater 308, districts 158, Unbound 87, Central Quay 47, living city 47 and directional motion 16. The last of 24 stress laps recorded 37,784 ticks, 1,828 nodes, 220 resources and zero orphan nodes. |
+| [New headless coverage](../tests/cinematic.gd) | 59 passed. Checked sockets, runtime clips, palette size, motion and joint data, four vehicle LOD pairs, five new modules, crossing clearance, budgets, ambience preview and save/reload. The total with the old tests is 722. |
+| [Blender and import](validation/operation07/authoring.json) | Blender 4.5.11 reimported 25 deform bones and 27 actions. Godot independently passed 83 rig checks, including names, parents, loop timing, nine sampled root and socket poses per action and unit scale. Some assertions overlap the legacy suite. |
+| [Rendered inspection](validation/operation07/captures.json) | Central Quay 50, districts 25, living city 65, motion 16, interface and flight 29, street camera 4, autonomous crossing 1, effects lab 44. These include saved-frame checks. They are separate from regression totals. |
+| [Release inspection](validation/operation07/pack-check.json) | 320 entries including the four runtime libraries, crest, materials, shaders and byte-identical pose stream. No editable Blender files, tests or legacy model imports in the normal Breakwater export. |
+| [Packaged gameplay](validation/operation07/release.json) | Cold and warm starts, 72 capped, 75 uncapped and 31 district checks passed. The normal executable separately reached its title and exited cleanly after 180 frames. |
+| [Rendered endurance](validation/operation07/retry.json) | 200 checks passed in 608.274 s. The 24 crossings covered 22,053 m with 55,786 probes, no missing support, no urgent loads and 12 peak cells. Pacing missed the target. |
+
+### Contact and motion
+
+[In-game traces and checks](validation/operation07/captures.json) · [Sole samples](validation/operation07/sole.csv.gz) · [Direction samples](validation/operation07/direction.csv.gz) · [Sidewalk and vehicle replay](validation/operation07/crossing.csv.gz) · [Zebra crossing](validation/operation07/zebra.csv.gz)
+
+| Support window | Street pairs / maximum mm per tick | Roof pairs / maximum mm per tick |
+| --- | ---: | ---: |
+| Walk | 136 / 5.35 | 136 / 5.35 |
+| Run | 14 / 4.92 | 12 / 4.92 |
+| Sprint | 18 / 13.20 | 18 / 13.19 |
+
+Median movement was below 0.004 mm per support tick. The depth minimum was about −0.10 mm. The separate directional test measured under 0.01 mm left, 0.21 mm right and 5.67 mm backward over 9, 13 and 14 pairs respectively. These reproduce 06 at the displayed precision. Short support windows cannot rule out visible skating during transitions. Existing tests also checked camera sweeps against the east facade and glazing, curb ascent and descent, split ramp support, roof recovery and interrupted dives.
+
+The 60 Hz replays supplied alternate frames at 30 fps. Review used normal-rate frame sequences and decoded 0.25× samples around reversal, sprint, sidewalk response and the crossing. Each slow sample stretched one second to 120 frames with no optical interpolation. The comparison gallery also has live playback-rate controls. The crossing camera watches a selected pedestrian and will not align exactly between versions. The flight stills use the real controller, including the revised camera distance.
+
+### Interrupted attempts
+
+[Import, launch and device errors](validation/operation07/interruptions.json) · [Combined attempt and profile](validation/operation07/attempt.json)
+
+The first full-project import waited on a popup. The new editable street library lacked the import exclusion used by the other two libraries. After adding it, both clean and warm imports passed. One startup reached the title but timed out before 180 frames. The cause was not isolated. Windows invalidated the WASAPI endpoint during one Quay run and again during the first complete ten-minute graphics run. Both were rejected by the existing verifier even though the gameplay scripts returned zero failures. The latter reached 604.575 s with 24 crossings and 55,786 probes. Keep these as failed attempts. No error filters, assertion counts, timeouts, frame caps or benchmark paths were loosened. Audio hot-plug stability remains unresolved.
+
 # Operation 06 · Windows verification
 
 The release uses game revision `1ab059b`, Godot 4.4.1, Vulkan Forward+ and Blender 4.5.11 LTS. [Living Metropolis report](OPERATION_06.md) · [Reproduction steps](NEXT_SESSION_HANDOVER.md)

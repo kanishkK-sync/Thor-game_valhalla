@@ -1,3 +1,9 @@
+# Operation 07 · Cinematic Metropolis
+
+[Release and visual review](OPERATION_07.md) · [Verification](TEST_REPORT.md) · [Measured performance](PERFORMANCE_REPORT.md) · [Next work](NEXT_SESSION_HANDOVER.md)
+
+Verified Windows development build at `7309ec1`. Kestrel, the street cast, traffic, architecture, coastal sky, camera and presentation have changed. The 358 legacy and 722 headless assertions passed. The rendered soak completed 24 crossings with zero missing collision. The district route averaged 60.16 FPS with a 52.93 low. The separate soak averaged 59.40 with a 27.17 low and 35 long frames. The stability and 1% low goals remain open. Earlier interrupted attempts include WASAPI invalidation. The three-district footprint and engine are unchanged.
+
 # Operation 06 · Living Metropolis
 
 [Windows release and remaining limitations](OPERATION_06.md) · [Regression evidence](TEST_REPORT.md) · [Measurements](PERFORMANCE_REPORT.md) · [Local interactive gallery](validation/operation06/index.html)

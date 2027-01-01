@@ -1,0 +1,98 @@
+{
+  "hardware": "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+  "frames_per_view": 60,
+  "columns": [
+    "median_lower_ms",
+    "p95_ms"
+  ],
+  "views": {
+    "portrait": [
+      5.102,
+      5.132
+    ],
+    "bare": [
+      4.935,
+      4.956
+    ],
+    "flat_light": [
+      4.893,
+      4.91
+    ],
+    "portrait_end": [
+      4.931,
+      4.947
+    ],
+    "street": [
+      4.462,
+      4.47
+    ],
+    "one_shadow": [
+      4.306,
+      4.312
+    ],
+    "sky_only": [
+      4.246,
+      4.259
+    ],
+    "opaque": [
+      4.464,
+      4.474
+    ],
+    "dry": [
+      4.473,
+      4.488
+    ],
+    "plain": [
+      4.345,
+      5.33
+    ],
+    "parallax": [
+      4.851,
+      5.929
+    ],
+    "street_end": [
+      4.458,
+      4.468
+    ],
+    "distortion": [
+      4.657,
+      4.692
+    ],
+    "plume": [
+      4.464,
+      4.473
+    ],
+    "vehicle": [
+      4.503,
+      5.403
+    ],
+    "rigid_blur": [
+      4.686,
+      4.723
+    ],
+    "shafts": [
+      4.462,
+      4.497
+    ],
+    "bay": [
+      3.474,
+      3.48
+    ],
+    "no_coast": [
+      3.475,
+      3.48
+    ],
+    "no_air": [
+      3.252,
+      3.261
+    ],
+    "flat_sea": [
+      3.434,
+      3.441
+    ],
+    "bay_end": [
+      3.477,
+      3.485
+    ]
+  }
+}

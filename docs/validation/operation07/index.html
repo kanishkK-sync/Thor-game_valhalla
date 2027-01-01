@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinematic Metropolis | Breakwater field review</title>
+<style>
+:root{color-scheme:dark;--sand:#eac487;--muted:#a3b2b8;--line:#33434b;--ink:#101a20}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(14px,3vw,48px);max-width:1540px;background:var(--ink);color:#f6f4ec;font:16px/1.5 system-ui,sans-serif}
+header,.bar,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:17px}
+h1,h2,p{margin:0}h1{font:normal clamp(32px,4.1vw,68px)/1.16 Georgia,serif;letter-spacing:-.045em}
+small,.tag{font:600 12px/1.4 system-ui;letter-spacing:.15em;color:var(--sand);text-transform:uppercase}
+a{color:var(--sand);text-underline-offset:5px}nav{justify-content:flex-start;gap:24px}
+nav a{text-decoration:none;color:#dbe4e7;font-size:14px}
+nav a:hover{text-decoration:underline}
+h2{font-weight:520;letter-spacing:-.04em;font-size:clamp(22px,2.4vw,36px)}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+button,select{font:inherit;padding:9px 14px;border-radius:3px;background:transparent;border:1px solid #5a6c76;color:inherit;cursor:pointer}
+select{background:#15242c;max-width:100%}
+button:hover,button[aria-pressed=true]{color:var(--ink);background:var(--sand);border-color:var(--sand)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9ee7f0;outline-offset:3px}
+.controls{justify-content:flex-start;gap:8px}
+figure{margin:20px 0 0;position:relative;aspect-ratio:16/9;background:#0b1116;overflow:hidden}
+figure img{position:absolute;width:100%;inset:0}
+#prior{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;pointer-events:none}
+#bar:after{content:'↔';display:grid;place-items:center;position:absolute;top:50%;left:-18px;width:38px;height:38px;background:#101a20;color:white;border-radius:50%}
+.tag{position:absolute;background:#101a20e8;color:white;padding:6px 11px;top:12px;pointer-events:none;font-size:11px;letter-spacing:.1em}
+#old{left:12px}#new{right:12px}
+input{accent-color:var(--sand);width:100%;margin:13px 0}
+p{color:#c0cbd0;max-width:79ch;margin-top:8px}
+#note{font-size:15px}
+#photos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
+#photos button{display:grid;gap:6px;padding:0;border:none;font-size:13px;line-height:1.35;text-align:left;color:var(--muted);background:none}
+#photos button img{width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid transparent}
+#photos button[aria-pressed=true],#photos button:hover{color:var(--sand)}
+#photos button[aria-pressed=true] img{border-color:var(--sand)}
+.motion{display:grid;grid-template-columns:1fr minmax(250px,.68fr);gap:5%;align-items:start}
+video{display:block;width:100%;max-height:84vh;background:#09131a}
+.motion .controls{margin:18px 0}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:11px 5px}
+th{color:var(--muted);font-size:14px;font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td:last-child{color:var(--sand)}
+footer{padding:24px 0;color:var(--muted);font-size:14px}
+@media(max-width:760px){.motion{display:flex;flex-direction:column;gap:22px}#photos{grid-template-columns:repeat(3,1fr)}.tag{top:6px;font-size:9px;padding:4px}#old{left:6px}#new{right:6px}nav{gap:16px}button,select{padding:7px 10px;font-size:14px}section{padding:18px 0}}
+</style>
+<header><div><small>Breakwater &nbsp; / &nbsp; Operation 07 · Windows review</small><h1>Cinematic Metropolis</h1></div>
+<nav><a href="#city">City views</a><a href="#motion">Kestrel</a><a href="#results">Measurements</a><a href="../../OPERATION_07.md">Report ↗</a></nav></header>
+<section id="city">
+<div class="bar"><h2 id="location"></h2><div class="controls"><button id="back" aria-label="Previous location">←</button><select id="view" aria-label="Location"></select><button id="next" aria-label="Next location">→</button></div></div>
+<figure id="stage"><img id="current" alt="Operation 07 gameplay"><img id="prior" alt="Operation 06 gameplay"><div id="bar"></div><span class="tag" id="old">06 &nbsp; Living Metropolis</span><span class="tag" id="new">07 &nbsp; Cinematic Metropolis</span></figure>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="Portion of the previous image">
+<div class="bar"><div class="controls"><button data-percent="100">Before</button><button data-percent="50">Split</button><button data-percent="0">After</button></div><a id="full" href="after/east_street.jpg">Full resolution ↗</a></div>
+<p id="note" aria-live="polite"></p>
+<div id="photos"></div>
+</section>
+<section class="motion" id="motion">
+<video id="movie" src="direction.mp4" controls muted playsinline preload="metadata" poster="direction.jpg"></video>
+<div><small>01 &nbsp; / &nbsp; Movement review</small><h2 id="take">Directional footwork</h2>
+<p id="takeNote">Operation 06 is above and Operation 07 below. Watch the torso during the reversal and backpedal. The same input sequence drives both runs.</p>
+<div class="controls"><button data-video="direction" aria-pressed="true">Directional</button><button data-video="stride" aria-pressed="false">Sidewalk &amp; roof</button><button data-video="crossing" aria-pressed="false">Street reactions</button><button data-video="zebra" aria-pressed="false">Crosswalk</button></div>
+<div class="controls" id="chapters"></div>
+<div class="controls"><button data-rate="1" aria-pressed="true">1× speed</button><button data-rate=".25" aria-pressed="false">¼ speed</button></div>
+<p>Each reel samples every other frame of a fixed 60 Hz game replay. The Windows timing runs exclude video capture. <a href="../../PERFORMANCE_REPORT.md">Read the measured results ↗</a></p></div>
+</section>
+<section id="results"><small>02 &nbsp; / &nbsp; Contact</small><h2>Largest measured movement per support tick</h2>
+<table><thead><tr><th>Movement</th><th>06 · mm</th><th>07 · mm</th></tr></thead><tbody>
+<tr><td>Left</td><td>&lt;0.01</td><td>&lt;0.01</td></tr>
+<tr><td>Right</td><td>0.21</td><td>0.21</td></tr>
+<tr><td>Backpedal</td><td>5.67</td><td>5.67</td></tr></tbody></table>
+<p>Directional values use adjacent ankle positions within a 25 mm height band with speed over 6.5 m/s. These short windows contain 9–14 pairs. Separate longitudinal heel and toe measurements appear in the report.</p>
+</section>
+<footer>Captured in Godot 4.4.1 · Vulkan Forward+ · 1920 × 1080 Balanced · RTX 3050 Laptop</footer>
+<script>
+const views=[
+ [
+  "visor",
+  "Kestrel",
+  "Visor",
+  "Compare the temple, visor apertures, cheek vents and shoulder plates."
+ ],
+ [
+  "portrait",
+  "Kestrel",
+  "Portrait",
+  "Look at the layered rib plates, revised belt and articulated-looking gloves. The fingers still follow the hand."
+ ],
+ [
+  "title",
+  "Presentation",
+  "Title",
+  "The crest and wordmark share the scene with the idle character."
+ ],
+ [
+  "west_life",
+  "Ember Yards",
+  "Foundry walk",
+  "A worker in a hard hat and reflective vest approaches the camera. Framing follows the moving pedestrian."
+ ],
+ [
+  "east_life",
+  "Meridian Reach",
+  "Market walk",
+  "Compare the moving pedestrian against the storefront. Use the street reel for a closer look."
+ ],
+ [
+  "harbour",
+  "Ember Yards",
+  "Waterfront",
+  "Compare the hazy backdrop and machinery on the neighboring roofs."
+ ],
+ [
+  "reach",
+  "Meridian Reach",
+  "Skyline",
+  "The coastal ridgeline is sky shading. The two stepped towers remain the neighborhood landmark."
+ ],
+ [
+  "west_street",
+  "Ember Yards",
+  "Factory row",
+  "Look along the street to compare the factory fronts and roof details."
+ ],
+ [
+  "east_street",
+  "Meridian Reach",
+  "Arcade",
+  "Follow the shopfronts and the silhouettes above the eastern avenue."
+ ],
+ [
+  "west_avenue",
+  "Ember Yards",
+  "Service lane",
+  "A second angle through the western perimeter."
+ ],
+ [
+  "east_avenue",
+  "Meridian Reach",
+  "Side street",
+  "Compare the window rhythm, street furniture and upper storeys."
+ ],
+ [
+  "street",
+  "Central Quay",
+  "Street",
+  "Compare Kestrel’s screen size and the distant intersection."
+ ],
+ [
+  "walk",
+  "Central Quay",
+  "Walk",
+  "View the paired stride video for side-on foot contact."
+ ],
+ [
+  "sprint",
+  "Central Quay",
+  "Sprint",
+  "Look for the new arm carriage under acceleration."
+ ],
+ [
+  "low",
+  "Central Quay",
+  "Low flight",
+  "Check the approach and revised airspeed, heading and altitude display."
+ ],
+ [
+  "high",
+  "North Bank",
+  "Climb",
+  "Compare the sea horizon, upper walls and rooftop variation."
+ ],
+ [
+  "impact",
+  "North Bank",
+  "Impact",
+  "The camera settles after the heavy landing. Individual particles vary."
+ ],
+ [
+  "roof",
+  "North Bank",
+  "Roof",
+  "The same deck after recovery."
+ ],
+ [
+  "district",
+  "Central Quay",
+  "Aerial",
+  "Compare the roofs and repeated window patterns."
+ ],
+ [
+  "corner",
+  "Central Quay",
+  "Archive",
+  "The original landmark remains at this corner."
+ ],
+ [
+  "lobby",
+  "Central Quay",
+  "Entrance",
+  "The Archive lobby, ramp and collision remain in place."
+ ],
+ [
+  "shop",
+  "Central Quay",
+  "Retail",
+  "Compare the retail bays on the same sidewalk."
+ ],
+ [
+  "junction",
+  "Central Quay",
+  "Intersection",
+  "View down the street from the markings."
+ ],
+ [
+  "guide",
+  "Central Quay",
+  "Landmarks",
+  "H toggles bearings and distances to the three decks."
+ ],
+ [
+  "portal-1",
+  "Ember Yards",
+  "Western portal",
+  "The low flight corridor under the industrial gantry."
+ ],
+ [
+  "yards",
+  "Ember Yards",
+  "Timeworks",
+  "The clock deck marks the western rooftop approach."
+ ],
+ [
+  "clock",
+  "Ember Yards",
+  "Clock",
+  "Inspect the landing landmark and nearby rooftops."
+ ],
+ [
+  "portal1",
+  "Meridian Reach",
+  "Eastern portal",
+  "Approach through the eastern truss."
+ ],
+ [
+  "gallery",
+  "Meridian Reach",
+  "Gallery",
+  "The bridge remains the eastern dive target."
+ ],
+ [
+  "return",
+  "Central Quay",
+  "Return",
+  "A returning touchdown. Particle timing can differ."
+ ],
+ [
+  "pause",
+  "Presentation",
+  "Pause",
+  "The pause controls over the live game."
+ ],
+ [
+  "settings",
+  "Presentation",
+  "Settings",
+  "City ambience now has its own channel."
+ ],
+ [
+  "display",
+  "Presentation",
+  "Display",
+  "Compare the display controls and character silhouette."
+ ]
+]
+const el=id=>document.getElementById(id), view=el('view'), split=el('split'), movie=el('movie')
+const buttons=views.map(([key,area,title],i)=>{
+ view.add(new Option(title,i))
+ const b=document.createElement('button'), pic=new Image()
+ pic.src='after/'+key+'.jpg';pic.alt='';pic.loading='lazy'
+ b.append(pic,title);b.onclick=()=>{show(i);el('city').scrollIntoView()}
+ el('photos').append(b);return b
+})
+function show(n){
+ const i=(n+views.length)%views.length
+ view.selectedIndex=i
+ const [key,area,title,note]=views[i]
+ el('location').textContent=area
+ el('prior').src='before/'+key+'.jpg'
+ el('current').src='after/'+key+'.jpg'
+ el('full').href=el('current').src
+ el('note').textContent=note
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+}
+function reveal(n){
+ split.value=n
+ el('prior').style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ el('bar').style.left=n+'%'
+ el('bar').hidden=n===100||n===0
+ el('old').hidden=n<25
+ el('new').hidden=n>75
+}
+view.onchange=()=>show(view.selectedIndex)
+el('next').onclick=()=>show(view.selectedIndex+1)
+el('back').onclick=()=>show(view.selectedIndex-1)
+split.oninput=()=>reveal(+split.value)
+document.querySelectorAll('[data-percent]').forEach(b=>b.onclick=()=>reveal(+b.dataset.percent))
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
+ movie.defaultPlaybackRate=movie.playbackRate=+b.dataset.rate
+ document.querySelectorAll('[data-rate]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+})
+function chapter(name){
+ el('chapters').replaceChildren()
+ const title={direction:'Directional footwork',stride:'Sidewalk and rooftop',crossing:'Sharing the street',zebra:'The reserved crossing'}
+ el('take').textContent=title[name]
+ el('takeNote').textContent=name==='zebra'?'Operation 07 only. Watch the driver wait while the worker crosses the marked lane.':name==='crossing'?'Operation 06 above and 07 below. Compare the braking vehicle and the walker reaching Kestrel at 6–8 seconds.':'Operation 06 is above and Operation 07 below. '+(name==='direction'?'Watch the torso during the reversal and backpedal.':'Compare boot clearance, heel contact and the jump recovery.')
+ const cues=name==='zebra'?[['Approach',0],['Curb',1.7],['In the lane',4.25]]:name==='crossing'?[['Approach',0],['Yield',2.6],['Restart',3.55],['Sidewalk',5.28]]:name==='direction'?[['Left',.3],['Reverse',.94],['Backpedal',2.61],['Pivot',4.04],['Landing',5.9]]:[['Walk',0],['Sprint',2.06],['Roof',5.15],['Dive',10.28]]
+ cues.forEach(([title,time])=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>{movie.currentTime=time;movie.play()};el('chapters').append(b)})
+}
+document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>{
+ const name=b.dataset.video
+ movie.poster=name+'.jpg';movie.src=name+'.mp4';movie.playbackRate=movie.defaultPlaybackRate;chapter(name)
+ document.querySelectorAll('[data-video]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+})
+show(0);chapter('direction')
+</script>
+</html>

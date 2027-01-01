@@ -1,0 +1,9 @@
+{
+  "soak": {
+    "addons/terrain_3d/menu/baker.gdc": [
+      "515ceceb5fe61007d8980119ab371fad1ba40d49ca37c902529fb9e92014b149",
+      "2cab660e06849c4628fbc0e03cd6228baee78f361db18248b68970e859b41828"
+    ]
+  },
+  "attempt": {}
+}

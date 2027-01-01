@@ -1,0 +1,165 @@
+{
+  "commit": "7309ec1776df1f1040314fe730bd0738762e1a4a",
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "checks": {
+    "import": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [
+        "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU"
+      ],
+      "seconds": 31.479323200008366,
+      "passed": 0
+    },
+    "export": {
+      "ok": true,
+      "code": 0,
+      "errors": [],
+      "metrics": [],
+      "seconds": 14.532706300000427,
+      "passed": 0
+    }
+  },
+  "source_sha256": "565366db3d086f995e2a9656335c6311f4d7ee335f6d506b20062ad406d11efb",
+  "cold_timeout_seconds": 180,
+  "startup": [
+    "Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org",
+    "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+    "",
+    "BREAKWATER_READY ms=29351 strips=3"
+  ],
+  "earlier_full_import": "First legacy import on a4d5b11 stopped manually after a popup prevented completion. Added art/street/.gdignore.",
+  "pack": {
+    "entries": 320,
+    "sha256": "a78cd31fa187d8f902a196d9cc9f126f971482a93e7f8c99ec3ff4aaa22697d6",
+    "palette_equal": true,
+    "assets": {
+      "Kestrel.glb": [
+        ".godot/imported/Kestrel.glb-24182fb22ed7b3bdffd8d32337e1acb1.scn",
+        "assets/character/Kestrel.glb.import"
+      ],
+      "Promenade.glb": [
+        ".godot/imported/Promenade.glb-f43adc9046273384a6787cccc96d7a5c.scn",
+        "world/Promenade.glb.import"
+      ],
+      "Promenade.poses": [
+        "world/Promenade.poses"
+      ],
+      "PortKit.glb": [
+        ".godot/imported/PortKit.glb-bf345d9f33834ab9559b3074761369e4.scn",
+        "world/PortKit.glb.import"
+      ],
+      "Archive.glb": [
+        ".godot/imported/Archive.glb-caa274abab3504a43e1f0f2210a09682.scn",
+        "world/Archive.glb.import"
+      ],
+      "flight_mark.png": [
+        ".godot/imported/flight_mark.png-907e6a345bc6ff0c1025ca110b159cd9.bptc.ctex",
+        "ui/flight_mark.png",
+        "ui/flight_mark.png.import"
+      ],
+      "flight_mark.svg": [
+        ".godot/imported/flight_mark.svg-71dd0537917594836ee750fd01631931.bptc.ctex",
+        "ui/flight_mark.svg.import"
+      ],
+      "street_motor.gdshader": [
+        "shaders/street_motor.gdshader"
+      ],
+      "street_people.gdshader": [
+        "shaders/street_people.gdshader"
+      ]
+    }
+  },
+  "audio_retry": {
+    "commit": "7309ec1776df1f1040314fe730bd0738762e1a4a",
+    "engine": "4.4.1.stable.official.49a5bc7b6",
+    "checks": {
+      "import": {
+        "ok": true,
+        "code": 0,
+        "errors": [],
+        "metrics": [
+          "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU"
+        ],
+        "seconds": 20.73353590001352,
+        "passed": 0
+      },
+      "export": {
+        "ok": true,
+        "code": 0,
+        "errors": [],
+        "metrics": [],
+        "seconds": 6.769394900009502,
+        "passed": 0
+      },
+      "cold": {
+        "ok": true,
+        "code": 0,
+        "errors": [],
+        "metrics": [
+          "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+          "BREAKWATER_READY ms=6180 strips=3"
+        ],
+        "seconds": 12.633676199999172,
+        "passed": 0
+      },
+      "warm": {
+        "ok": true,
+        "code": 0,
+        "errors": [],
+        "metrics": [
+          "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+          "BREAKWATER_READY ms=1728 strips=3"
+        ],
+        "seconds": 5.272303299978375,
+        "passed": 0
+      },
+      "route_export": {
+        "ok": true,
+        "code": 0,
+        "errors": [],
+        "metrics": [],
+        "seconds": 7.265778000000864,
+        "passed": 0
+      },
+      "route": {
+        "ok": false,
+        "code": 0,
+        "errors": [
+          "ERROR: WASAPI: GetBufferSize error"
+        ],
+        "metrics": [
+          "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+          "BREAKWATER_READY ms=2405 strips=3",
+          "QUAY_PACING fps_limit=60 vsync=1 scale=0.89999997615814 window=(1920, 1055) viewport=(1920.0, 1080.0)",
+          "QUAY_CONTACT (-26.0, 28.8, -347.0) actual=(-25.94167, 28.80053, -346.7094)",
+          "WARNING: WASAPI: Current output_device invalidated, closing output_device",
+          "QUAY_CONTACT (-26.0, 28.8, 85.0) actual=(-25.99652, 28.80087, 84.53808)",
+          "QUAY_LAP 1 nodes=1828 resources=220 orphans=0.0 cells=4 static=0 ticks=1183",
+          "QUAY_CONTACT (-26.0, 28.8, -347.0) actual=(-25.98671, 28.8011, -346.5864)",
+          "QUAY_CONTACT (-26.0, 28.8, 85.0) actual=(-25.99144, 28.80126, 84.7201)",
+          "QUAY_LAP 2 nodes=1828 resources=220 orphans=0.0 cells=4 static=0 ticks=2776",
+          "QUAY_ROUTE metres=1594.28013394028 peak_speed=48.0000190734863 step=0.91666793823242 missing=0 adds=17 evictions=13 worst_activate_us=2049",
+          "QUAY_ANCHOR (-25.99144, 28.88021, 84.7201) expected=(-25.99144, 28.80021, 84.7201) paused=false",
+          "QUAY_RECOVERED (-25.99144, 28.80132, 84.7201) mode=5",
+          "QUAY_FAILURES=0"
+        ],
+        "seconds": 75.14203909999924,
+        "passed": 72
+      }
+    },
+    "source_sha256": "565366db3d086f995e2a9656335c6311f4d7ee335f6d506b20062ad406d11efb",
+    "pack_entries": 320,
+    "exe_sha256": "a78cd31fa187d8f902a196d9cc9f126f971482a93e7f8c99ec3ff4aaa22697d6",
+    "uncapped": false,
+    "power": [
+      [
+        6.0,
+        "AC"
+      ]
+    ],
+    "peak_working_bytes": 994594816,
+    "cpu_machine_pct": 2.9734950081819833
+  }
+}

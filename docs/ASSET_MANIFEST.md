@@ -1,3 +1,9 @@
+# Operation 07 · Cinematic Metropolis
+
+The three updated Blender libraries, animation keys, street rig and palette, vehicle bodies and LODs, interface crest, skyline shading and original kit details were authored for this project. See the [source and export guide](BLENDER_PIPELINE.md) and [hashes and export checks](validation/operation07/authoring.json). The loading PNG was rasterized from [the project vector mark](../ui/flight_mark.svg) with Godot. Interface fonts use installed system faces. No fonts are redistributed.
+
+The existing Kestrel surface maps and Poly Haven HDR sky, brick, concrete and asphalt retain their earlier provenance below. No new third-party art, generated meshes, plugins, music or commercial-game content were imported. Godot notices and the Terrain3D license accompany the Windows package. All comparison imagery comes from running Godot scenes. FFmpeg encodes the silent replays. Blender, FFmpeg and the rendering experiment are excluded from the release.
+
 # Operation 06 · Living Metropolis
 
 The [nine keyed actions](../tools/author_metropolis.py), [four new PortKit modules](../tools/forge_port.py), skyline and street geometry, surface variation, road markings, support and traffic code are original project work. Existing Kestrel and PortKit sources and their runtime GLBs have been updated in place. The Operation 03 surface, lighting and font credits below still apply. No new third-party art, sound, fonts, generators or plug-ins ship. The Windows archive includes Godot and Terrain3D notices. The [review gallery](validation/operation06/index.html) uses in-engine stills and silent gameplay footage from this project. Blender and FFmpeg are production tools only.

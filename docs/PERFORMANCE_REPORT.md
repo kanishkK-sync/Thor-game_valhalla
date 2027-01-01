@@ -1,3 +1,58 @@
+# Operation 07 · Cinematic Metropolis
+
+**The final district run met the average target and missed the 1% low target.** District median physics increased from 1.532 to 1.697 ms relative to the fresh 06 control. The endurance run completed with no gameplay errors, but stuttering prevents a stable-60 claim. Use these results as a development checkpoint.
+
+[Original control](validation/operation07/before.json) · [Release](validation/operation07/release.json) · [Paired agent experiment and rejected soak](validation/operation07/attempt.json) · [Full repeat soak](validation/operation07/retry.json) · [Long frames and crossings](validation/operation07/continuity.json) · [Graphics comparisons](OPERATION_07_RENDERING.md)
+
+### Measured frame delivery
+
+Godot 4.4.1 Vulkan Forward+ on the RTX 3050 Laptop 4 GB, AC, Balanced at 1920 × 1080 with 90% internal 3D scale. The previous branch tip was exported again before edits. Final measurements use the unchanged input routes, with no external video recorder. The short Quay test keeps its built-in shot sequence. The other trials measure gameplay. Quay and district profiles cover their defined windows. The soak continuously includes approaches. The 1% low equals 1,000 divided by the mean of the slowest 1% of frames. Times are milliseconds. All frames, including pauses, remain in the tables.
+
+| Version and route | Avg FPS | 1% low | p50 | p95 | p99 | Worst | >33.33 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 06 Quay | 60.24 | 52.73 | 16.667 | 17.036 | 17.390 | 27.075 | 0 |
+| 07 Quay | 60.21 | 48.76 | 16.663 | 17.170 | 17.487 | 34.129 | 2 |
+| 06 uncapped | 211.39 | 128.62 | 4.698 | 5.602 | 6.158 | 19.947 | 0 |
+| 07 uncapped | 194.67 | 94.88 | 5.078 | 6.447 | 7.222 | 53.644 | 1 |
+| 06 districts | 60.16 | 55.72 | 16.671 | 17.251 | 17.680 | 19.122 | 0 |
+| 07 districts | 60.16 | 52.93 | 16.662 | 17.131 | 17.696 | 43.178 | 1 |
+| 07 active | 60.19 | 54.67 | 16.664 | 17.128 | 17.616 | 32.282 | 0 |
+| 07 dormant | 60.16 | 53.97 | 16.663 | 17.256 | 17.721 | 32.251 | 0 |
+| 07 soak | 59.40 | 27.17 | 16.666 | 17.305 | 18.241 | 964.828 | 35 |
+
+### Rendering and memory
+
+| Route | Process | Physics | Render CPU | GPU | Draws | CPU share | Working set | Renderer | Device |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 06 Quay | 3.269 | 1.129 | 0.607 | 4.087 | 275 | 2.99% | 891 | 300 | 1476 |
+| 07 Quay | 4.764 | 1.359 | 0.875 | 4.557 | 325 | 3.57% | 921 | 306 | 1823 |
+| 06 uncapped | 5.400 | 0.966 | 0.646 | 4.143 | 273 | 8.77% | 969 | 302 | — |
+| 07 uncapped | 6.915 | 1.792 | 1.112 | 4.427 | 324 | 8.49% | 931 | 306 | 1814 |
+| 06 districts | 4.652 | 1.532 | 0.825 | 3.895 | 258 | 3.10% | 883 | 299 | 1439 |
+| 07 districts | 4.815 | 1.697 | 0.905 | 4.182 | 303 | 3.32% | 917 | 304 | 1217 |
+| 07 active | 4.101 | 1.420 | 0.720 | 4.765 | 303 | 2.79% | 944 | 304 | 796 |
+| 07 dormant | 3.983 | 1.511 | 0.738 | 4.795 | 303 | 3.11% | 902 | 304 | 1273 |
+| 07 soak | 5.346 | 1.801 | 0.949 | 4.859 | 379 | 3.41% | 917 | 306 | 1786 |
+
+
+The first four timing columns in the second table are medians. Draws are median calls per frame. CPU share is the game’s fraction of machine capacity. The final three columns are peak MiB for the process working set, renderer counters and sampled device-wide memory. The latter includes unrelated GPU users and can miss peaks. The dash means the NVIDIA sampler returned no complete records. [Raw compressed traces](validation/operation07/) use prefixes before, release, attempt and retry.
+
+A separate 07 district pass in the combined attempt averaged 60.16 FPS with a 55.94 low, p95 17.137 and median physics 1.352. Its uncapped Quay averaged 209.44. A subsequent audio error failed the overall job. The tables use the final separate release results for those routes. The extra city detail increased median district draws by 45 and GPU time by 0.287 ms against the fresh baseline. The previous historical 06 result was 1.251 ms district physics and a 55.10 low. These runs do not establish a performance improvement.
+
+### Agents and streaming
+
+The active and dormant entries are the two individually successful experiment checks in the combined attempt. Both precede the WASAPI error in the later endurance phase. The active circuit recorded 165,438 µs over 1,184 updates, about 0.140 ms per active tick including movement, queries and pose submission. Treat the active versus dormant physics difference as run variation. Dormant simulation cannot cost negative time.
+
+The final short district route measured 2,586 m at up to 48 m/s. Across 17 seams and 6,586 probes it recorded 44 loads, 32 evictions, a 12-cell peak and a maximum 1.491 ms mount. The repeat soak recorded 332 loads, 25,181 shapes, 57.072 ms in shape setup, 237.916 ms batching, 45.769 ms publishing, 499.437 ms packing and a 3.947 ms worst mount. Those totals span the run and worker time may overlap. Reused shape resources and skipped scans are tracked separately. There were 33,894 skipped scans. The street circuits ran 18,824 updates, 147,734 walker and 112,944 vehicle rays, peak 18 queries per tick. Total agent work was 2,866.189 ms including 214.965 ms pedestrian queries, 255.696 ms vehicle queries and 103.271 ms proximity work. These counters do not isolate all engine allocations.
+
+### Investigation of long frames
+
+The [06 trace](validation/operation06/qualified-soak.csv.gz) contains a 101.701 ms frame at about 152.88 s in low flight. The two samples before and after hold six cells, 80 activations, 1,758 nodes and 170 resources. GPU time was 4.418 ms and render CPU 0.818 ms. There is no evidence there of a new load. A single Godot counter sample cannot establish the cause.
+
+The combined 07 attempt reached 604.575 s and 24 crossings. It recorded four long frames, worst 45.512 ms, 60.00 average and 52.48 low, and **failed** due to an invalidated Windows audio endpoint. It is included to document variability. The independent repeat passed all functional checks. Its uninterrupted 36,131-frame trace lasted 608.258 s. Thirty-five intervals exceeded 33.33 ms, including a cluster near 196–198 s and six near half a second each around 348–351 s. The latter kept eight cells, 188 loads, 222 resources and approximately 4.8 ms reported GPU time. The worst interval occurred on approach at 434.4 s with the game focused. Last mount age was 3.000 s, last agent update 73 µs and reported GPU time 4.195 ms. Every long-frame log showed focus and at least 149 ms since the last mount. This argues against synchronous district publication as the immediate cause. It does not isolate OS scheduling, paging, driver waits or other main-thread work.
+
+The 15–25%, 45–55% and 85–95% process-sample windows had median resident sizes of 913, 315 and 170 MiB. Device-wide sample medians were 826, 1,049 and 1,306 MiB. Renderer memory peaked near 306 MiB and ended near 302 MiB. Both sides repeatedly returned to 2,007 and 2,033 nodes with zero orphans. There is no runaway scene growth in those samples. The sharp working-set contraction warrants investigation. Capture a Windows scheduling, disk, page-fault and presentation trace alongside the same replay before changing the scheduler. A single snapshot of free memory after a run cannot prove memory pressure caused the pauses.
+
 # Operation 06 · Windows measurements
 
 Godot 4.4.1 Forward+ on the RTX 3050 Laptop 4 GB, 1920 × 1080 viewport, Balanced 90% internal scale. The title client can report 1920 × 1055. The capped route uses VSync and a 60 FPS limit. Test exports and normal releases share game inputs. Figures below use monitor medians for CPU and GPU and the reciprocal mean of the slowest 1% of frame times for lows. Monitor samples span multiple frames. Neither the CPU process column nor the GPU column can be summed with physics to reconstruct total frame time.

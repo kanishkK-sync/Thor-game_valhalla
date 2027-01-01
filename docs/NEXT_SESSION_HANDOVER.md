@@ -1,3 +1,33 @@
+# Resume after Operation 07 · Cinematic Metropolis
+
+Continue on `dev/valhalla-breakwater`. Fetch and compare the remote tip before editing. `7309ec1776df1f1040314fe730bd0738762e1a4a` is the Windows source revision. The following commit contains documentation and evidence. Preserve main, the original harbor, all three districts and existing builds. The recovery branch `checkpoint/op06-6a65016` and `build/Breakwater-Op06` preserve the earlier state. Keep the Operation 06 ZIP and older copies.
+
+[Operation report](OPERATION_07.md) · [Local gallery](validation/operation07/index.html) · [Tests](TEST_REPORT.md) · [Performance and stalls](PERFORMANCE_REPORT.md) · [Materials](OPERATION_07_RENDERING.md) · [Blender workflow](BLENDER_PIPELINE.md) · [Asset provenance](ASSET_MANIFEST.md)
+
+Use `Play-Valhalla.cmd` without an editor override or extract `build/Valhalla-Operation07-Win64.zip`. The ZIP SHA-256 is `dde1c69828b8f2a7c9e6807095e94c2695a87fc5b7adf8c57def18b3022ed9a0`. The launcher copy passed 180 frames. [File hashes](validation/operation07/installed.json) cover the four local files and archive. The repo carries the editable and runtime assets. Windows deliverables are local.
+
+### Next engineering work
+
+1. Track the half-second process stalls before adding more graphics. The 608 s run passed traversal but the 1% low was 27.17 FPS. Correlate [timestamps](validation/operation07/continuity.json) with Windows CPU scheduling, working-set trims, disk and Present events. Repeat on AC after measuring system memory pressure. Preserve all bad intervals. Compare the historical 06 test, fresh control and separate 07 release on the same route.
+2. Reproduce Windows audio-output invalidation separately. Two earlier attempts failed WASAPI checks. Hot unplug and recovery remain unverified. No dummy audio driver was used for Windows qualification.
+3. Review the wide crossover, maximum sprint contact drift, elbow intersections and the worker’s stance at curb transitions. Keep the new 13-bone crowd palette separate from the 25-bone Kestrel rig. Use the asset guide before regeneration. Leave the street .gdignore marker beside the source.
+4. Address repetitive upper walls, water edge and the sparse intermediate roads before expanding geography. Keep 16 walkers, eight cars and 18 queries until new measurements support an increase.
+
+### Reproduce
+
+Use Godot 4.4.1 Windows console with matching templates. Set `$godot` to the executable and run from the root. Keep the desktop visible and avoid changing audio devices. The combined command runs the short routes, active/dormant experiment and soak. Separate commands match the successful reruns.
+
+```powershell
+python -B tools/validate_phase2.py --godot $godot --release
+python -B tools/validate_breakwater.py --godot $godot --qualify
+python -B tools/validate_breakwater.py --godot $godot --district-soak
+python -B tools/validate_breakwater.py --godot $godot --compare --districts
+```
+
+All three 07 Breakwater exports used the same source digest. [Pack comparison](validation/operation07/pack-differences.json) compares hashes of the 320 unpacked resources. The normal executable from the separate soak export differed from the delivered normal export only in the Terrain3D editor baker bytecode. The earlier combined run had an identical normal pack to the release. Instrumented executables select dedicated replay scenes. Never ship them.
+
+For headless checks use `--headless --fixed-fps 60 res://tests/SCENE.tscn -- --output=ABSOLUTE_DIRECTORY` in a clean imported checkout with an existing output folder. Run central_quay, breakwater with --stress, districts with --sweep, living_motion, living_city, unbound and cinematic. Run rig_smoke with --kestrel. For captures remove --headless, use --resolution 1920x1080 and keep --fixed-fps 60. Run visual03, living_city with --check, districts with --capture --postcards, central_quay and living_motion with --movie, tools/unbound_reel with and without --zebra, and lighting_lab. Give each scene its own folder and isolated settings. Keep captures separate from profiling.
+
 # Next session · Living Metropolis
 
 Resume `dev/valhalla-breakwater` from the latest verified remote head. Operation 06 game source is `1ab059b`. The final evidence commit also fixes the optional street observation camera. Read [the report](OPERATION_06.md), [performance](PERFORMANCE_REPORT.md), [regressions](TEST_REPORT.md), [authoring](BLENDER_PIPELINE.md) and [credits](ASSET_MANIFEST.md).

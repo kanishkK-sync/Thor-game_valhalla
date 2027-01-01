@@ -1,3 +1,25 @@
+# Operation 07 · Kestrel and the street rig
+
+Use Blender 4.5.11 LTS. The editable [Kestrel](../art/hero/Kestrel.blend) already contains the new suit and 27 layered actions. Export the current rig directly. To regenerate the geometry or actions from scratch, start in a separate working copy with the **Operation 06** Kestrel source at `6a65016`. Run `tools/tailor_kestrel.py -- --replace-suit` and then `tools/choreograph.py` with the same Blender flags below. The first script replaces the suit mesh. The second keys the upper body, shoulder and hand motion over the existing animation at 30 Hz. A rig marker blocks applying the additive pass twice. Running earlier action generators on the finished rig would overwrite its edits.
+
+```powershell
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/export_hero.py -- --kestrel
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/forge_street.py
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 2 -P tools/forge_port.py
+```
+
+The last two commands rebuild whole libraries and overwrite their editable and runtime files. Save hand edits separately first. See the [export and reimport checks](validation/operation07/authoring.json) for the asset hashes, joint count and individual action checks. The current suit has 23,571 Blender vertices and 17,268 polygons. It reuses the existing mapped materials. Glove segments follow the hand bones. The toe plates follow the toe bones. Root travel remains with the controller.
+
+## Street authoring and runtime
+
+Open [Promenade.blend](../art/street/Promenade.blend). Only the Rigger is shown at the origin by default. Hide it and unhide Commuter or Courier in the Outliner to preview another skin on StreetRig. Use the Action Editor to select Walk, Idle, Turn, Stop, Start, Look, Avoid or React. Frames 0 through 31 at 30 Hz include a terminal sample. Vehicles and their lower-detail counterparts are parked away from the origin. Use attribute colors for inspection. The final finishes live in Godot.
+
+[forge_street.py](../tools/forge_street.py) authors the mesh, groups and keys, evaluates the pose of each bone relative to bind in Blender, then writes [Promenade.poses](../world/Promenade.poses). Each row contains the three affine rows of 13 bones as little-endian RGBA float texels. The 39 × 256 palette is 159,744 bytes. Its action order matches the Gesture enum. The GLB contains unposed meshes and the runtime does its own skinning. The editable source retains the armature and vertex groups.
+
+The first UV stream supplies joint indices, the second supplies blend weight and roughness. Vehicle streams contain wheel pivot and finish information. Keep compression and automatic mesh simplification disabled on this import. Use the explicitly authored Far meshes. Separate MultiMeshes share geometry, material and pose data. Each pedestrian receives current and previous pose indices, blend and tint. Moving strides use distance divided by 1.44 m, while stationary gestures use elapsed time. Inspect in-game with [cinematic](../tests/cinematic.gd), [living city](../tests/living_city.gd) and [the optional street camera](../tools/unbound_reel.gd). The camera accepts `--zebra` for the autonomous crossing.
+
+The [PortKit source](../art/architecture/PortKit.blend) now holds 17 modules. The five additions are Atelier, Lantern, Oriole, Canopy and Solar. If changing footprints, check the matching box proxies in the Quay and district builders, the near and far culling bounds, and rooftop support on both sides of every seam.
+
 # Operation 06 · Directional actions and PortKit
 
 This section supersedes the forward-only guidance below. Use the checked-in [25-bone rig](../art/hero/Kestrel.blend), [clip manifest](../art/hero/kestrel.json) and [architectural kit](../art/architecture/PortKit.blend) with Blender 4.5.11 LTS. Back up manual changes before regeneration. The first script replaces nine named actions on the existing rig and saves the source and manifest. The last one rebuilds the entire kit. Run from the repository root with `$blender` pointing to the LTS executable.
