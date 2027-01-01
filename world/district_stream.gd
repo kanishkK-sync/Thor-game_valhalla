@@ -14,6 +14,10 @@ var unloads := 0
 var urgent := 0
 var peak := 0
 var worst_us := 0
+var shape_us := 0
+var batch_us := 0
+var publication_us := 0
+var shape_count := 0
 var player: PlayerController
 var arena: Node3D
 
@@ -76,15 +80,21 @@ func mount(key: Vector2i, kit: Cell) -> void:
 			shape.shape = shapes[box.size]
 		shape.position = box.get_center()
 		body.add_child(shape)
+	var shaped := Time.get_ticks_usec()
+	shape_count += kit.solids.size()
+	shape_us += shaped-start
 	for style in ["matte","round","glass"]:
 		for item in kit.groups.get(style,[]):
 			item[1] = item[1].srgb_to_linear()
 	arena.batch(kit,body)
+	var assembled := Time.get_ticks_usec()
+	batch_us += assembled-shaped
 	add_child(body)
 	skyline[key].hide()
 	active[key] = body
 	loads += 1
 	peak = maxi(active.size(),peak)
+	publication_us += Time.get_ticks_usec()-assembled
 	worst_us = maxi(worst_us,Time.get_ticks_usec()-start)
 
 func resolve(key: Vector2i) -> Cell:

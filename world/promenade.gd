@@ -23,6 +23,14 @@ var responses := 0
 var avoided := 0
 var arrays := {}
 var query := PhysicsRayQueryParameters3D.new()
+var profiling := false
+var agent_us := 0
+var driver_us := 0
+var pedestrian_us := 0
+var proximity_us := 0
+var vehicle_rays := 0
+var walk_rays := 0
+var driving := false
 var updates := 0
 var yields := 0
 var box := BoxMesh.new()
@@ -201,9 +209,17 @@ func on_path(curve: Curve3D, distance: float, lift: float) -> Transform3D:
 	return Transform3D(Basis.looking_at(ahead-p,Vector3.UP,true),p+Vector3.UP*lift)
 
 func clearance(at: Vector3, forward: Vector3, reach: float) -> float:
+	var begin := Time.get_ticks_usec() if profiling else 0
 	query.from = position+at+Vector3.UP*.73
 	query.to = query.from+forward*reach
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if profiling:
+		if driving:
+			driver_us += Time.get_ticks_usec()-begin
+			vehicle_rays += 1
+		else:
+			pedestrian_us += Time.get_ticks_usec()-begin
+			walk_rays += 1
 	return query.from.distance_to(hit.position) if hit else reach
 
 func _physics_process(delta: float) -> void:
@@ -228,14 +244,19 @@ func _physics_process(delta: float) -> void:
 			offsets[i] = .55*sin(i*18.)
 			pace[i] = 1.42
 		show()
+	var started := Time.get_ticks_usec() if profiling else 0
+	driving = true
 	updates += 1
 	var dt := minf(delta,.1)
 	for i in CARS:
 		var t := on_path(road,cars[i],.01)
+		var watch := Time.get_ticks_usec() if profiling else 0
 		var ahead := t.affine_inverse()*(p-position)
 		var future := ahead+t.basis.inverse()*player.velocity*clampf((ahead.z-3.)/maxf(speeds[i],1.),0.,.48)
 		var yielding := ahead.z>=0 and ahead.z<14 and ((absf(ahead.x)<1.72 and absf(ahead.y)<2.4)
 			or (absf(future.x)<1.72 and absf(future.y)<2.4))
+		if profiling:
+			proximity_us += Time.get_ticks_usec()-watch
 		# Refresh a pair each tick. Keep counting down the remaining
 		# distance between samples, even at low rendering rates.
 		if (updates+i)%4==0 or speeds[i]==7.:
@@ -255,12 +276,16 @@ func _physics_process(delta: float) -> void:
 		cars[i] = fposmod(cars[i]+advance,road.get_baked_length())
 		lane_stop[i] -= advance
 		batches["car%d"%(i%4)].set_instance_transform(i/4,t)
+	driving = false
 	for i in WALKERS:
 		var t := on_path(walk,strides[i],.15)
+		var watch := Time.get_ticks_usec() if profiling else 0
 		var delta_p := t.affine_inverse()*(p-position)
 		var home := .55*sin(i*18.)
 		var lane := home
 		var near_player := absf(delta_p.y)<2. and absf(delta_p.x)<2.35 and delta_p.z> -1. and delta_p.z<4.
+		if profiling:
+			proximity_us += Time.get_ticks_usec()-watch
 		var obstacle := clearance(t.origin+t.basis.x*home-t.basis.z*.62,t.basis.z,3.62)
 		if near_player:
 			lane = -1.35 if delta_p.x>=0 else 1.35
@@ -294,3 +319,5 @@ func _physics_process(delta: float) -> void:
 			var leg := Transform3D(Basis(Vector3.RIGHT,swing),Vector3(s*.101,.899,0))
 			batches["arm%d"%(i%4)].set_instance_transform(i/4*2+side,t*arm)
 			batches["leg%d"%(i%4)].set_instance_transform(i/4*2+side,t*leg)
+	if profiling:
+		agent_us += Time.get_ticks_usec()-started

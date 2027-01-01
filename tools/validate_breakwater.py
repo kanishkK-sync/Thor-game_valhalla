@@ -99,7 +99,13 @@ def main():
     parser.add_argument('--soak', action='store_true')
     parser.add_argument('--extended',action='store_true',
                         help='Follow the standard sample with three minutes of real-time repeated landings')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--city-pair', action='store_true', help='Pair active and dormant circuits on the same district itinerary')
+    mode.add_argument('--district-soak', action='store_true', help='Ten minutes of rendered crossings with both hubs')
     args = parser.parse_args()
+    experiment = args.city_pair or args.district_soak
+    if experiment and (args.compare or args.soak or args.extended or args.uncapped or args.districts):
+        parser.error('Run the city experiment separately from regular validation')
     if args.extended and args.soak:
         parser.error('Choose the combined run or the ten-minute soak')
     if args.compare and (args.uncapped or args.soak or args.extended):
@@ -150,7 +156,7 @@ def main():
                     try:
                         while proc.poll() is None:
                             elapsed = time.monotonic()-begin
-                            if elapsed>(800 if (args.soak or args.extended) and profile else 180):
+                            if elapsed>(820 if (args.soak or args.extended or args.district_soak) and profile else 180):
                                 raise TimeoutError(name)
                             if profile:
                                 samples.append([elapsed,*sample(proc)])
@@ -199,12 +205,17 @@ def main():
         config.write_bytes(config.read_bytes().replace(b'core/breakwater.tscn',b'tests/breakwater.tscn'))
         preset.write_bytes(preset.read_bytes().replace(b'tests/*,',b''))
         route = work/'QuayTest.exe'
-        run('route_export',export+[route])
+        if not experiment:
+            run('route_export',export+[route])
         def benchmark(label, folder, stats, uncapped, city=False):
             command = [route,'--resolution','1920x1080','--','--output='+str(folder)]
             stats['uncapped'] = uncapped
             if uncapped:
                 command.append('--uncapped')
+            if args.district_soak:
+                command.append('--district-soak')
+            if label == 'dormant':
+                command.append('--no-agents')
             if not city:
                 command += ['--soak'] if args.soak else ['--capture']
             if args.extended and not city:
@@ -224,6 +235,21 @@ def main():
                                             peak_utilization=max(int(r[2]) for r in gpu))
             save()
 
+        if experiment:
+            config.write_bytes(config.read_bytes().replace(b'tests/breakwater.tscn',b'tests/metropolis.tscn'))
+            route = work/'MetropolisTest.exe'
+            run('experiment_export',export+[route])
+            for label in (['active','dormant'] if args.city_pair else ['soak']):
+                folder = out/label
+                folder.mkdir()
+                report[label] = {}
+                benchmark(label,folder,report[label],False,True)
+                metrics = report['checks'][label]['metrics']
+                required = 'QUAY_METROPOLIS ' if args.district_soak else 'QUAY_COST '
+                if not any(line.startswith(required) for line in metrics):
+                    raise RuntimeError('Missing experiment evidence')
+            print('MEASURED',out,flush=True)
+            return
         benchmark('route', out, report, args.uncapped)
         if args.compare:
             second = out/'uncapped'

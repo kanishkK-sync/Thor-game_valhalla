@@ -105,6 +105,15 @@ func run() -> void:
 		return
 	if "--movie" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless":
 		RenderingServer.frame_post_draw.connect(record_viewport)
+	await itinerary()
+	if RenderingServer.frame_post_draw.is_connected(record_viewport):
+		RenderingServer.frame_post_draw.disconnect(record_viewport)
+		print("QUAY_MOVIE frames=",(movie_frame+1)/2)
+	if "--sweep" in OS.get_cmdline_user_args():
+		await sweep()
+	await finish()
+
+func itinerary() -> void:
 	start("street")
 	await frames(120)
 	recording = ""
@@ -112,7 +121,7 @@ func run() -> void:
 	await leg(Vector3(-3,10,-54),210)
 	await leg(Vector3(-396,10,-54),700)
 	await brake()
-	check(life.hub==-1 and life.visible,"Yards circuit live")
+	confirm_yards()
 	await street_views(-1)
 	end_action("jump")
 	await lift(-1)
@@ -139,18 +148,18 @@ func run() -> void:
 	await leg(Vector3(-396,10,-54),1240)
 	await brake()
 	end_action("jump")
-	check(entered.has(1) and entered.has(-1),"both circuits entered")
+	confirm_circuits()
 	check(holes==0 and probes>5000,"no unsupported columns at speed")
 	check(missing==0 and max_step<1.05 and peak_speed>=47.8,"continuous streamed flight at cruise")
 	check(stream.loads>24 and stream.unloads>16 and stream.peak<=16,"bounded independent loading and eviction")
 	check(stream.urgent==0,"prefetch beats safety guard at cruise")
 	print("QUAY_CITY distance=",distance_run," speed=",peak_speed," max_step=",max_step," seams=",seams," unique=",visited.size()," probes=",probes," holes=",holes," missing=",missing," loads=",stream.loads," evictions=",stream.unloads," urgent=",stream.urgent," peak=",stream.peak," mount_us=",stream.worst_us," ai_frames=",life.updates)
-	if RenderingServer.frame_post_draw.is_connected(record_viewport):
-		RenderingServer.frame_post_draw.disconnect(record_viewport)
-		print("QUAY_MOVIE frames=",(movie_frame+1)/2)
-	if "--sweep" in OS.get_cmdline_user_args():
-		await sweep()
-	await finish()
+
+func confirm_yards() -> void:
+	check(life.hub==-1 and life.visible,"Yards circuit live")
+
+func confirm_circuits() -> void:
+	check(entered.has(1) and entered.has(-1),"both circuits entered")
 
 func leg(goal: Vector3, limit: int) -> void:
 	start("flight_high" if goal.y>100 else "flight_low")
