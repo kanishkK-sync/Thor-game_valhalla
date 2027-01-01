@@ -91,6 +91,8 @@ def summary(trace):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--godot', default=os.environ.get('VALHALLA_GODOT_EXE', DEFAULT))
+    parser.add_argument('--districts', action='store_true',
+                        help='Also export and measure the cross-district landmarks and street route')
     parser.add_argument('--compare', action='store_true',
                         help='Profile capped and uncapped routes with the same test executable')
     parser.add_argument('--uncapped', action='store_true', help='Remove pacing only during the measured test route')
@@ -198,17 +200,18 @@ def main():
         preset.write_bytes(preset.read_bytes().replace(b'tests/*,',b''))
         route = work/'QuayTest.exe'
         run('route_export',export+[route])
-        def benchmark(label, folder, stats, uncapped):
+        def benchmark(label, folder, stats, uncapped, city=False):
             command = [route,'--resolution','1920x1080','--','--output='+str(folder)]
             stats['uncapped'] = uncapped
             if uncapped:
                 command.append('--uncapped')
-            command += ['--soak'] if args.soak else ['--capture']
-            if args.extended:
+            if not city:
+                command += ['--soak'] if args.soak else ['--capture']
+            if args.extended and not city:
                 command.append('--extended')
             run(label,command,True,'QUAY_FAILURES=0',True,folder,stats)
             stats['profile'] = summary(folder/'quay.csv')
-            if args.extended:
+            if args.extended and not city:
                 if not any(line.startswith('EXTENDED_COMPLETE ') for line in report['checks'][label]['metrics']):
                     raise RuntimeError('Missing extended run completion')
                 stats['extended'] = summary(folder/'extended.csv')['all']
@@ -227,6 +230,16 @@ def main():
             second.mkdir()
             report['comparison'] = {}
             benchmark('uncapped', second, report['comparison'], True)
+        if args.districts:
+            config.write_bytes(config.read_bytes().replace(b'tests/breakwater.tscn',b'tests/districts.tscn'))
+            route = work/'DistrictTest.exe'
+            run('district_export',export+[route])
+            city_folder = out/'districts'
+            city_folder.mkdir()
+            report['districts'] = {}
+            benchmark('districts', city_folder, report['districts'], args.uncapped, True)
+            if not any(line.startswith('QUAY_CITY ') for line in report['checks']['districts']['metrics']):
+                raise RuntimeError('Missing district traversal evidence')
         shutil.copy2(ROOT/'addons/terrain_3d/LICENSE.txt',out/'Terrain3D-license.txt')
         print('VERIFIED',exe,flush=True)
 

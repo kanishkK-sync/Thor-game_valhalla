@@ -46,7 +46,7 @@ func _process(_delta: float) -> void:
 		str(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		str(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 		str(get_tree().get_node_count()),str(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
-		str(game.arena.resident.size()),str(game.arena.activations),str(hero.velocity.length())]))
+		str(cell_count()),str(load_count()),str(hero.velocity.length())]))
 	last_frame = now
 
 func _physics_process(_delta: float) -> void:
@@ -71,8 +71,17 @@ func _physics_process(_delta: float) -> void:
 	distance_run += step
 	if hero.flying:
 		peak_speed = maxf(peak_speed,hero.velocity.length())
-	if not game.arena.resident.has(roundi(p.z/108.0)):
+	if not local_ready(p):
 		missing += 1
+
+func cell_count() -> int:
+	return game.arena.resident.size()
+
+func load_count() -> int:
+	return game.arena.activations
+
+func local_ready(p: Vector3) -> bool:
+	return game.arena.resident.has(roundi(p.z/108.0))
 
 func start(label: String) -> void:
 	recording = label

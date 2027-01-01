@@ -1,0 +1,216 @@
+extends Node3D
+## Two short one-way demonstration circuits. Only the nearer one can be live.
+## Agents are visual, never physics obstacles or valid recovery anchors.
+const CARS := 8
+const WALKERS := 16
+const IN_RADIUS := 160.
+const OUT_RADIUS := 185.
+const PAINT := ["ac4936","efdfbd","506e79","d99043"]
+const JACKETS := ["34485c","b06437","487875","80494c"]
+var player: PlayerController
+var hub := 0
+var road := Curve3D.new()
+var walk := Curve3D.new()
+var cars := PackedFloat32Array()
+var speeds := PackedFloat32Array()
+var batches := {}
+var people := PackedVector3Array()
+var elapsed := 0.
+var updates := 0
+var yields := 0
+var box := BoxMesh.new()
+var orb := SphereMesh.new()
+var wheel := CylinderMesh.new()
+var finish := StandardMaterial3D.new()
+
+func _ready() -> void:
+	player = get_parent().get_node("Player")
+	orb.radial_segments = 10
+	orb.rings = 5
+	wheel.radial_segments = 14
+	wheel.height = 1
+	wheel.rings = 1
+	finish.vertex_color_use_as_albedo = true
+	finish.roughness = .55
+	finish.metallic = .13
+	circuit(road,68.5,50.6,7.)
+	circuit(walk,60.4,43.,4.)
+	for i in 4:
+		vehicle(i)
+		walker(i)
+	people.resize(WALKERS)
+	cars.resize(CARS)
+	speeds.resize(CARS)
+	hide()
+
+func circuit(curve: Curve3D, w: float, d: float, r: float) -> void:
+	curve.bake_interval = .42
+	for corner in 4:
+		var o := Vector3((w-r)*(1 if corner in [0,3] else -1),0,(d-r)*(1 if corner<2 else -1))
+		for j in 9:
+			var angle := (corner+j/8.)*PI*.5
+			curve.add_point(o+Vector3(cos(angle)*r,0,sin(angle)*r))
+	curve.add_point(curve.get_point_position(0))
+
+# Bake small coloured solid parts once, then submit four bodies per clothing
+# palette as instances. Legs and arms swing about hip and shoulder pivots.
+func piece(st: SurfaceTool, mesh: PrimitiveMesh, p: Vector3, size: Vector3, color: String, tilt := 0.) -> void:
+	var shape := mesh.get_mesh_arrays()
+	var verts: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
+	var m := Basis(Vector3.FORWARD,tilt)*Basis.from_scale(size)
+	var n := m.inverse().transposed()
+	for index in shape[Mesh.ARRAY_INDEX]:
+		st.set_color(Color(color).srgb_to_linear())
+		st.set_normal((n*normals[index]).normalized())
+		st.add_vertex(p+m*verts[index])
+
+func start_mesh() -> SurfaceTool:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+func register(st: SurfaceTool, key: String, count: int) -> void:
+	st.index()
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = st.commit()
+	multi.instance_count = count
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = multi
+	node.material_override = finish
+	add_child(node)
+	batches[key] = multi
+
+# Eight-sided cross sections across the wheelbase with tapered glass and
+# clipped body corners. Roof and shoulder widths vary along the length.
+func coachwork(st: SurfaceTool, rows: Array, color: String) -> void:
+	var prior: Array[Vector3] = []
+	for row in rows:
+		var w: float = row[1]
+		var z: float = row[2]
+		var cut: float = row[3]
+		var ring: Array[Vector3] = []
+		for xz in [Vector2(-w+cut,z),Vector2(w-cut,z),Vector2(w,z-cut),Vector2(w,-z+cut),
+				Vector2(w-cut,-z),Vector2(-w+cut,-z),Vector2(-w,-z+cut),Vector2(-w,z-cut)]:
+			ring.append(Vector3(xz.x,row[0],xz.y+row[4]))
+		if not prior.is_empty():
+			for i in 8:
+				var j := (i+1)%8
+				var normal: Vector3 = (prior[j]-prior[i]).cross(ring[i]-prior[i]).normalized()
+				for pt in [prior[i],ring[i],prior[j],prior[j],ring[i],ring[j]]:
+					st.set_normal(normal)
+					st.set_color(Color(color).srgb_to_linear())
+					st.add_vertex(pt)
+		prior = ring
+	for i in range(1,7):
+		for pt in [prior[0],prior[i+1],prior[i]]:
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(color).srgb_to_linear())
+			st.add_vertex(pt)
+
+func vehicle(idx: int) -> void:
+	var st := start_mesh()
+	var paint: String = PAINT[idx]
+	var van := idx==1
+	var cap := 1.89 if van else 1.43
+	piece(st,box,Vector3(0,.43,0),Vector3(1.83,.28,4.36),"233039")
+	coachwork(st,[[.35,.89,2.12,.18,0],[.57,.96,2.24,.23,0],[.87,.947,2.23,.21,0],
+		[.973,.891,2.11,.24,-.02],[1.015,.88,1.58,.21,-.21]],paint)
+	coachwork(st,[[1.016,.86,1.57,.22,-.21],[cap,.715,1.04,.2,-.31]],"1d3443")
+	coachwork(st,[[cap,.74,1.1,.2,-.31],[cap+.06,.688,.99,.15,-.31]],paint)
+	for z in [-1,1]:
+		piece(st,box,Vector3(0,.51,z*2.195),Vector3(1.46,.045,.134),"879397")
+		piece(st,box,Vector3(0,.41,z*2.137),Vector3(1.63,.084,.126),"262930")
+	if van:
+		piece(st,box,Vector3(0,1.43,-1.06),Vector3(1.86,.96,2.22),paint)
+	for s in [-1,1]:
+		for z in [-1.4,1.4]:
+			piece(st,wheel,Vector3(s*.892,.35,z),Vector3(.68,.23,.68),"141922",PI*.5)
+			piece(st,wheel,Vector3(s*1.017,.35,z),Vector3(.43,.034,.43),"acb6b8",PI*.5)
+			piece(st,wheel,Vector3(s*1.04,.35,z),Vector3(.215,.024,.215),"47545e",PI*.5)
+		piece(st,box,Vector3(s*.79,(cap+1.)/2,-.32),Vector3(.062,cap-.99,.11),paint,s*-.285)
+		piece(st,box,Vector3(s*.916,.94,-.16),Vector3(.057,.032,3.14),"bac5c7")
+		piece(st,box,Vector3(s*.964,.45,0),Vector3(.047,.12,2.16),"23282c")
+		for z in [-1.15,-.16]:
+			piece(st,box,Vector3(s*.955,.849,z),Vector3(.061,.045,.21),"bac5c7")
+		piece(st,box,Vector3(s*.99,1.1,.86),Vector3(.21,.125,.28),paint)
+		piece(st,box,Vector3(s*.587,.822,2.228),Vector3(.57,.142,.045),"fff3be")
+		piece(st,box,Vector3(s*.651,.82,-2.226),Vector3(.42,.166,.056),"ff4726")
+	piece(st,box,Vector3(0,.62,2.23),Vector3(1.09,.19,.044),"142029")
+	piece(st,box,Vector3(0,.68,-2.244),Vector3(.51,.15,.044),"eee6c4")
+	register(st,"car%d"%idx,CARS/4)
+
+func walker(idx: int) -> void:
+	var st := start_mesh()
+	var cloth: String = JACKETS[idx]
+	var skin: String = ["ac6849","d6a179","965c42","d29b68"][idx]
+	piece(st,orb,Vector3(0,1.18,0),Vector3(.47,.68,.33),cloth)
+	piece(st,box,Vector3(0,1.05,0),Vector3(.405,.35,.306),cloth)
+	piece(st,orb,Vector3(0,1.63,.025),Vector3(.252,.32,.27),skin)
+	piece(st,orb,Vector3(0,1.711,-.013),Vector3(.27,.218,.292),"3c2926")
+	piece(st,box,Vector3(0,1.489,0),Vector3(.14,.16,.128),skin)
+	piece(st,box,Vector3(0,1.23,-.161),Vector3(.32,.39,.14),"443e38")
+	register(st,"coat%d"%idx,WALKERS/4)
+	st = start_mesh()
+	piece(st,orb,Vector3(0,-.275,0),Vector3(.132,.65,.15),cloth)
+	piece(st,orb,Vector3(0,-.604,0),Vector3(.102,.168,.113),skin)
+	register(st,"arm%d"%idx,WALKERS/2)
+	st = start_mesh()
+	piece(st,orb,Vector3(0,-.215,0),Vector3(.188,.61,.198),"2b3640")
+	piece(st,box,Vector3(0,-.617,-.01),Vector3(.127,.475,.155),"35404c")
+	piece(st,box,Vector3(0,-.845,.043),Vector3(.157,.104,.276),"252426")
+	register(st,"leg%d"%idx,WALKERS/2)
+
+func on_path(curve: Curve3D, distance: float, lift: float) -> Transform3D:
+	var length := curve.get_baked_length()
+	var p := curve.sample_baked(fposmod(distance,length))
+	var ahead := curve.sample_baked(fposmod(distance+.65,length))
+	return Transform3D(Basis.looking_at(ahead-p,Vector3.UP,true),p+Vector3.UP*lift)
+
+func _process(delta: float) -> void:
+	var p := player.global_position
+	if not p.is_finite():
+		return
+	if hub and p.distance_to(position)>OUT_RADIUS:
+		hub = 0
+		hide()
+	if not hub:
+		var candidate := Vector3(signf(p.x)*396,0,0)
+		if absf(p.x)<180 or p.distance_to(candidate)>IN_RADIUS:
+			return
+		hub = signi(int(p.x))
+		position = candidate
+		for i in CARS:
+			cars[i] = i*road.get_baked_length()/CARS
+			speeds[i] = 7.
+		show()
+	updates += 1
+	elapsed+=delta
+	var dt := minf(delta,.1)
+	for i in CARS:
+		var t := on_path(road,cars[i],.01)
+		var ahead := t.affine_inverse()*(p-position)
+		var yielding := absf(ahead.x)<1.6 and absf(ahead.y)<2.4 and ahead.z>0 and ahead.z<10
+		var gap := fposmod(cars[(i+1)%CARS]-cars[i],road.get_baked_length())
+		var target := minf(9.5,maxf(0,(gap-6.)*1.4))
+		if yielding:
+			target = minf(target,maxf(0,(ahead.z-3.)*1.65))
+			yields += 1
+		speeds[i] = move_toward(speeds[i],target,dt*(14. if speeds[i]>target else 3.8))
+		cars[i] = fposmod(cars[i]+minf(speeds[i]*dt,maxf(0.,gap-5.7)),road.get_baked_length())
+		batches["car%d"%(i%4)].set_instance_transform(i/4,t)
+	for i in WALKERS:
+		var distance := elapsed*1.42+i*walk.get_baked_length()/WALKERS+sin(i*37.)*5.4
+		var phase := distance*4.4
+		var t := on_path(walk,distance,.15+.024*absf(sin(phase)))
+		t.origin+=t.basis.x*(.65*sin(i*18.))
+		people[i] = t.origin
+		batches["coat%d"%(i%4)].set_instance_transform(i/4,t)
+		for side in 2:
+			var s := side*2-1
+			var swing := sin(phase)*s*.43
+			var arm := Transform3D(Basis(Vector3.RIGHT,-swing),Vector3(s*.24,1.391,0))
+			var leg := Transform3D(Basis(Vector3.RIGHT,swing),Vector3(s*.101,.899,0))
+			batches["arm%d"%(i%4)].set_instance_transform(i/4*2+side,t*arm)
+			batches["leg%d"%(i%4)].set_instance_transform(i/4*2+side,t*leg)

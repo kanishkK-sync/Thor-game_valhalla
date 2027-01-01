@@ -1,5 +1,5 @@
 extends "res://core/exploration.gd"
-## One live district for the title and free flight. Harbor remains its own test entry.
+## Three connected districts for the title and free flight. Harbor remains its own test entry.
 var title := preload("res://ui/quay_title.gd").new()
 var shot := Camera3D.new()
 var in_title := true
@@ -7,7 +7,7 @@ var hud := preload("res://ui/quay_hud.gd").new()
 
 func _ready() -> void:
 	super()
-	player.recovery.floor_bounds = AABB(Vector3(-180,-18,-486),Vector3(360,17.8,756))
+	player.recovery.floor_bounds = AABB(Vector3(-612,-18,-486),Vector3(1224,17.8,756))
 	pause_menu.flight_suit = true
 	add_child(title)
 	title.enter.connect(begin)

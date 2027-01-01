@@ -184,9 +184,9 @@ func controls_card(back: Callable) -> void:
 				"LEFT CLICK":"Throw or recall disc / axe cleave",
 				"RIGHT CLICK":"Charge disc / sustain beam",
 				"X  /  F":"Sky strike at full charge",
-				"M  /  H":"Mute or restore audio"}
+				"M  /  H":"Audio   /   Landmark bearings"}
 			if guide.has(pair[0]):
-				label(grid,"M" if pair[0]=="M  /  H" else pair[0],18,ICE)
+				label(grid,pair[0],18,ICE)
 				label(grid,guide[pair[0]],20)
 				continue
 		if exploration and pair[0] == "ESC  /  R":

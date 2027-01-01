@@ -1,5 +1,7 @@
 extends Node3D
-## Collision and skyline stay resident. Stream just the near geometry in 108 m strips.
+## Keep the original Quay backbone. The two outer districts stream in both axes.
+var promenade := preload("res://world/promenade.gd").new()
+var districts := preload("res://world/district_stream.gd").new()
 const Kit = preload("res://world/quay_kit.gd")
 var closing := false
 var environment := Environment.new()
@@ -39,6 +41,9 @@ func _ready() -> void:
 			collision.position = box.get_center()
 			body.add_child(collision)
 		batch(kit,body)
+	districts.name = "DistrictStream"
+	add_child(districts)
+	add_child(promenade)
 	# Warm the first view before the title appears.
 	for id in [-1,0,1]:
 		var kit := Kit.new()
@@ -233,10 +238,11 @@ func activate(id: int, kit: Kit) -> void:
 
 func _process(_delta: float) -> void:
 	var z: float = $Player.global_position.z
-	if not is_finite(z):
+	if not $Player.global_position.is_finite():
 		return
+	var lateral := maxf(0.,absf($Player.global_position.x)-180.)
 	for id: int in resident.keys():
-		if absf(z-id*Kit.SPAN) > 2.32*Kit.SPAN:
+		if lateral>185 or absf(z-id*Kit.SPAN) > 2.32*Kit.SPAN:
 			resident[id].queue_free()
 			resident.erase(id)
 			evictions += 1
@@ -245,7 +251,7 @@ func _process(_delta: float) -> void:
 		if WorkerThreadPool.is_task_completed(job.task):
 			WorkerThreadPool.wait_for_task_completion(job.task)
 			jobs.erase(id)
-			if absf(z-id*Kit.SPAN) < 2.2*Kit.SPAN:
+			if lateral<160 and absf(z-id*Kit.SPAN) < 2.2*Kit.SPAN:
 				activate(id,job.kit)
 			break
 	var nearest := roundi(z/Kit.SPAN)
@@ -253,7 +259,7 @@ func _process(_delta: float) -> void:
 		var id: int = nearest+offset
 		if id<Kit.FIRST or id>Kit.LAST or jobs.has(id) or resident.has(id):
 			continue
-		if absf(z-id*Kit.SPAN) < 1.8*Kit.SPAN and jobs.size()<2:
+		if lateral<160 and absf(z-id*Kit.SPAN) < 1.8*Kit.SPAN and jobs.size()<2:
 			var kit := Kit.new()
 			jobs[id] = {"kit":kit, "task":WorkerThreadPool.add_task(kit.detail.bind(id))}
 

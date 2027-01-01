@@ -1,0 +1,146 @@
+extends Node3D
+## No physics or detailed meshes are kept on the far skyline nodes.
+const Cell = preload("res://world/city_cell.gd")
+const REQUEST := 128.
+const KEEP := 161.
+const GUARD := 48.
+var active := {}
+var skyline := {}
+var pending := {}
+var loads := 0
+var unloads := 0
+var urgent := 0
+var peak := 0
+var worst_us := 0
+var player: PlayerController
+var arena: Node3D
+
+func _ready() -> void:
+	arena = get_parent()
+	player = arena.get_node("Player")
+	process_physics_priority = -50
+	var far_material := ShaderMaterial.new()
+	far_material.shader = preload("res://shaders/district_skyline.gdshader")
+	for col in range(-3,4):
+		if col==0:
+			continue
+		for row in range(Cell.FIRST,Cell.LAST+1):
+			var id := Vector2i(col,row)
+			var shell := Cell.new()
+			shell.build(id,false)
+			var far := Node3D.new()
+			far.name = "Skyline_%d_%d"%[col,row]
+			# Collapse all non-cylindrical proxy instances into one draw.
+			var far_kit := Cell.new()
+			var slots := {"wall":1,"asphalt":2,"quay":3,"glass":4}
+			for style in shell.groups:
+				var target := "round" if style=="round" else "matte"
+				if not far_kit.groups.has(target):
+					far_kit.groups[target] = []
+				for item in shell.groups[style]:
+					var tint: Color = item[1]
+					if style in ["matte","round","glass"]:
+						tint = tint.srgb_to_linear()
+					tint.a = float(slots.get(style,0))*.2
+					far_kit.groups[target].append([item[0],tint])
+			arena.batch(far_kit,far)
+			for visual: MultiMeshInstance3D in far.get_children():
+				visual.material_override = far_material
+				visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			skyline[id] = far
+			add_child(far)
+
+func distance_to_cell(p: Vector3, key: Vector2i) -> float:
+	var d := (p-Cell.center(key)).abs()
+	return Vector2(maxf(0,d.x-72),maxf(0,d.z-54)).length()
+
+func mount(key: Vector2i, kit: Cell) -> void:
+	var start := Time.get_ticks_usec()
+	var body := StaticBody3D.new()
+	body.name = "Block_%d_%d"%[key.x,key.y]
+	for i in kit.solids.size():
+		var box: AABB = kit.solids[i]
+		var shape := CollisionShape3D.new()
+		if kit.drums.has(i):
+			var cylinder := CylinderShape3D.new()
+			cylinder.radius = box.size.x*.5
+			cylinder.height = box.size.y
+			shape.shape = cylinder
+		else:
+			var cube := BoxShape3D.new()
+			cube.size = box.size
+			shape.shape = cube
+		shape.position = box.get_center()
+		body.add_child(shape)
+	for style in ["matte","round","glass"]:
+		for item in kit.groups.get(style,[]):
+			item[1] = item[1].srgb_to_linear()
+	arena.batch(kit,body)
+	add_child(body)
+	skyline[key].hide()
+	active[key] = body
+	loads += 1
+	peak = maxi(active.size(),peak)
+	worst_us = maxi(worst_us,Time.get_ticks_usec()-start)
+
+func resolve(key: Vector2i) -> Cell:
+	var task: Dictionary = pending[key]
+	WorkerThreadPool.wait_for_task_completion(task.ticket)
+	pending.erase(key)
+	return task.kit
+
+func _physics_process(_delta: float) -> void:
+	var p := player.global_position
+	if player.recovery.invalid(player.global_transform,player.velocity):
+		p = player.recovery.anchor.origin
+	if not p.is_finite():
+		return
+	for key: Vector2i in active.keys():
+		if distance_to_cell(p,key)>KEEP:
+			var body: StaticBody3D = active[key]
+			remove_child(body)
+			body.queue_free()
+			active.erase(key)
+			skyline[key].show()
+			unloads += 1
+	var mounted := false
+	for key: Vector2i in pending.keys():
+		if WorkerThreadPool.is_task_completed(pending[key].ticket):
+			var kit := resolve(key)
+			if distance_to_cell(p,key)<KEEP:
+				mount(key,kit)
+				mounted = true
+				break
+	if absf(p.x)<180.-REQUEST:
+		return
+	var next := Vector2i.ZERO
+	var best := REQUEST
+	# This search covers only the current side and nearby rows. Even when the
+	# pilot reverses, all directions have a full second of safety at 48 m/s.
+	var row := Cell.address(p).y
+	for x in range(1,4):
+		for y in range(maxi(Cell.FIRST,row-2),mini(Cell.LAST,row+2)+1):
+			var key := Vector2i(x*signi(int(p.x)),y)
+			if active.has(key):
+				continue
+			var d := distance_to_cell(p,key)
+			if d<=GUARD:
+				# Also covers an instant recovery to a previously evicted anchor.
+				var kit: Cell
+				if pending.has(key):
+					kit = resolve(key)
+				else:
+					kit = Cell.new()
+					kit.build(key,true)
+				urgent += 1
+				mount(key,kit)
+			elif d<best and not pending.has(key):
+				best = d
+				next = key
+	if next.x!=0 and pending.size()<2 and not mounted:
+		var kit := Cell.new()
+		pending[next] = {"kit":kit,"ticket":WorkerThreadPool.add_task(kit.build.bind(next,true))}
+
+func _exit_tree() -> void:
+	for key: Vector2i in pending.keys():
+		resolve(key)
