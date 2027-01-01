@@ -1,3 +1,9 @@
+# Operation 04 · 1 January 2027
+
+[Ember Yards and Meridian Reach](OPERATION_04.md) now border Central Quay. The connected playable footprint measures 1,224 × 756 m. H toggles turn cues and deck heights. The 42 new blocks stream collision and detailed geometry independently around the pilot. Coarse skyline proxies and the original central foundations stay resident. Eight cars and sixteen walkers circulate near either demonstration block. The simplified actors do not participate in physics.
+
+The [release profile](PERFORMANCE_REPORT.md) covers a continuous 2.59 km controller route plus the previous Quay route. [Verification](TEST_REPORT.md) distinguishes the flown sample from a separate all-cell inspection and lists unverified conditions. No new missions, districts outside the two wings, engine migration or changes to Kestrel's rig or clips.
+
 # Operation 03 · 31 December 2026
 
 The current district remains a native Windows exploration slice. [Review 18 game views under three conditions](OPERATION_03.md), [authoring notes](BLENDER_PIPELINE.md), [source assets](ASSET_MANIFEST.md), [test log](TEST_REPORT.md), [profile](PERFORMANCE_REPORT.md) and [handover](NEXT_SESSION_HANDOVER.md) supersede the earlier sections. The controller, 25 runtime bones, 18 actions, MARE, seven strips and previous harbor and coast remain. No new districts or story systems.

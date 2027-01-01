@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakwater · Flight guide</title>
+<style>
+*{box-sizing:border-box}
+body{background:#08131d;color:#e8f0f4;font:16px/1.5 "Segoe UI",sans-serif;margin:3vh auto 6vh;width:min(94%,1350px)}
+h1,h2{font-weight:500;line-height:1.15;margin:.2em 0 .55em}
+small{letter-spacing:.19em;color:#e5bd81}
+main{display:grid;gap:1.6rem;grid-template-columns:1.38fr 1fr}
+section,aside{min-width:0}svg{display:block;background:#10283a;width:100%;border:1px solid #345063}
+svg text{fill:#deedf4;font-size:26px;letter-spacing:2px;text-anchor:middle}
+#points circle{stroke:#ffcf87;stroke-width:4;fill:#091c2a}
+#points text{font-size:24px;font-weight:650;letter-spacing:0;fill:#ffcf87}
+#points g{cursor:pointer}
+#points g.current circle,#points g:hover circle{fill:#ffcf87}
+#points g.current text,#points g:hover text{fill:#091c2a}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+button{color:inherit;font:inherit;font-size:15px;background:#122736;border:1px solid #345063;padding:.4em .73em;cursor:pointer;border-radius:2px}
+[aria-pressed=true]{border-color:#edb66e;color:#ffd093}
+img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;margin-bottom:1em}
+p{color:#c6d4dd;margin:.6em 0}strong{color:#ffd093}a{color:#9de2da}
+@media(max-width:840px){main{grid-template-columns:1fr}body{margin-top:1.5vh}}
+</style>
+<small>BREAKWATER &nbsp; / &nbsp; 04</small>
+<h1>Flight guide</h1>
+<main>
+<section>
+<svg viewBox="-644 -518 1288 820" role="group" aria-label="Schematic of the three districts with seven inspection points, north up">
+<defs>
+<pattern id="yards" patternUnits="userSpaceOnUse" x="-612" y="-486" width="144" height="108"><rect x="8" y="6.5" width="128" height="95" fill="#724738" rx="2"/></pattern>
+<pattern id="reach" patternUnits="userSpaceOnUse" x="180" y="-486" width="144" height="108"><rect x="8" y="6.5" width="128" height="95" fill="#1b595e" rx="2"/></pattern>
+<pattern id="quay" patternUnits="userSpaceOnUse" x="0" y="-486" width="44" height="108"><rect x="4" y="6.5" width="36" height="95" fill="#405263"/></pattern>
+</defs>
+<rect x="-612" y="-486" width="1224" height="756" fill="#14202c"/>
+<rect x="-612" y="-486" width="432" height="756" fill="url(#yards)"/>
+<rect x="-180" y="-486" width="360" height="756" fill="url(#quay)"/>
+<rect x="180" y="-486" width="432" height="756" fill="url(#reach)"/>
+<path d="M0 -486V270" stroke="#14202c" stroke-width="16"/>
+<text x="-396" y="-406">EMBER YARDS</text><text x="0" y="-406">CENTRAL QUAY</text><text x="396" y="-406">MERIDIAN REACH</text>
+<path d="M-540 -108 H540" fill="none" stroke="#92e0dd" stroke-width="6" stroke-dasharray="16 12"/>
+<path d="M-3 17V-54H-396 M-3 -54H396" fill="none" stroke="#f7c579" stroke-width="6"/>
+<g fill="none" stroke="#f6f0dc" stroke-width="3">
+<rect x="-464.5" y="-50.6" width="137" height="101.2" rx="7"/><rect x="327.5" y="-50.6" width="137" height="101.2" rx="7"/>
+</g>
+<g id="points"></g>
+<path d="M-564 185v13h100v-13 M538 215v-66l-10 17m10 -17l10 17" stroke="#fff" fill="none" stroke-width="4"/>
+<text x="-512" y="236">100 m</text><text x="538" y="134">N</text>
+</svg>
+<nav id="nav" aria-label="Choose a viewpoint"></nav>
+<p><strong>Gold</strong> follows the low boulevard at 10 m. <span style="color:#92e0dd">Teal</span> connects the roofs at 170 m cruise altitude. White loops mark the street demonstrations.</p>
+<p>This schematic shows block boundaries and suggested routes. Climb clear of the buildings before turning. Press <strong>H</strong> in the game for live turn cues.</p>
+</section>
+<aside aria-live="polite"><a id="full"><img id="shot" alt=""></a><small id="area"></small><h2 id="name"></h2><p id="tip"></p><p id="coords"></p></aside>
+</main>
+<script>
+const stops = [
+ ['Start',-3,17,'guide','Central Quay','Go straight to the first full crossing, about 71 m ahead. Turn west for the clock or east for the high gallery.'],
+ ['Iron portal',-252,-54,'portal-1','Ember Yards','Stay over the double line below the steel span. Clearance is 18 m.'],
+ ['Works walk',-396,0,'west_life','Ember Yards','Follow the pavement around the foundry block. Cars circulate on the lanes outside the sidewalk.'],
+ ['Timeworks',-540,-108,'clock','Ember Yards','Land at 60 m in the open centre above the clock. Fly south off the deck before climbing to 170 m.'],
+ ['East portal',252,-54,'portal1','Meridian Reach','A turquoise truss marks the gardens. Keep below 30 m or fly over the structure.'],
+ ['Garden walk',396,0,'east_street','Meridian Reach','Approach the tree-lined street one block past the portal to see the second pedestrian and traffic circuit.'],
+ ['Meridian',540,-108,'reach','Meridian Reach','Brake above the slot between the twin towers. Drop onto the upper bridge at 108 m.']
+]
+const id = key => document.getElementById(key)
+const points = id('points'), nav = id('nav')
+function select(i){
+ const [name,x,z,file,area,tip] = stops[i]
+ id('shot').src = id('full').href = file+'.jpg'
+ id('shot').alt = name
+ id('area').textContent = area.toUpperCase()
+ id('name').textContent = name
+ id('tip').textContent = tip
+ id('coords').textContent = 'X  '+x+' m   /   Z  '+z+' m'
+ for(let j=0;j<stops.length;j++){
+   nav.children[j].setAttribute('aria-pressed',String(i===j))
+   points.children[j].classList.toggle('current',i===j)
+ }
+}
+stops.forEach(([name,x,z],i)=>{
+ const node=document.createElementNS('http://www.w3.org/2000/svg','g')
+ node.innerHTML='<circle r="24"/><text y="8">'+(i+1)+'</text>'
+ node.setAttribute('transform','translate('+x+' '+z+')')
+ const btn=document.createElement('button')
+ btn.textContent=(i+1)+'  '+name
+ btn.onclick=node.onclick=()=>select(i)
+ nav.append(btn)
+ points.append(node)
+})
+select(3)
+</script></html>

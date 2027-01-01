@@ -9,6 +9,16 @@ var cam := Camera3D.new()
 var entered := {}
 var seams := 0
 var last_id := Vector2i.ZERO
+var movie_frame := 0
+
+func record_viewport() -> void:
+	if movie_frame%2==0:
+		var image := get_viewport().get_texture().get_image()
+		image.resize(960,540,Image.INTERPOLATE_BILINEAR)
+		if image.save_jpg(output.path_join("f%04d.jpg"%(movie_frame/2)),.93)!=OK:
+			check(false,"save viewport recording")
+			RenderingServer.frame_post_draw.disconnect(record_viewport)
+	movie_frame += 1
 
 func cell_count() -> int:
 	return stream.active.size()
@@ -93,6 +103,8 @@ func run() -> void:
 		await postcards()
 		await finish()
 		return
+	if "--movie" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless":
+		RenderingServer.frame_post_draw.connect(record_viewport)
 	start("street")
 	await frames(120)
 	recording = ""
@@ -133,6 +145,9 @@ func run() -> void:
 	check(stream.loads>24 and stream.unloads>16 and stream.peak<=16,"bounded independent loading and eviction")
 	check(stream.urgent==0,"prefetch beats safety guard at cruise")
 	print("QUAY_CITY distance=",distance_run," speed=",peak_speed," max_step=",max_step," seams=",seams," unique=",visited.size()," probes=",probes," holes=",holes," missing=",missing," loads=",stream.loads," evictions=",stream.unloads," urgent=",stream.urgent," peak=",stream.peak," mount_us=",stream.worst_us," ai_frames=",life.updates)
+	if RenderingServer.frame_post_draw.is_connected(record_viewport):
+		RenderingServer.frame_post_draw.disconnect(record_viewport)
+		print("QUAY_MOVIE frames=",(movie_frame+1)/2)
 	if "--sweep" in OS.get_cmdline_user_args():
 		await sweep()
 	await finish()
@@ -278,6 +293,19 @@ func sweep() -> void:
 		var top := hero.get_world_3d().direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters3D.create(roof+Vector3.UP*2,roof-Vector3.UP,1))
 		check(not top.is_empty() and absf(top.position.y-roof.y)<.03,"roof support "+str(id))
+		# One isolated downhill approach to an independent target in every cell.
+		hero.reset_traversal()
+		hero.global_position = roof+Vector3.UP*13
+		await ticks(3)
+		hold_action("slam_dive")
+		await ticks(2)
+		end_action("slam_dive")
+		for i in 34:
+			if hero.motion.landing:
+				break
+			await ticks(1)
+		check(hero.motion.landing and hero.is_on_floor() and hero.global_position.distance_to(roof)<.04,
+			"roof dive contact "+str(id))
 	# Establish an anchor on the high bridge, move the observer away until
 	# the body has been freed, then exercise the real recovery policy.
 	hero.reset_traversal()

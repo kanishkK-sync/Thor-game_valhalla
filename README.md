@@ -1,3 +1,7 @@
+## Operation 04 · Three districts
+
+[Open the route guide and screenshots](docs/OPERATION_04.md). Press **H** for bearings. From the starting street, head forward to the first intersection. Turn left for Ember Yards and the Timeworks clock, or right for Meridian Reach and the high gallery. Run `python -B tools/validate_breakwater.py --godot <console-editor-path> --districts` for both packaged routes.
+
 # Project Valhalla · Breakwater
 
 [Operation 03 · Gameplay comparison](docs/OPERATION_03.md) covers the revised Kestrel, daylight and Central Quay architecture. Open [the local comparison viewer](docs/validation/operation03/index.html) from a checkout to compare all 18 views with the previous lighting and current daylight.

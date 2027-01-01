@@ -1,3 +1,32 @@
+# Operation 04 · District streaming · 1 January 2027
+
+[Windows metrics](validation/operation04/windows.json) · [Original route trace](validation/operation04/quay.csv.gz) · [District trace](validation/operation04/districts.csv.gz)
+
+Godot 4.4.1 on Windows, Vulkan Forward+, NVIDIA RTX 3050 Laptop GPU with 4 GB. Both instrumented Windows release exports used a 1920 × 1080 viewport on Balanced, 90% internal resolution (nominally 1728 × 972), 60 FPS limit and VSync. Windows reported a 1920 × 1055 client area with viewport stretch. Build and import began on battery. Windows reported external power during the Quay return flight, before and during the district run, and after the tests. An earlier battery-powered editor capture showed approximately 33 ms frame intervals. The measurements below cannot establish battery performance. Fixed-step images and headless checks are excluded.
+
+| Route | Samples | Recorded s | Mean FPS | 1% low | p95 / p99 ms | Worst ms | Over 33.33 ms | GPU median ms |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| Operation 03 Quay | 2,629 | 43.64 | 60.24 | 51.27 | 17.319 / 18.012 | 26.895 | 0 | 4.70 |
+| Operation 04 Quay | 2,629 | 43.65 | 60.22 | 52.20 | 16.949 / 17.192 | 30.777 | 0 | 5.27 |
+| Operation 04 across districts | 3,711 | 61.69 | 60.16 | 53.74 | 16.984 / 17.876 | 19.925 | 0 | 5.24 |
+
+In the original route the median draw count rose from 241 to 262, the GPU median rose by 0.57 ms and the longest frame increased by 3.882 ms. The capped average remained very close. The new route's flight segment alone averaged 60.11 FPS over 3,293 frames, with p95 16.995 ms. Individual frames exceeded the 16.67 ms budget. The averages include short segment starts, so values slightly above the limiter can occur. These single runs do not establish a locked 60 FPS.
+
+## Streaming cost and scope
+
+The district route took 89.88 s including startup, transitions and landings. Its timed sections cover street, flight, roof and skyline. Frame time is callback-to-callback, and 1% low is 1,000 divided by the mean of the slowest rounded 1% of those frame times. Street, flight, roof and skyline sample windows use the same collection method as the older route. For the new test the cells and activations columns track outer district bodies. The original trace tracks Quay detail strips.
+
+Peak active outer cells were 12 of 42. The slowest observed main-thread mount took 2.293 ms, including collision setup and rendering nodes. This excludes worker time, subsequent GPU work and idle proxy memory. There were 44 mounts, 32 evictions and zero guard loads in continuous movement. The observers recorded 17 address changes across 10 distinct outer cells, with no missing current cell or unsupported ground probe.
+
+| Metric | Quay | Districts |
+|---|---:|---:|
+| Process peak working set, MiB | 926.6 | 1,035.0 |
+| Renderer allocation peak, MiB | 298.9 | 298.1 |
+| NVIDIA whole-device sampled peak, MiB | 1,965 | 1,448 |
+| Peak draws | 457 | 480 |
+
+The NVIDIA readings sample the entire GPU every 500 ms. They include unrelated processes. This operation measured capped play and ran a separate fixed-step stress check. It did not repeat Operation 03's uncapped or ten-minute real-time profiles.
+
 # Operation 03 · Windows release · 31 December 2026
 
 Godot 4.4.1 Forward+, Vulkan, RTX 3050 Laptop GPU with 4 GB. Release tests at `f3c2357` used the 1920 × 1080 viewport, Balanced preset, 0.90 internal 3D scale (nominally 1728 × 972) and isolated profiles. The desktop window client measured 1920 × 1055 with viewport stretching. This distinguishes viewport resolution from physical presentation. The paired runs share one instrumented release executable. The shipping export has its own startup checks and excludes the tests.

@@ -1,3 +1,42 @@
+# Next session · Operation 04
+
+Continue on `dev/valhalla-breakwater`. Operation 03 recovery is `825e70a` with local branch `checkpoint/op03-825e70a` and runtime backup `build/Breakwater-Op03`. The Operation 04 shipping implementation is `bdbe268`. Later changes cover test-only dive sweeps, recording, reports and media.
+
+Open the [flight guide](OPERATION_04.md), [interactive map](validation/operation04/map.html), [test report](TEST_REPORT.md) and [performance profile](PERFORMANCE_REPORT.md). Launch **Play-Valhalla.cmd** to use the verified local four-file set in `build/Breakwater`. Clear a custom `VALHALLA_GODOT_EXE` override in the launching shell to use the package. The optional local portable copy is `build/Valhalla-Operation04-Win64.zip`. Extract all four files together. H toggles directions to MARE, Timeworks and Meridian.
+
+## Reproduce
+
+The following commands use the existing Godot 4.4.1 console editor, matching Windows export templates and isolated validation profiles. Run them sequentially on external power.
+
+```powershell
+$godot = 'C:\Users\kanishk\Documents\Projects\footballer\project valhalla\Godot-4.4.1\Godot_v4.4.1-stable_win64_console.exe'
+python -B tools/validate_breakwater.py --godot $godot --districts
+python -B tools/validate_phase2.py --godot $godot --release
+```
+
+The first tool retains the previous Quay replay and adds a second test-only export for the new route. Look for VERIFIED before promoting the normal package. The second tool covers the legacy sessions and packaged exploration route. Keep test executables out of the launcher.
+
+For full cell coverage and replay captures use a disposable source checkout. Never compare fixed-step timings with native real-time measurements.
+
+```powershell
+$dir = (New-Item -ItemType Directory -Force build/city-review).FullName
+$env:APPDATA = "$dir/user"
+$env:LOCALAPPDATA = "$dir/local"
+& $godot --path . --import
+& $godot --path . --headless --fixed-fps 60 --quit-after 12000 res://tests/districts.tscn -- "--output=$dir" --sweep
+& $godot --path . --resolution 1920x1080 --fixed-fps 60 --quit-after 1800 res://tests/districts.tscn -- "--output=$dir" --capture --postcards
+& $godot --path . --resolution 1920x1080 --fixed-fps 60 --quit-after 6600 res://tests/districts.tscn -- "--output=$dir" --movie
+```
+
+The movie option samples alternate viewport frames for silent 30 FPS playback. Each run overwrites the local test trace. Native performance traces under `build/quay-20270101-090429` stay separate. The existing Central Quay, stress and Operation 03 visual fixtures below still work.
+
+## Where to edit
+
+- [CityCell](../world/city_cell.gd) defines addresses, shared street edges, module placements and solids. Update independent expected rooftop probes when intentionally changing roof heights.
+- [DistrictStream](../world/district_stream.gd) handles workers, the safety guard, physics bodies and eviction. [Breakwater](../world/breakwater.gd) keeps the earlier Quay core. A larger city would need coarser region streaming to bound the current always-resident visual proxies.
+- [Promenade](../world/promenade.gd) owns the bounded sidewalk and traffic pool. The two circuits use visual agents. Their next improvement is better gait, obstacle avoidance, lane transitions and signals.
+- Check the low portal route first after any collision change. Inspect far-to-near appearance, pedestrian activation and the eastern bridge recovery case. Preserve the earlier harbor and coastal tests. Previous handovers follow for historical reference.
+
 # Next session · Operation 03
 
 Continue **dev/valhalla-breakwater**. `9e4c5c4` is the Operation 02 recovery point, also saved locally as `checkpoint/op02-9e4c5c4`. Its four Windows runtime files remain in `build/Breakwater-Op02`. `f09ece2` introduces the new assets and cameras, `3156f29` adds the previous lighting comparison, `61c2493` corrects the roof layouts and shelter collision, `1191fe3` pairs release measurements, and `f3c2357` restores synthetic held inputs after focus loss. The remaining changes are reports and review media. Older instructions below are historical.

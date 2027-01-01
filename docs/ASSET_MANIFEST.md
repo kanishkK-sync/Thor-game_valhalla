@@ -1,3 +1,7 @@
+# Operation 04 · City extensions
+
+Ember Yards, Meridian Reach, the landmark geometry, district skyline shader, vehicle and pedestrian meshes, bearing display and inspection fixture are original project work. [CityCell](../world/city_cell.gd) and [Promenade](../world/promenade.gd) author the new geometry in code. The existing PortKit GLB and Operation 03 surface maps, daylight and character are reused. No third-party models, textures, audio, fonts or add-ons were acquired for this operation. The supplied external images were not embedded. [The gameplay captures](OPERATION_04.md) come from the live Godot scene.
+
 # Operation 03 · Port kit, materials and Kestrel
 
 The new [PortKit source](../art/architecture/PortKit.blend), [kit generator](../tools/forge_port.py), [tailored suit](../art/hero/Kestrel.blend), suit map bakes, shaders, geometry layouts and UI revisions are original project work. Blender and FFmpeg are authoring tools only. The release keeps the Godot and Terrain3D notices. No third-party character, city model, music or fonts were added.

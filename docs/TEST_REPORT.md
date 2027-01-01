@@ -1,3 +1,32 @@
+# Operation 04 · 1 January 2027
+
+[Route guide](OPERATION_04.md) · [Performance report](PERFORMANCE_REPORT.md) · [Reproduction](NEXT_SESSION_HANDOVER.md)
+
+The Windows release under `build/quay-20270101-090429` was built from `bdbe268`. The launcher and ZIP contain that verified normal export. All changes after that revision are tests, documentation and review material. The previous four runtime files and a Git checkpoint were preserved before editing.
+
+| Fixture | Outcome | Scope |
+|---|---|---|
+| [Existing regression suite](validation/operation04/legacy.json) | 20 stages, 340 assertions passed | Godot import, original models and equipment, prototype, showcase, wet street, harbor, session switching, 53 original rig and 65 Kestrel rig assertions, exploration, Windows release, packaged coastal replay and reimport. Local folder `build/validation/run-wvo8982c`. |
+| [Central Quay](validation/operation04/tests.json) | 41 assertions passed | Contact, camera, archive and rooftop checks. The original stride results remain within their prior tolerances. |
+| [Fixed-step stress](validation/operation04/tests.json) | 308 assertions passed | 24 Quay return trips, 37,784 physics ticks, 22.29 km. No sustained scene growth or missing local strip. |
+| [District sweep](validation/operation04/tests.json) | 158 assertions passed | Controller route followed by individual placements, ground and roof probes and 42 actual 13 m dive approaches. The sweep checks one representative deck per new block, recovery to a fully unloaded roof, queue drainage, idle agent shutdown and yielding. |
+| [Rendered inspection](validation/operation04/tests.json) | 25 assertions passed | Landmark guidance on and off, pedestrians and traffic moving in both wings, 14 viewport images. The gallery uses selected observer positions distinct from performance sampling. |
+| [Shipping pack and Quay](validation/operation04/windows.json) | Passed | 309 entries, cold and warm launches. The instrumented Quay release passed 72 checks including return to the saved central roof. |
+| [Instrumented district export](validation/operation04/windows.json) | 30 assertions passed | Full-speed crossing, portals, verified hub behavior, high gallery and clock roof landings and measured preload coverage. |
+
+The [recording](validation/operation04/Flight.mp4) has 2,346 captured frames verified by FFprobe at 30 FPS. The initial debug print rounded the odd tick count down and reported one fewer frame. The diagnostic now includes the frame at tick zero.
+
+The new route flies with controller actions. It uses no positioning shortcuts during the 2,586 m measured traversal. Peak speed was 48.00 m/s. The longest physics step during route measurements was 0.8001 m rounded up. There were no misses among 6,586 paired current and 24 m forward ground-column probes. These rays sample below street level inside the block foundations. Separate Jolt probes and dives check roof height and landing. The 42-cell sweep deliberately repositions the player between isolated checks. Its guard loads are excluded from the continuous traversal count.
+
+The first headless pedestrian check read a dummy renderer transform. The revised fixture independently checks simulated positions and verifies submitted instance movement when rendering. A first inspection also missed the guide dismissal because synthetic input followed screenshot readback within the same frame. The fixture separates those input frames. Both checks passed in the rendered route. Review led to refined vehicle profiles, clock ribs, dock equipment, portal bracing, arcades and tree placement. The detailed set remains concentrated around the player.
+
+## Delivery integrity
+
+- `build/Breakwater/Valhalla.exe` SHA-256 `c9faaf806a666b22181ddcd63b42195f8dc72ac42f0544c2a7995be05c90d1b3`
+- `build/Valhalla-Operation04-Win64.zip` SHA-256 `169b5d299c5fdf3960d263e8be427536de152bfd16d2553536e80d65b25693e1`
+
+All four ZIP members matched the verified release files byte for byte. The archive and executable remain local. Different hardware, every potential roof contact, collisions with cosmetic trim, long-duration streaming across the new wings and independent manual play are unverified. The [local map](validation/operation04/map.html) passed a script check for all seven selection buttons, diagram points and image references.
+
 # Operation 03 · Native validation · 31 December 2026
 
 The current shipping source is `61c2493`. Later commits through `f3c2357` change only capture and test tools. See [gameplay evidence](OPERATION_03.md), [performance measurements](PERFORMANCE_REPORT.md) and [reproduction commands](NEXT_SESSION_HANDOVER.md).
