@@ -1,3 +1,9 @@
+# Project Valhalla · Operation 06 · Living Metropolis
+
+[Play and compare](docs/OPERATION_06.md) · [Windows verification](docs/TEST_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Developer handover](docs/NEXT_SESSION_HANDOVER.md)
+
+Run **Play-Valhalla.cmd** from the configured Windows workspace and choose **Explore**. Try strafing and reversing on Central Quay, then use **H** to locate the two neighboring districts. At street level, stand by a crossing and step away to watch traffic resume. [Open the gallery locally](docs/validation/operation06/index.html) to compare 17 views and three motion recordings. The portable build is in `build/Valhalla-Operation06-Win64.zip` on the build machine. Earlier milestones follow.
+
 # Project Valhalla · Operation 05 · Unbound
 
 [Play and compare](docs/OPERATION_05.md) · [Windows results](docs/TEST_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Developer handover](docs/NEXT_SESSION_HANDOVER.md)

@@ -1,0 +1,219 @@
+{
+  "commit": "1ab059bd04ffeea393cd0517ae8851581c72625c",
+  "crossings": [
+    "QUAY_FOCUS pause at (-3.0, 0.000625, 17.0)",
+    "QUAY_COST phase=itinerary agents=1 ticks=1184 pedestrian_us=12347 vehicle_us=14632 proximity_us=4115 navigation_pose_us=99295 agent_us=130389 walker_rays=10242 vehicle_rays=7104 shapes=3103 loads=44 shapes_us=6307 batch_us=24467 publish_us=4358 mount_max_us=1715 packing_us=36857 peak_queries=18 scans_saved=4351",
+    "QUAY_CROSS 1 side=1 elapsed=100081 agents=1919 nodes=1816 orphans=0.0",
+    "QUAY_FOCUS pause at (415.3092, -0.000737, -54.00547)",
+    "QUAY_CROSS 2 side=-1 elapsed=122013 agents=2654 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 3 side=1 elapsed=143946 agents=3389 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 4 side=-1 elapsed=165885 agents=4124 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 5 side=1 elapsed=187817 agents=4859 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 6 side=-1 elapsed=209750 agents=5594 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 7 side=1 elapsed=231682 agents=6329 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 8 side=-1 elapsed=253615 agents=7064 nodes=1807 orphans=0.0",
+    "QUAY_FOCUS pause at (-194.9395, 10.02037, -53.95098)",
+    "QUAY_RESTORE sprint",
+    "QUAY_CROSS 9 side=1 elapsed=275547 agents=7799 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 10 side=-1 elapsed=297480 agents=8534 nodes=1807 orphans=0.0",
+    "QUAY_FOCUS pause at (-415.6711, -0.001646, -54.00015)",
+    "QUAY_CROSS 11 side=1 elapsed=319412 agents=9269 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 12 side=-1 elapsed=341345 agents=10004 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 13 side=1 elapsed=363285 agents=10739 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 14 side=-1 elapsed=385217 agents=11474 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 15 side=1 elapsed=407150 agents=12209 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 16 side=-1 elapsed=429082 agents=12944 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 17 side=1 elapsed=451015 agents=13679 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 18 side=-1 elapsed=472947 agents=14414 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 19 side=1 elapsed=494880 agents=15149 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 20 side=-1 elapsed=516812 agents=15884 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 21 side=1 elapsed=538745 agents=16619 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 22 side=-1 elapsed=560694 agents=17354 nodes=1807 orphans=0.0",
+    "QUAY_CROSS 23 side=1 elapsed=582626 agents=18089 nodes=1816 orphans=0.0",
+    "QUAY_CROSS 24 side=-1 elapsed=604559 agents=18824 nodes=1807 orphans=0.0",
+    "QUAY_COST phase=soak agents=1 ticks=18824 pedestrian_us=219044 vehicle_us=224316 proximity_us=78102 navigation_pose_us=1729089 agent_us=2250551 walker_rays=157524 vehicle_rays=112944 shapes=23899 loads=332 shapes_us=46666 batch_us=175682 publish_us=34698 mount_max_us=1715 packing_us=369919 peak_queries=18 scans_saved=33892",
+    "QUAY_METROPOLIS elapsed_ms=604559 crossings=24 metres=22053.0937591344 holes=0 missing=0 probes=55786 urgent=0 peak=12"
+  ],
+  "long_frames": [
+    {
+      "index": 65,
+      "elapsed": 1.1,
+      "sample": {
+        "phase": "street",
+        "frame_ms": "33.577",
+        "process_ms": "4.219",
+        "physics_ms": "1.651",
+        "render_cpu_ms": "0.57800000905991",
+        "render_gpu_ms": "4.96099996566772",
+        "renderer_bytes": "311160912",
+        "draw_calls": "490.0",
+        "objects": "610.0",
+        "nodes": "1597",
+        "resources": "170.0",
+        "cells": "0",
+        "activations": "0",
+        "speed": "0.0"
+      }
+    },
+    {
+      "index": 507,
+      "elapsed": 8.494,
+      "sample": {
+        "phase": "flight_low",
+        "frame_ms": "61.737",
+        "process_ms": "3.345",
+        "physics_ms": "2.434",
+        "render_cpu_ms": "0.50300002098083",
+        "render_gpu_ms": "4.50500011444092",
+        "renderer_bytes": "312227488",
+        "draw_calls": "322.0",
+        "objects": "382.0",
+        "nodes": "1750",
+        "resources": "170.0",
+        "cells": "6",
+        "activations": "6",
+        "speed": "47.9999885559082"
+      }
+    },
+    {
+      "index": 628,
+      "elapsed": 10.506,
+      "sample": {
+        "phase": "flight_low",
+        "frame_ms": "41.492",
+        "process_ms": "4.727",
+        "physics_ms": "1.417",
+        "render_cpu_ms": "1.14300000667572",
+        "render_gpu_ms": "4.46400022506714",
+        "renderer_bytes": "312488224",
+        "draw_calls": "316.0",
+        "objects": "376.0",
+        "nodes": "1794",
+        "resources": "170.0",
+        "cells": "8",
+        "activations": "8",
+        "speed": "47.9999961853027"
+      }
+    },
+    {
+      "index": 634,
+      "elapsed": 10.616,
+      "sample": {
+        "phase": "flight_low",
+        "frame_ms": "52.038",
+        "process_ms": "4.174",
+        "physics_ms": "1.722",
+        "render_cpu_ms": "0.68099999427795",
+        "render_gpu_ms": "4.50400018692017",
+        "renderer_bytes": "312488224",
+        "draw_calls": "325.0",
+        "objects": "385.0",
+        "nodes": "1794",
+        "resources": "170.0",
+        "cells": "8",
+        "activations": "8",
+        "speed": "47.9999961853027"
+      }
+    },
+    {
+      "index": 645,
+      "elapsed": 10.798,
+      "sample": {
+        "phase": "flight_low",
+        "frame_ms": "45.654",
+        "process_ms": "4.174",
+        "physics_ms": "1.722",
+        "render_cpu_ms": "0.8759999871254",
+        "render_gpu_ms": "4.52799987792969",
+        "renderer_bytes": "312488224",
+        "draw_calls": "328.0",
+        "objects": "388.0",
+        "nodes": "1794",
+        "resources": "170.0",
+        "cells": "8",
+        "activations": "8",
+        "speed": "48.0000038146973"
+      }
+    },
+    {
+      "index": 9167,
+      "elapsed": 152.881,
+      "sample": {
+        "phase": "flight_low",
+        "frame_ms": "101.701",
+        "process_ms": "4.411",
+        "physics_ms": "1.571",
+        "render_cpu_ms": "0.81800001859665",
+        "render_gpu_ms": "4.41800022125244",
+        "renderer_bytes": "312835120",
+        "draw_calls": "300.0",
+        "objects": "320.0",
+        "nodes": "1758",
+        "resources": "170.0",
+        "cells": "6",
+        "activations": "80",
+        "speed": "47.9999961853027"
+      }
+    },
+    {
+      "index": 19174,
+      "elapsed": 319.651,
+      "sample": {
+        "phase": "approach",
+        "frame_ms": "37.91",
+        "process_ms": "6.817",
+        "physics_ms": "1.325",
+        "render_cpu_ms": "1.22000002861023",
+        "render_gpu_ms": "10.1879997253418",
+        "renderer_bytes": "313310160",
+        "draw_calls": "353.0",
+        "objects": "371.0",
+        "nodes": "1824",
+        "resources": "170.0",
+        "cells": "12",
+        "activations": "176",
+        "speed": "0.0"
+      }
+    },
+    {
+      "index": 20490,
+      "elapsed": 341.58,
+      "sample": {
+        "phase": "approach",
+        "frame_ms": "34.554",
+        "process_ms": "4.289",
+        "physics_ms": "1.082",
+        "render_cpu_ms": "1.32099997997284",
+        "render_gpu_ms": "6.6710000038147",
+        "renderer_bytes": "312195024",
+        "draw_calls": "324.0",
+        "objects": "342.0",
+        "nodes": "1815",
+        "resources": "170.0",
+        "cells": "12",
+        "activations": "188",
+        "speed": "0.0"
+      }
+    },
+    {
+      "index": 27070,
+      "elapsed": 451.253,
+      "sample": {
+        "phase": "approach",
+        "frame_ms": "36.881",
+        "process_ms": "5.525",
+        "physics_ms": "1.103",
+        "render_cpu_ms": "1.18499994277954",
+        "render_gpu_ms": "10.4919996261597",
+        "renderer_bytes": "313310160",
+        "draw_calls": "353.0",
+        "objects": "371.0",
+        "nodes": "1824",
+        "resources": "170.0",
+        "cells": "12",
+        "activations": "248",
+        "speed": "0.0"
+      }
+    }
+  ]
+}

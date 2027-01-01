@@ -1,3 +1,74 @@
+# Operation 06 · Windows measurements
+
+Godot 4.4.1 Forward+ on the RTX 3050 Laptop 4 GB, 1920 × 1080 viewport, Balanced 90% internal scale. The title client can report 1920 × 1055. The capped route uses VSync and a 60 FPS limit. Test exports and normal releases share game inputs. Figures below use monitor medians for CPU and GPU and the reciprocal mean of the slowest 1% of frame times for lows. Monitor samples span multiple frames. Neither the CPU process column nor the GPU column can be summed with physics to reconstruct total frame time.
+
+## Consecutive AC runs
+
+[Original 05](validation/operation06/repeat05.json) · [Packaged 06](validation/operation06/repeat06.json) · [05 district frames](validation/operation06/repeat05-districts.csv.gz) · [06 district frames](validation/operation06/repeat06-districts.csv.gz)
+
+| District flight | Operation 05 | Operation 06 |
+| --- | ---: | ---: |
+| Frames / seconds | 3,711 / 61.686 | 3,711 / 61.685 |
+| Average FPS / 1% low | 60.159 / 51.817 | 60.160 / 55.102 |
+| Frame p50 / p95 / p99 ms | 16.667 / 17.178 / 18.158 | 16.657 / 17.115 / 17.458 |
+| Worst frame ms / frames over 33.33 ms | 21.714 / 0 | 32.137 / 0 |
+| Process / physics ms | 3.234 / 1.707 | 3.703 / 1.251 |
+| Render CPU / GPU ms | 0.641 / 4.778 | 0.628 / 4.392 |
+| Worst cell mount ms | 3.998 | 1.869 |
+| Median draw calls | 250 | 258 |
+| Process peak working set MiB | 908 | 885 |
+| Device-wide sampled peak MiB | 1,036 | 1,154 |
+| Process share of machine CPU | 2.83% | 2.59% |
+
+The same 2,586 m itinerary made 44 loads, 32 evictions, 17 seam crossings and 6,586 support probes per version. Median physics fell 26.7% and p99 improved. Process time rose 0.469 ms and the worst individual frame was longer. Normal prefetch publication now occurs once per rendered frame while the emergency collision guard stays in physics. This transfers some cost between monitors. Worst mount timing still includes construction and publication. A [separate AC run](validation/operation06/release06.json) gave 60.160 FPS, a 56.830 FPS low, 1.201 ms physics and 1.367 ms worst mount.
+
+| Central Quay capped | Operation 05 | Operation 06 |
+| --- | ---: | ---: |
+| Average FPS / 1% low | 60.236 / 52.378 | 60.233 / 52.629 |
+| Frame p95 / p99 ms | 17.007 / 17.354 | 16.985 / 17.231 |
+| Process / physics ms | 3.881 / 1.189 | 3.265 / 0.928 |
+| Render CPU / GPU ms | 0.710 / 4.839 | 0.620 / 4.720 |
+
+## Agent and mounting costs
+
+[05 instrumented pair](validation/operation06/pair05.json) · [06 AC pair](validation/operation06/pair06.json) · [Active frames](validation/operation06/pair06-active.csv.gz) · [Dormant frames](validation/operation06/pair06-dormant.csv.gz)
+
+| Cumulative work for 1,184 active ticks | 05 | 06 |
+| --- | ---: | ---: |
+| Pedestrian rays / time ms | 37,888 / 41.534 | 10,242 / 13.509 |
+| Vehicle rays / time ms | 7,158 / 15.281 | 7,104 / 15.838 |
+| Proximity ms | 14.289 | 3.961 |
+| Path, pose, submission and timer remainder ms | 209.863 | 97.705 |
+| Total agent ms | 280.967 | 131.013 |
+| Shapes installed / time ms | 3,011 / 20.262 | 3,103 / 6.651 |
+| Batch assembly / scene publication ms | 62.433 / 7.823 | 22.677 / 4.496 |
+
+Remaining path and pose work dominates. Total agent time fell 53.4%. Vehicle query cost rose slightly. Packing used another 45.821 ms of accumulated worker time, overlapping other work. The active flight reused 4,351 distance scans with a peak of 18 agent queries per tick. Median 06 physics was 1.289 ms active versus 1.217 ms dormant. The original pair measured 2.187 versus 1.631 ms under noisier conditions. Controls omit agents only in the isolated experiment. The route monitor difference includes scheduling and frame variation.
+
+## Ten-minute real-time traversal
+
+[Combined job](validation/operation06/qualified.json) · [All frames](validation/operation06/qualified-soak.csv.gz) · [Process](validation/operation06/qualified-soak-process.csv.gz) · [Device](validation/operation06/qualified-soak-device.csv.gz) · [Crossings and slow frames](validation/operation06/continuity.json)
+
+The AC soak covered 22.053 km over 604.559 seconds including approaches, both occupied circuits and 24 extra crossings. It recorded 36,270 frame intervals covering 604.543 s at **59.996 FPS**, 51.064 FPS 1% low, 16.665 / 17.102 / 17.551 ms p50 / p95 / p99. Nine frames exceeded 33.33 ms. The longest was 101.701 ms during low flight at 152.88 s. Its physics monitor read 1.571 ms and GPU monitor 4.42 ms. No single mount exceeded 1.715 ms. The trace does not establish the source of that stall. Four focus interruptions were handled by the test replay and retained in the timing.
+
+Median process / physics / render CPU / GPU were 4.005 / 1.452 / 0.773 / 5.079 ms. Process CPU share was 3.87%. Peak process working set was 953 MiB. Device samples peaked at 1,976 MiB including other applications. There were 332 loads, 23,899 shapes, 33,892 skipped scans and 18,824 active ticks. Every crossing report showed zero orphan nodes. The first combined job's short comparisons ran on battery or across a power transition and are excluded from the AC comparisons.
+
+## Uncapped variability
+
+These Quay samples used no engine FPS limit or VSync. Background GPU activity varied. The labels indicate the run order and do not imply an exclusive GPU.
+
+| Windows AC sample | FPS | 1% low | p95 / p99 ms | Median GPU ms |
+| --- | ---: | ---: | ---: | ---: |
+| [05 initial baseline](validation/operation06/baseline.json) | 214.845 | 153.831 | 5.461 / 5.819 | 4.136 |
+| [06 first AC](validation/operation06/release06.json) | 129.316 | 61.274 | 12.923 / 14.353 | 5.307 |
+| [05 repeat](validation/operation06/repeat05.json) | 214.666 | 147.314 | 5.486 / 5.734 | 4.133 |
+| [06 repeat](validation/operation06/repeat06.json) | 103.355 | 62.036 | 11.720 / 12.552 | 7.163 |
+| [05 additional](validation/operation06/uncap05.json) | 103.829 | 70.268 | 11.700 / 12.212 | 7.197 |
+| [06 additional](validation/operation06/uncap06.json) | 205.796 | 86.993 | 5.679 / 9.853 | 4.222 |
+| [06 final](validation/operation06/idle06.json) | 205.693 | 130.754 | 5.894 / 6.367 | 4.248 |
+
+The device reported 44% utilization after the first consecutive comparison and 0% before the final rerun. Both versions produced runs near 104 FPS. Comparing the initial 05 run to the final 06 run, uncapped average and lows were down 4.3% and 15.0% respectively. The faster 06 samples still show headroom, but this is a remaining concern. No universal 60 FPS guarantee is implied. The timing CSVs in the evidence directory include all completed comparisons, including the mixed-power job.
+
 # Operation 05 · Unbound on Windows
 
 [Release data](validation/operation05/windows.json) · [Quay trace](validation/operation05/quay.csv.gz) · [District trace](validation/operation05/districts.csv.gz) · [Uncapped trace](validation/operation05/uncapped.csv.gz) · [Operation 04 reference](validation/operation04/windows.json)

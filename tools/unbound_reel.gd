@@ -24,14 +24,16 @@ func run() -> void:
 	await ticks(20)
 	game.hud.hide()
 	add_child(camera)
-	camera.current = true
 	camera.fov = 51
 	var life: Node3D = game.arena.promenade
 	var at := Vector3(410,.06,-50.6)
 	hero.reset_traversal()
 	hero.global_transform = Transform3D(Basis.IDENTITY,at)
-	camera.global_position = at+Vector3(3.8,2.12,-5.1)
-	camera.look_at(at+Vector3(-2.62,.88,0))
+	# reset_traversal restores the player camera. Select the observer after
+	# each reset and keep the full curb approach inside its field of view.
+	camera.global_position = at+Vector3(5.1,3.25,-6.2)
+	camera.look_at(at+Vector3(-2.2,.84,.95))
+	camera.current = true
 	await ticks(34)
 	await record(210)
 	check(life.yields>0 and life.speeds[5]<1.,"vehicle gives way")
@@ -50,6 +52,7 @@ func run() -> void:
 			hero.global_transform = Transform3D(Basis(Vector3.UP,PI*.5),spot)
 			camera.global_position = spot+Vector3(2.21,1.49,-4.37)
 			camera.look_at(spot+Vector3(-.77,.95,0))
+			camera.current = true
 			var prior: int = life.responses
 			await ticks(6)
 			await record(224)
@@ -67,6 +70,9 @@ func record(count: int) -> void:
 		trace.store_line("%d,%.3f,%.3f,%.3f,%s,%d,%d"%[sample,p.x,p.y,p.z,hero.imported_hero.current_state,life.yields,life.responses])
 		if sample%2==0 and DisplayServer.get_name()!="headless":
 			await RenderingServer.frame_post_draw
+			if not camera.current:
+				check(false,"inspection camera lost the shot")
+				return
 			var image := get_viewport().get_texture().get_image()
 			image.resize(1280,720,Image.INTERPOLATE_BILINEAR)
 			if image.save_jpg(output.path_join("f%04d.jpg"%(sample/2)),.94)!=OK:

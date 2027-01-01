@@ -1,10 +1,30 @@
-# Next session · Operation 06 paused
+# Next session · Living Metropolis
 
-Read the [Living Metropolis progress report](OPERATION_06.md) first. Resume on `dev/valhalla-breakwater` from the pushed checkpoint containing game changes `15040eb` and harness `227159b`. The last playable package remains Operation 05 at `cd9a338`. The prior handover below is historical.
+Resume `dev/valhalla-breakwater` from the latest verified remote head. Operation 06 game source is `1ab059b`. The final evidence commit also fixes the optional street observation camera. Read [the report](OPERATION_06.md), [performance](PERFORMANCE_REPORT.md), [regressions](TEST_REPORT.md), [authoring](BLENDER_PIPELINE.md) and [credits](ASSET_MANIFEST.md).
 
-The Windows district soak exited with `0xC0000005` at 37.805 seconds after Timeworks. The shorter flight passed. The district physics target remains open. The user stopped work before packaging, the paired 06 study, legacy release checks and final capture review. Preserve the failed trace and follow the report's recovery steps before replacing any build.
+Run `Play-Valhalla.cmd` with no editor override, or extract the four files in `build/Valhalla-Operation06-Win64.zip`. The ZIP SHA-256 is `1867cccb9e51dceb200d17aa8379fd14bf12629da2b63f28c2a50a4cf08f2d70`. [Installed hashes](validation/operation06/installed.json) include the 180-frame startup check. Preserve the previous local `build/Breakwater-Op05`, its ZIP and branch `checkpoint/op05-cd9a338`. The ignored detached worktrees in `build/cost-reference` and `build/op06-reference` reproduce instrumented and original 05 respectively. Keep main unchanged.
 
-# Next session · Operation 05 Unbound
+## Reproduction
+
+Use Godot 4.4.1 stable Windows x64 with matching export templates and Blender 4.5.11 LTS. Use AC power throughout, close other GPU workloads, and keep the game foreground. Set `$godot` to the console executable. From the repository root run these sequentially.
+
+```powershell
+python -B tools/validate_breakwater.py --godot $godot --qualify
+python -B tools/validate_phase2.py --godot $godot --release
+```
+
+The combined runner copies an isolated asset subset, checks the playable export and runs the capped, uncapped, district, active, dormant and ten-minute trials with the same game inputs. `--compare --districts`, `--city-pair`, `--district-soak` and `--uncapped` remain separate options. Check the power histories. The first combined job switched to AC mid-control. Use only its complete AC soak and the separately repeated AC comparisons. Archive raw results before repackaging.
+
+After import, use a writable output folder per run. For each scene below run `& $godot --headless --fixed-fps 60 "res://tests/$scene.tscn" -- "--output=$dir"`, appending the named flag if present. Require zero failures. Keep headless work separate from timed rendering.
+
+- `breakwater` with `--stress`, `districts` with `--sweep`, then `unbound`, `central_quay`, `living_city` and `living_motion`.
+- For inspection replace headless with `--resolution 1920x1080` and retain fixed 60. Use `living_city`, `living_motion --movie`, `central_quay --movie`, `districts --capture --postcards`, `visual03` and `res://tools/unbound_reel.tscn` in distinct folders. Put scene flags after the double dash. Encode every second tick at 30 fps.
+
+## Remaining concerns
+
+A native Windows crash on the earlier build did not recur. Capture a stack if it returns, particularly leaving Timeworks on the high crossing. Also monitor the intermittent harbor switch failure, the 101.7 ms low-flight frame at 152.88 seconds and uncapped lows. Compare the four-worker limit on other CPUs. Keep prefetch safety, per-agent ray budgets and actual menu transitions under test. Visually prioritize crossing-step width, crowded foot placement, pedestrian posing and repetitious aerial facades within the same footprint. Material Maker and Higgsfield remain isolated. No new external tools or credits are needed.
+
+# Historical handover · Operation 05 Unbound
 
 Continue on **dev/valhalla-breakwater**. The implementation is **b126dcf**. Later evidence and documentation changes include a test-only street camera in tools. The verified parent was `cfb70bf`, backed up on local branch `checkpoint/op04-cfb70bf` and in `build/Breakwater-Op04`. The production Godot editor is 4.4.1, the authoring Blender is 4.5.11 LTS and the world is unchanged in extent. Leave main, the older builds, the harbor and the playable routes intact.
 

@@ -1,3 +1,27 @@
+# Operation 06 · Windows verification
+
+The release uses game revision `1ab059b`, Godot 4.4.1, Vulkan Forward+ and Blender 4.5.11 LTS. [Living Metropolis report](OPERATION_06.md) · [Reproduction steps](NEXT_SESSION_HANDOVER.md)
+
+| Coverage | Observed outcome |
+| --- | --- |
+| [Six headless scenes](validation/operation06/tests.json) | 663 assertions passed. Breakwater 308, district sweep 158, Unbound 87, Central Quay 47, living city 47, directional motion 16. Stress covered 24 laps and 37,784 physics ticks with no orphan nodes in the last sample. |
+| [Rendered source fixtures](validation/operation06/captures.json) | 61 city checks, 16 directional checks, 52 Quay checks and 25 district postcard checks passed. Includes all twelve imported shop group bounds across the two hubs and transformed primitive coverage at three locations. |
+| [Additional rendered scenes](validation/operation06/extras.json) | 29 visual checks and four street interaction checks passed. The optional observation tool now selects its camera after each traversal reset and checks camera ownership while recording. |
+| [Legacy Windows suite](validation/operation06/legacy.json) | 20 stages and 358 assertions passed on the full rerun. Includes both harbor and exploration, menu switches, equipment, both rigs, asset reimport and a packaged route. |
+| [AC Windows release](validation/operation06/repeat06.json) | Pack inspection, cold and warm startup, 73 capped and 73 uncapped Quay assertions, 31 district assertions passed. |
+| [Street control experiment](validation/operation06/pair06.json) | 31 active and 26 dormant assertions. No active street work in the control. |
+| [Real-time AC soak](validation/operation06/qualified.json) | 204 assertions passed. 604.559 seconds on the traversal clock, 332 block loads and 24 additional crossings, 55,786 supporting probes, no urgent mounts, gaps or missing cells. [Crossings and long frames](validation/operation06/continuity.json) |
+
+Counts overlap across runs. Do not add them as unique features. The soak used a temporary native test entry from the same isolated inputs as the playable export. Tests are excluded from the normal game. The ordinary executable produced during the soak job and the packaged AC repeat are byte-identical. [Pack comparison](validation/operation06/pack-check.json) covers all 310 entries in each export. Two intermediate exports differed only in the compiled Terrain3D menu baker.
+
+## Failures and retests
+
+- The earlier [Windows access violation](validation/operation06/failed-soak.json) at 37.805 seconds had no usable stack. It did not recur in the completed soak or the later flights. The cause remains unresolved.
+- The initial [resumed experiment](validation/operation06/resume-attempt.json) failed the Explore button check. Automated Breakwater fixtures now block physical viewport input, while retaining scripted actions, visible-button requirements and the focus-loss assertion. The playable game still handles normal input.
+- A [headless trial](validation/operation06/workers.json) logged a Jolt job-limit warning. The four-worker runs completed without that warning. The warning alone does not establish the cause of the crash.
+- One legacy run failed “Explore button enters one live session” while the other four session assertions passed. The unmodified rerun passed all five. This intermittent failure warrants continued observation.
+- Windows switched from battery to AC during the first dormant route. Only the subsequent complete AC pair is used for agent comparisons. The original capture remains available in the soak report. The [performance report](PERFORMANCE_REPORT.md) includes frame spikes and uncapped variability.
+
 # Operation 05 · Windows verification
 
 [All new evidence](OPERATION_05.md) · [Reproduction](NEXT_SESSION_HANDOVER.md) · [Performance](PERFORMANCE_REPORT.md)

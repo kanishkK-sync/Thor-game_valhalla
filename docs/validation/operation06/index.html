@@ -47,7 +47,7 @@ td:last-child{color:var(--sand)}
 footer{padding:24px 0;color:var(--muted);font-size:14px}
 @media(max-width:760px){.motion{display:flex;flex-direction:column;gap:22px}#photos{grid-template-columns:repeat(3,1fr)}.tag{top:6px;font-size:9px;padding:4px}#old{left:6px}#new{right:6px}nav{gap:16px}button,select{padding:7px 10px;font-size:14px}section{padding:18px 0}}
 </style>
-<header><div><small>Breakwater &nbsp; / &nbsp; Operation 06 · Work in progress</small><h1>Living Metropolis</h1></div>
+<header><div><small>Breakwater &nbsp; / &nbsp; Operation 06 · Windows review</small><h1>Living Metropolis</h1></div>
 <nav><a href="#city">City views</a><a href="#motion">Kestrel</a><a href="#results">Measurements</a><a href="../../OPERATION_06.md">Report ↗</a></nav></header>
 <section id="city">
 <div class="bar"><h2 id="location"></h2><div class="controls"><button id="back" aria-label="Previous location">←</button><select id="view" aria-label="Location"></select><button id="next" aria-label="Next location">→</button></div></div>
@@ -59,12 +59,12 @@ footer{padding:24px 0;color:var(--muted);font-size:14px}
 </section>
 <section class="motion" id="motion">
 <video id="movie" src="direction.mp4" controls muted playsinline preload="metadata" poster="direction.jpg"></video>
-<div><small>01 &nbsp; / &nbsp; Movement review</small><h2>Directional footwork</h2>
-<p>Operation 05 is above and Operation 06 below. Watch the torso during the reversal and backpedal. The same input sequence drives both runs.</p>
-<div class="controls"><button data-video="direction" aria-pressed="true">Directional</button><button data-video="stride" aria-pressed="false">Sidewalk &amp; roof</button></div>
+<div><small>01 &nbsp; / &nbsp; Movement review</small><h2 id="take">Directional footwork</h2>
+<p id="takeNote">Operation 05 is above and Operation 06 below. Watch the torso during the reversal and backpedal. The same input sequence drives both runs.</p>
+<div class="controls"><button data-video="direction" aria-pressed="true">Directional</button><button data-video="stride" aria-pressed="false">Sidewalk &amp; roof</button><button data-video="crossing" aria-pressed="false">Street reactions</button></div>
 <div class="controls" id="chapters"></div>
 <div class="controls"><button data-rate="1" aria-pressed="true">1× speed</button><button data-rate=".25" aria-pressed="false">¼ speed</button></div>
-<p>Each reel samples every other frame of a fixed 60 Hz game replay. These development captures predate final verification. The rendered soak failed. See the report for timing from separate real-time runs.</p></div>
+<p>Each reel samples every other frame of a fixed 60 Hz game replay. The Windows timing runs exclude video capture. The final 604.6-second city soak averaged 60.00 FPS.</p></div>
 </section>
 <section id="results"><small>02 &nbsp; / &nbsp; Contact</small><h2>Largest measured movement per support tick</h2>
 <table><thead><tr><th>Movement</th><th>05 · mm</th><th>06 · mm</th></tr></thead><tbody>
@@ -131,12 +131,15 @@ document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
 })
 function chapter(name){
  el('chapters').replaceChildren()
- const cues=name==='direction'?[['Left',.3],['Reverse',.94],['Backpedal',2.61],['Pivot',4.04],['Landing',5.9]]:[['Walk',0],['Sprint',2.06],['Roof',5.15],['Dive',10.28]]
+ const title={direction:'Directional footwork',stride:'Sidewalk and rooftop',crossing:'Sharing the street'}
+ el('take').textContent=title[name]
+ el('takeNote').textContent=name==='crossing'?'Operation 06 only. Watch the van yield and restart, then the walker pass Kestrel on the pavement.':'Operation 05 is above and Operation 06 below. '+(name==='direction'?'Watch the torso during the reversal and backpedal.':'Compare boot clearance, heel contact and the jump recovery.')
+ const cues=name==='crossing'?[['Approach',0],['Yield',2.6],['Restart',3.55],['Sidewalk',5.28]]:name==='direction'?[['Left',.3],['Reverse',.94],['Backpedal',2.61],['Pivot',4.04],['Landing',5.9]]:[['Walk',0],['Sprint',2.06],['Roof',5.15],['Dive',10.28]]
  cues.forEach(([title,time])=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>{movie.currentTime=time;movie.play()};el('chapters').append(b)})
 }
 document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>{
  const name=b.dataset.video
- movie.poster=name+'.jpg';movie.src=name+'.mp4';chapter(name)
+ movie.poster=name+'.jpg';movie.src=name+'.mp4';movie.playbackRate=movie.defaultPlaybackRate;chapter(name)
  document.querySelectorAll('[data-video]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
 })
 show(0);chapter('direction')

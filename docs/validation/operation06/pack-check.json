@@ -1,0 +1,36 @@
+{
+  "release06": {
+    "entries": 310,
+    "different": {
+      "addons/terrain_3d/menu/baker.gdc": {
+        "qualified": {
+          "size": 9540,
+          "sha256": "515ceceb5fe61007d8980119ab371fad1ba40d49ca37c902529fb9e92014b149"
+        },
+        "repeat": {
+          "size": 9549,
+          "sha256": "af29182e0558dc225f42b182eb23f176b4344eeb714e60478097f04784db3b25"
+        }
+      }
+    }
+  },
+  "pair06": {
+    "entries": 310,
+    "different": {
+      "addons/terrain_3d/menu/baker.gdc": {
+        "qualified": {
+          "size": 9540,
+          "sha256": "515ceceb5fe61007d8980119ab371fad1ba40d49ca37c902529fb9e92014b149"
+        },
+        "repeat": {
+          "size": 9549,
+          "sha256": "b12ac8429608a754f6ba203962d7dd7d91aaccdfca9646e5d18114ac0cfa9b1b"
+        }
+      }
+    }
+  },
+  "repeat06": {
+    "entries": 310,
+    "different": {}
+  }
+}

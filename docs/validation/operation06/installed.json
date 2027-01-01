@@ -1,0 +1,32 @@
+{
+  "exit": 0,
+  "frames": 180,
+  "log": [
+    "Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org",
+    "Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU",
+    "",
+    "BREAKWATER_READY ms=1779 strips=3"
+  ],
+  "files": {
+    "Valhalla.exe": {
+      "bytes": 126807872,
+      "sha256": "0a935470623d8eac2f63fc3dac2721438e922220c8f448fce0e52207500f1874"
+    },
+    "libterrain.windows.release.x86_64.dll": {
+      "bytes": 3549184,
+      "sha256": "40900e649c3c6c7619c383d28732c3e2e8dc87c2938de43b29122a668aedcf86"
+    },
+    "Godot-notices.txt": {
+      "bytes": 102660,
+      "sha256": "59fdaf601c6a000f0aa8f2112f078e027548f493b066cc59e368aa62f6974e5b"
+    },
+    "Terrain3D-license.txt": {
+      "bytes": 1110,
+      "sha256": "4dbcfc70ae9005d11bd82e45cab93d8ed7e3dbb804f123e71c72abd3e95ae678"
+    },
+    "Valhalla-Operation06-Win64.zip": {
+      "bytes": 69312355,
+      "sha256": "1867cccb9e51dceb200d17aa8379fd14bf12629da2b63f28c2a50a4cf08f2d70"
+    }
+  }
+}

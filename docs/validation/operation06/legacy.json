@@ -1,0 +1,126 @@
+{
+  "commit": "1ab059bd04ffeea393cd0517ae8851581c72625c",
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "runs": [
+    {
+      "name": "import",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "warm_import",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "title",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "imported_models_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 25
+    },
+    {
+      "name": "equipment_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 15
+    },
+    {
+      "name": "prototype_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 24
+    },
+    {
+      "name": "phase4_showcase_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 24
+    },
+    {
+      "name": "gold_master_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 40
+    },
+    {
+      "name": "wet_street_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "rig_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 53
+    },
+    {
+      "name": "session_switch",
+      "ok": true,
+      "exit": 0,
+      "passed": 5
+    },
+    {
+      "name": "exploration_smoke",
+      "ok": true,
+      "exit": 0,
+      "passed": 41
+    },
+    {
+      "name": "kestrel_rig",
+      "ok": true,
+      "exit": 0,
+      "passed": 83
+    },
+    {
+      "name": "export",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "standalone",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "export_route",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "packaged_route",
+      "ok": true,
+      "exit": 0,
+      "passed": 41
+    },
+    {
+      "name": "asset_fixture",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "reimport",
+      "ok": true,
+      "exit": 0,
+      "passed": 0
+    },
+    {
+      "name": "asset_check",
+      "ok": true,
+      "exit": 0,
+      "passed": 7
+    }
+  ]
+}

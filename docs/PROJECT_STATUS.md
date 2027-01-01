@@ -1,3 +1,9 @@
+# Operation 06 · Living Metropolis
+
+[Windows release and remaining limitations](OPERATION_06.md) · [Regression evidence](TEST_REPORT.md) · [Measurements](PERFORMANCE_REPORT.md) · [Local interactive gallery](validation/operation06/index.html)
+
+The three-district Windows build passed its ten-minute traversal, with 24 extra crossings, active street circuits and zero missing collision probes. Median district physics fell to 1.251 ms in the consecutive comparison. Kestrel has nine new actions and individual ankle support. Streets use a maximum of 18 agent clearance queries per tick. Known issues include uneven uncapped lows, occasional long frames and a previous Windows crash without an identified cause. The full rerun passed the legacy harbor suite. Earlier status entries follow.
+
 # Operation 05 · Unbound
 
 [Current playable changes and limits](OPERATION_05.md) · [Test results](TEST_REPORT.md) · [Frame times](PERFORMANCE_REPORT.md) · [Production pipeline](BLENDER_PIPELINE.md)
