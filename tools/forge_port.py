@@ -192,6 +192,82 @@ for j,c in enumerate([patina,gold,(.62,.028,.014)]):
     block(.17,3.02+.41*j,0,.08,.245,.234,c)
     block(.21,3.2+.41*j,0,.212,.052,.292,iron)
 
+# Adapted warehouse studio, tea shop, deep reveal and a tilted roof array.
+# White filler in the display cases is ceramic, not an emissive rectangle.
+name="Atelier"
+block(.035,1.94,0,.137,3.88,3.6,glass)
+for s in [-1,1]:
+    block(.153,1.84,s*1.68,.346,3.68,.24,tile)
+    for i in range(5):
+        block(.268,.28+.72*i,s*1.68,.174,.098,.262,cream)
+    block(.27,1.39,s*.936,.33,2.77,.071,iron)
+    block(.255,1.579,s*.87,.088,.76,.029,gold)
+    for j in range(3):
+        block(.29,.56+j*.662,s*1.31,.36,.06,.649,wood)
+        block(.257,.735+j*.662,s*1.25,.186,.283,.284,linen)
+for i in range(7):
+    block(.189,3.095,-1.5+i*.5,.073,.519,.054,iron)
+block(.235,2.811,0,.345,.065,3.28,iron)
+block(.48,3.52,0,.886,.143,3.52,patina)
+for j in range(6):
+    block(.87,3.478,(j-2.5)*.57,.129,.178,.063,gold)
+
+name="Lantern"
+block(.073,1.85,0,.18,3.7,3.58,glass)
+for k in range(15):
+    z=-1.68+.24*k
+    block(.193,3.28,z,.202,1.15,.086,wood)
+    if abs(z)>.79:
+        block(.247,1.48,z,.13,2.48,.038,patina)
+block(.51,2.78,0,1.09,.173,3.59,iron)
+block(.51,2.66,0,.99,.048,3.54,gold)
+for s in [-1,1]:
+    block(.46,.39,s*1.31,.834,.73,.961,wood)
+    block(.44,.791,s*1.31,.913,.081,1.005,cream)
+    block(.684,2.257,s*1.39,.196,.648,.289,light)
+    for h in [1.945,2.567]:
+        block(.684,h,s*1.39,.248,.068,.337,iron)
+    block(.191,1.375,s*.681,.14,2.73,.11,wood)
+    block(.312,1.32,s*.115,.083,.61,.039,gold)
+
+name="Oriole"
+block(.048,1.78,0,.128,3.51,3.6,iron)
+block(.122,1.82,0,.071,2.98,3.044,glass)
+for s in [-1,1]:
+    block(.29,1.81,s*1.646,.552,3.6,.288,cream)
+    block(.365,1.81,s*1.512,.4,3.31,.045,patina)
+    block(.21,1.82,s*.728,.16,3.08,.066,iron)
+    block(.365,3.48,s*.816,.73,.238,1.632,linen)
+block(.277,.262,0,.545,.265,3.43,patina)
+block(.254,2.57,0,.297,.073,3.02,gold)
+block(.62,.831,0,.049,.094,3.41,iron)
+for j in range(9):
+    block(.562,.548,(j-4)*.391,.058,.58,.03,iron)
+
+name="Solar"
+for j in [-1,1]:
+    block(0,.265,j*1.52,6.41,.137,.14,iron)
+    for i in [-1,1]:
+        block(i*2.714,.27,j*1.52,.126,.541,.125,slate)
+for i in range(6):
+    for j in range(2):
+        x,z=(i-2.5)*1.057,(j-.5)*1.844
+        block(x,.763+z*.18,z,1.046,.094,1.863,slate,.178)
+        block(x,.817+z*.18,z,1.004,.025,1.828,(.014,.041,.084),.178)
+        for k in range(3):
+            block(x,.839+z*.18+(k-1)*.081,z+(k-1)*.446,.997,.013,.021,slate,.178)
+
+name="Canopy"
+for j in [-1,1]:
+    block(.392,1.342,j*1.53,.153,2.684,.154,patina)
+    block(.392,.154,j*1.53,.298,.308,.301,iron)
+    block(.699,.518,j*1.14,.817,.073,.12,iron)
+block(.397,1.65,0,.064,2.035,3.083,glass)
+for j in range(6):
+    block(.529+j*.135,.618,0,.105,.087,2.64,wood)
+block(.942,2.73,0,1.724,.116,3.6,patina)
+block(1.617,2.663,0,.25,.045,3.25,light)
+
 for name,(vs,fs,cols) in geometry.items():
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(vs,[],fs)

@@ -4,6 +4,7 @@ var promenade := preload("res://world/promenade.gd").new()
 var districts := preload("res://world/district_stream.gd").new()
 const Kit = preload("res://world/quay_kit.gd")
 var closing := false
+var water := ShaderMaterial.new()
 var environment := Environment.new()
 var sun := DirectionalLight3D.new()
 var meshes := {}
@@ -54,12 +55,11 @@ func _ready() -> void:
 	var surface := MeshInstance3D.new()
 	surface.mesh = ocean
 	surface.position.y = -2.3
-	var sea := ShaderMaterial.new()
-	sea.shader = preload("res://shaders/quay_water.gdshader")
-	surface.material_override = sea
+	surface.material_override = water
 	add_child(surface)
 
 func lighting() -> void:
+	water.shader = preload("res://shaders/quay_water.gdshader")
 	var sky := Sky.new()
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = preload("res://shaders/quay_day.gdshader")
@@ -69,29 +69,29 @@ func lighting() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = .48
+	environment.ambient_light_energy = .53
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	environment.tonemap_exposure = 1.13
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.14
+	environment.adjustment_contrast = 1.105
 	environment.adjustment_saturation = 1.05
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("a3bac3")
 	environment.fog_light_energy = .65
-	environment.fog_density = .00174
+	environment.fog_density = .00143
 	environment.fog_sky_affect = .04
-	environment.fog_sun_scatter = .038
+	environment.fog_sun_scatter = .058
 	environment.volumetric_fog_density = .00018
 	environment.volumetric_fog_length = 84
 	environment.volumetric_fog_anisotropy = .42
 	environment.glow_enabled = true
-	environment.glow_intensity = .036
+	environment.glow_intensity = .024
 	environment.ssao_radius = .68
 	environment.ssao_intensity = 1.85
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
-	sun.light_color = Color("ffdfb5")
+	sun.light_color = Color("ffe4c6")
 	sun.light_energy = 2.65
 	sun.shadow_enabled = true
 	sun.directional_shadow_blend_splits = true
@@ -119,6 +119,12 @@ func apply_graphics() -> void:
 		environment.volumetric_fog_enabled = prefs.effects==2
 		environment.ssao_enabled = prefs.effects==2
 	environment.glow_enabled = prefs.effects!=1
+	var simple: bool = prefs.effects==1 or (prefs.graphics_preset==2 and prefs.effects==0)
+	if meshes.has("crown"):
+		meshes.crown.material.set_shader_parameter("transmission",0. if simple else .22)
+		meshes.asphalt.material.set_shader_parameter("dampness",0. if simple else 1.)
+	water.set_shader_parameter("chop",0. if simple else 1.)
+	environment.sky.sky_material.set_shader_parameter("coast",not simple)
 	var finishes: Array = $Player.imported_hero.get_meta("finishes",[]) if $Player.imported_hero else []
 	for finish: StandardMaterial3D in finishes:
 		finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if prefs.texture_filter else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC

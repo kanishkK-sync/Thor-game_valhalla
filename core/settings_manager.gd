@@ -14,7 +14,7 @@ const DISPLAY := {
 }
 const DEFAULTS := {
 	"graphics_preset": 1, "sensitivity": 1.0, "invert_y": false,
-	"master": 1.0, "sfx": 1.0, "music": 1.0,
+	"ambience": 1.0, "master": 1.0, "sfx": 1.0, "music": 1.0,
 	"fov":75.0, "shake":1.0, "window":0, "scale":0, "shadows":0,
 	"reflections":0, "effects":0, "texture_filter":0, "ultra":false
 }

@@ -26,6 +26,17 @@ func run() -> void:
 	add_child(camera)
 	camera.fov = 51
 	var life: Node3D = game.arena.promenade
+	if "--zebra" in OS.get_cmdline_user_args():
+		# Film the actual reservation with the player outside both lanes.
+		hero.reset_traversal()
+		hero.global_transform = Transform3D(Basis.IDENTITY,Vector3(455,.24,-46.55))
+		camera.global_position = Vector3(344.6,2.1,-54.8)
+		camera.look_at(Vector3(336.7,1.,-49.7))
+		camera.current = true
+		await record(445)
+		check(life.zebra_stops>0 and life.cross_distance>6.,"active crossing and yielding")
+		await finish()
+		return
 	var at := Vector3(410,.06,-50.6)
 	hero.reset_traversal()
 	hero.global_transform = Transform3D(Basis.IDENTITY,at)

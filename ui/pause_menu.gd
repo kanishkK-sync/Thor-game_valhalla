@@ -12,8 +12,11 @@ func _ready() -> void:
 func show_pause() -> void:
 	save_preferences()
 	var content := build(&"pause")
-	label(content,"Paused" if flight_suit else ("Exploration paused" if exploration else "Mission paused"),60 if flight_suit else 48)
+	label(content,"Paused" if flight_suit else ("Exploration paused" if exploration else "Mission paused"),68 if flight_suit else 48)
 	rule(content)
+	if flight_suit:
+		content.add_theme_constant_override("separation",10)
+		label(content,"Free flight    /    Esc to resume",21,MUTED)
 	button(content,"Resume",func(): resume_requested.emit(),true).grab_focus()
 	button(content,"Settings",settings_card.bind(show_pause))
 	button(content,"Controls",controls_card.bind(show_pause))

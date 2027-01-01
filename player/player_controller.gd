@@ -45,7 +45,9 @@ var camera_sweep := SphereShape3D.new()
 var camera_query := PhysicsShapeQueryParameters3D.new()
 var recoil := Vector3.ZERO
 var recoil_velocity := Vector3.ZERO
-var suit_boom := 3.38
+var suit_boom := 3.18
+var suit_lead := 0.0
+var bank_follow := 0.0
 var touchdown := 0.0
 var camera_clock: float = 0.0
 var combat_lunge := Vector3.ZERO
@@ -184,6 +186,10 @@ func reset_traversal() -> void:
 	recoil = Vector3.ZERO
 	recoil_velocity = Vector3.ZERO
 	bank = 0.0
+	suit_lead = 0.
+	bank_follow = 0.
+	touchdown = 0.
+	suit_boom = 3.18
 	shake = 0.0
 	previous_yaw = rotation.y
 	mode = Mode.RECOVERY
@@ -391,16 +397,20 @@ func update_camera(delta: float) -> void:
 	if hero_asset=="kestrel":
 		var speed_factor := smoothstep(6.,48.,velocity.length())
 		var stretch := speed_factor if flying else 0.
-		suit_boom = lerpf(suit_boom,3.38+stretch*.69+minf(velocity.length()/11.,1.)*.16,1.-exp(-delta*6.))
+		# Filter the chase distance separately from the faster turn lead.
+		var easing := 1.-exp(-delta*(8.2 if stretch<suit_lead else 5.8))
+		suit_lead = lerpf(suit_lead,stretch,easing)
+		bank_follow = lerpf(bank_follow,bank*stretch,1.-exp(-delta*7.5))
+		suit_boom = lerpf(suit_boom,3.18+suit_lead*.76+minf(velocity.length()/11.,1.)*.2,1.-exp(-delta*7.2))
 		if flying:
-			target_fov = base + 12.*stretch
-		camera.rotation.z -= bank*.12*comfort
+			target_fov = minf(102.,base + 11.6*stretch + 3.2*maxf(0.,stretch-suit_lead))
+		camera.rotation.z = (recoil.z+bank_follow*.13)*comfort
 		touchdown = move_toward(touchdown,0.,delta*2.9)
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-delta*5.0))
 	shake = move_toward(shake,0.0,delta)
 	var offset := Vector3(0.65 + sin(camera_clock*47)*shake*0.12*comfort,sin(camera_clock*59)*shake*0.1*comfort,4.5)
 	if hero_asset=="kestrel":
 		offset.z = suit_boom
-		offset.y -= .19+.16*sin(touchdown*PI)*comfort
-		offset.x -= .12
+		offset.y -= .15-.16*suit_lead+.145*sin(touchdown*PI)*comfort
+		offset.x -= .11+.24*suit_lead-.39*bank_follow*comfort
 	camera.global_position = clear_camera_path(pivot.to_global(offset + camera_lag))

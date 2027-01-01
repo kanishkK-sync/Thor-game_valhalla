@@ -46,13 +46,13 @@ def finish(name, rgb, metal, rough, light=0):
 
 
 knit = finish("K3 Knit",(.015,.024,.032),.02,.84)
-steel = finish("K3 Blue",(.017,.078,.094),.48,.47)
+steel = finish("K3 Blue",(.015,.072,.085),.41,.51)
 gold = finish("K3 Brass",(.59,.263,.072),.89,.38)
 bone = finish("K3 Enamel",(.576,.526,.401),.23,.51)
 rubber = finish("K3 Elastomer",(.008,.011,.013),.04,.62)
 lens = finish("K3 Lens",(.005,.020,.026),.56,.139)
 lit = finish("K3 Amber",(1,.368,.06),.2,.24,2.4)
-titan = finish("K3 Titanium",(.124,.155,.17),.82,.435)
+titan = finish("K3 Titanium",(.086,.113,.127),.73,.48)
 def loft(joint, rows, material, start=None, end=None, power=.88, n=24, shape=None):
     """Cross sections in metres or fractional distance down a joint. Duplicate UV seam."""
     origin = Vector(start or (0,0,0))
@@ -126,8 +126,8 @@ def joint(j,center,radius,mat,axis=(1,0,0),deep=.016,n=12):
     loft(j,[(0,.88*radius,.88*radius),(.2,radius,radius),(.81,radius,radius),(1,.87*radius,.87*radius)],
          mat,c-d,c+d,.97,n)
 
-loft(torso,[(.87,.107,.093),(.928,.154,.115),(.99,.171,.119),(1.075,.155,.116),
-    (1.141,.142,.108),(1.22,.153,.109),(1.29,.177,.124),(1.368,.203,.143),(1.42,.224,.147),
+loft(torso,[(.87,.107,.093),(.928,.169,.127),(.99,.178,.122),(1.075,.155,.116),
+    (1.141,.133,.106),(1.22,.147,.11),(1.29,.177,.124),(1.368,.203,.143),(1.42,.224,.147),
     (1.47,.222,.136),(1.518,.173,.1),(1.546,.088,.081)],knit,n=36)
 loft("Pelvis",[(.985,.168,.125),(1.001,.183,.132),(1.065,.171,.132),(1.069,.165,.12)],rubber)
 loft("Spine",[(1.046,.162,.124),(1.18,.154,.124),(1.341,.195,.144)],knit)
@@ -218,10 +218,10 @@ for s,suf in [(-1,".L"),(1,".R")]:
         seam("Chest",(s*.116,-.213,1.333),(s*.159,-.199,1.515),.006,lit)
         seam("Chest",(s*.073,-.175,1.307),(s*.126,-.169,1.554),.011,gold)
     for part,profile in {
-        "UpperArm":[(-.09,.058,.064),(.06,.091,.097),(.31,.079,.087),(.49,.082,.09),(.59,.075,.079),(.79,.061,.059),(1.1,.041,.045)],
+        "UpperArm":[(-.09,.058,.064),(.06,.091,.097),(.31,.079,.087),(.49,.079,.088),(.59,.069,.076),(.79,.061,.059),(1.1,.041,.045)],
         "Forearm":[(-.12,.043,.046),(.08,.062,.065),(.35,.068,.069),(.8,.044,.048),(1.09,.035,.037)],
-        "Thigh":[(-.11,.083,.091),(.19,.096,.111),(.4,.106,.116),(.52,.102,.112),(.69,.084,.092),(1.09,.057,.069)],
-        "Shin":[(-.12,.062,.071),(.08,.071,.074),(.34,.075,.084,-.014),(.66,.057,.065,-.01),(.92,.042,.044),(1.05,.044,.052)]}.items():
+        "Thigh":[(-.11,.083,.091),(.19,.101,.119),(.4,.099,.108),(.52,.091,.099),(.69,.084,.092),(1.09,.057,.069)],
+        "Shin":[(-.12,.062,.071),(.08,.071,.074),(.34,.069,.081,-.017),(.66,.057,.065,-.01),(.92,.042,.044),(1.05,.044,.052)]}.items():
         name=part+suf
         b=rig.data.bones[name]
         a,end=b.head_local,b.tail_local
@@ -306,15 +306,77 @@ for s,suf in [(-1,".L"),(1,".R")]:
     hand="Hand"+suf
     b=rig.data.bones[hand]
     a,end=b.head_local,b.tail_local
-    loft(hand,[(-.12,.04,.038),(.27,.047,.054),(.72,.04,.052)],rubber,a,end)
+    # Three separately capped glove segments. Keep socket and palm transforms
+    # intact while curving each finger on a different closing arc.
+    loft(hand,[(-.08,.033,.036),(.15,.037,.045),(.42,.041,.051),(.65,.033,.046)],knit,a,end,n=16)
     for j in range(4):
-        p=a.lerp(end,.54)+Vector((0,.036-j*.024,0))
-        q=p+Vector((s*.021,0,-.046))
-        tip=q+Vector((-s*.038,.005,-.032+j*.003))
-        seam(hand,p,q,.014,steel)
-        joint(hand,q,.014,gold,deep=.01,n=8)
-        seam(hand,q,tip,.013,rubber)
-    seam(hand,a.lerp(end,.18)+Vector((0,.047,0)),a.lerp(end,.73)+Vector((-s*.03,.057,.013)),.019,titan)
+        w=.0118-.00058*j
+        p=a.lerp(end,.51)+Vector((s*.013,.035-j*.023,0))
+        q=p+Vector((s*.013,0,-.039+.002*j))
+        r=q+Vector((-s*.016,.001,-.027+.002*j))
+        tip=r+Vector((-s*.022,.002,-.008))
+        for u,v,m in [(p,q,steel),(q,r,knit),(r,tip,rubber)]:
+            loft(hand,[(0,w*.83,w*.8),(.19,w,w),(.87,w,w*.9),(1,w*.64,w*.78)],m,u,v,n=9)
+            joint(hand,u,w,titan,deep=.007,n=8)
+        seam(hand,p+Vector((.008*s,0,.01)),a.lerp(end,.14)+Vector((.034*s,.028-j*.017,0)),.0038,titan)
+    thumb=a.lerp(end,.18)+Vector((0,.044,0))
+    bend=a.lerp(end,.61)+Vector((-.026*s,.065,0))
+    seam(hand,thumb,bend,.017,steel)
+    seam(hand,bend,bend+Vector((-.02*s,-.014,-.033)),.014,rubber)
+    # Ankle gaiter, instep gussets and an articulated toe welded along the vamp.
+    toe="Toe"+suf
+    for i in range(4):
+        z=.105+.019*i
+        loft(lambda h:{foot:.83-i*.16,"Shin"+suf:.17+i*.16},
+             [(z,.059,.064),(z+.008,.067,.067),(z+.018,.061,.064)],
+             knit,(s*.105,0,0),(s*.105,0,1),n=14)
+    mirror(foot,[(.048,.099,.094),(.075,.16,.089),(.135,.16,.089),(.162,.099,.094),
+                 (.147,.08,.122),(.069,.08,.122)],titan)
+    mirror(toe,[(.052,.19,.075),(.071,.236,.049),(.136,.236,.049),(.158,.19,.075),(.108,.176,.083)],steel)
+    for i in range(3):
+        joint(foot,(s*.175,.029+i*.025,.076),.006,gold,deep=.003,n=8)
+    # Split deltoid and overlapping rib protectors. The lower lames travel
+    # with the arm. The collar follows the clavicle.
+    for f in [-1,1]:
+        mirror("Shoulder"+suf,[(.145,.098,1.505),(.199,.072,1.555),(.281,.053,1.523),
+                          (.284,.074,1.472),(.237,.099,1.448),(.194,.136,1.481)],titan,f)
+        for i in range(3):
+            z=1.495-.045*i
+            mirror("UpperArm"+suf,[(.212,.092,z),(.273,.106,z+.02),(.334,.051,z+.009),
+                                  (.317,.077,z-.038),(.264,.114,z-.047),(.227,.107,z-.031)],steel if i else bone,f)
+            seam("UpperArm"+suf,(s*.235,f*.112,z-.022),(s*.282,f*.116,z-.033),.0028,gold)
+        mirror("Chest",[(.031,.201,1.412),(.097,.19,1.464),(.183,.136,1.455),
+                        (.18,.156,1.399),(.132,.184,1.36),(.057,.204,1.344)],steel,f)
+        for j in range(4):
+            seam("Chest",(s*(.06+.012*j),f*.21,1.389+.008*j),
+                 (s*(.096+.012*j),f*(.203-.006*j),1.401+.008*j),.0037,knit)
+        for j in range(3):
+            z=1.118+.055*j
+            mirror("Spine",[(.014,.15,z+.015),(.102,.134,z+.041),(.157,.071,z+.09),
+                            (.155,.073,z+.027),(.109,.14,z-.006),(.027,.153,z-.021)],titan if j==1 else steel,f)
+            seam("Spine",(s*.043,f*.158,z+.004),(s*.104,f*.146,z+.026),.002,rubber)
+        # Pelvic bridge and stretch panels over the femoral hinge.
+        mirror("Pelvis",[(.103,.12,1.065),(.174,.076,1.027),(.183,.059,.969),
+                         (.125,.137,.936),(.098,.139,.975)],steel,f)
+        for j in range(4):
+            seam("Thigh"+suf,(s*(.087+j*.016),f*.103,.884),
+                 (s*(.11+j*.017),f*.096,.822),.004,knit)
+    for j in range(5):
+        z=1.717+j*.008
+        seam("Head",(s*.049,.153,z),(s*.089,.112,z+.021),.0021,titan)
+    mirror("Head",[(.008,.158,1.74),(.016,.161,1.754),(.09,.126,1.77),
+                   (.076,.14,1.744),(.027,.158,1.73)],lens)
+    seam("Head",(s*.019,.163,1.74),(s*.069,.145,1.757),.0018,lit)
+    mirror("Head",[(.018,.139,1.694),(.058,.133,1.711),(.097,.083,1.728),
+                   (.088,.092,1.678),(.047,.13,1.645)],titan)
+    for j in range(4):
+        seam("Head",(s*(.029+j*.01),.142-j*.004,1.672),
+             (s*(.039+j*.01),.139-j*.005,1.698),.003,knit)
+    for j in range(5):
+        seam("Head",(s*(.025+j*.009),-.127+j*.006,1.811),
+             (s*(.037+j*.009),-.086+j*.005,1.862),.0038,titan)
+    for j in range(3):
+        seam("Chest",(s*(.05+j*.017),-.208,1.411),(s*(.097+j*.015),-.193,1.492),.006,steel)
 
 mesh = bpy.data.meshes.new("KestrelSuit")
 mesh.from_pydata(verts,[],faces)

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+uniform float transmission = .22;
 varying vec3 branch;
 float hash(vec3 p) {
 	p=fract(p*vec3(.1031,.103,.0973));
@@ -22,5 +23,5 @@ void fragment() {
 	ALBEDO=COLOR.rgb*(.21+.39*cluster+.15*leaf)*mix(vec3(.42,.56,.38),vec3(.93,1.,.55),sunward);
 	ROUGHNESS=.92;
 	SPECULAR=.17;
-	BACKLIGHT=ALBEDO*.22;
+	BACKLIGHT=ALBEDO*transmission;
 }

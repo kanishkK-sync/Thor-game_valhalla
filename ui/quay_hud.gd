@@ -7,12 +7,13 @@ const Cell = preload("res://world/city_cell.gd")
 var guide := Label.new()
 var show_routes := false
 var age := 0.0
+var course := Label.new()
 
 func _ready() -> void:
 	layer = 3
 	var font := SystemFont.new()
 	font.font_names = PackedStringArray(["Bahnschrift","Segoe UI"])
-	for readout in [info,telemetry,guide]:
+	for readout in [info,telemetry,guide,course]:
 		add_child(readout)
 		readout.add_theme_font_override("font",font)
 		readout.add_theme_font_size_override("font_size",21)
@@ -26,7 +27,10 @@ func _ready() -> void:
 	guide.position = Vector2(62,105)
 	guide.add_theme_color_override("font_color",Color("fff0cf"))
 	guide.add_theme_constant_override("line_spacing",6)
-	telemetry.position = Vector2(61,982)
+	telemetry.position = Vector2(62,982)
+	course.position = Vector2(62,948)
+	course.add_theme_font_size_override("font_size",18)
+	course.add_theme_color_override("font_color",Color("ffcb8d"))
 
 func _process(delta: float) -> void:
 	if not visible or not player:
@@ -55,8 +59,13 @@ func _process(delta: float) -> void:
 	if show_routes:
 		guide.text = bearing("Timeworks",Cell.WEST)+"\n"+bearing("MARE",Vector3(-26,28.8,-23))+"\n"+bearing("Meridian",Cell.EAST)
 	var meter := ""
+	course.visible = player.flying
+	if player.flying:
+		var degrees := posmod(roundi(-rad_to_deg(player.rotation.y)),360)
+		var points := ["N","NE","E","SE","S","SW","W","NW"]
+		course.text = "FLIGHT    /    %03d°   %s" % [degrees,points[roundi(degrees/45.)%8]]
 	if not player.is_on_floor():
-		meter = "%d km/h      ·      %d m" % [roundi(player.velocity.length()*3.6),roundi(p.y)]
+		meter = "%03d km/h      ·      %d m altitude" % [roundi(player.velocity.length()*3.6),roundi(p.y)]
 	elif age < 6.0:
 		meter = "Space   Jump         Shift   Fly in air         Esc   Pause         H   Landmarks"
 	if player.weapons.aiming or player.weapons.mode == &"AXE":

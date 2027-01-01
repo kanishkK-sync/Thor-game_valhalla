@@ -15,6 +15,13 @@ func _process(delta: float) -> void:
 		recording = "approach"
 	last_frame = previous_tick
 	super(delta)
+	if last_frame-previous_tick>33333:
+		print("QUAY_STALL at_ms=",last_frame/1000-began," gap_us=",last_frame-previous_tick,
+			" section=",recording," focus=",get_window().has_focus()," pos=",hero.global_position,
+			" cells=",cell_count()," loads=",load_count()," mount_us=",stream.last_mount_us,
+			" mount_age_us=",last_frame-stream.mounted_at," hub=",life.hub," last_agent_us=",life.last_agent_us,
+			" resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+			" gpu_ms=",RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 	previous_tick = last_frame
 	recording = label
 

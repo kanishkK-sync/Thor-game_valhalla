@@ -44,7 +44,7 @@ def inspect_pack(path):
                ('assets/models/', 'textures/imported/', 'heromotion.glb', 'hero.gltf', 'suit.gltf',
                 'custom_mjolnir', 'custom_stormbreaker', 'sakaaran_shield', 'alien_trooper.', 'alien_mech.',
                 'alien_drone.', 'car.glb', 'tests/', '.blend'))]
-    if blocked or not all(any(asset in n for n in names) for asset in ('Kestrel.glb','Archive.glb','PortKit.glb','weave_n.png','alloy_r.png',
+    if blocked or not all(any(asset in n for n in names) for asset in ('Kestrel.glb','Archive.glb','PortKit.glb','Promenade.glb','Promenade.poses','weave_n.png','alloy_r.png',
             'puresky_2k.hdr','asphalt_02_diff','brick_wall_001_diffuse','concrete_wall_004_diff')):
         raise ValueError(f'Pack asset check failed: {blocked}')
     return names

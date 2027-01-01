@@ -15,6 +15,8 @@ var unloads := 0
 var urgent := 0
 var peak := 0
 var worst_us := 0
+var last_mount_us := 0
+var mounted_at := 0
 var shape_us := 0
 var packing_us := 0
 var batch_us := 0
@@ -101,7 +103,9 @@ func mount(key: Vector2i, kit: Cell) -> void:
 	loads += 1
 	peak = maxi(active.size(),peak)
 	publication_us += Time.get_ticks_usec()-assembled
-	worst_us = maxi(worst_us,Time.get_ticks_usec()-start)
+	mounted_at = Time.get_ticks_usec()
+	last_mount_us = mounted_at-start
+	worst_us = maxi(worst_us,last_mount_us)
 
 func resolve(key: Vector2i) -> Cell:
 	var task: Dictionary = pending[key]

@@ -19,9 +19,9 @@ void vertex() {
 void fragment() {
 	vec3 trim = COLOR.rgb;
 	vec2 plane = vec2(abs(wall.x)>.5 ? pos.z : pos.x, pos.y);
-	float pitch = trim.r>.25 ? 3.2 : 1.95;
+	float family = cadence(trim);
 	bool curtain = trim.b>trim.r;
-	vec2 grid = plane/vec2(pitch,3.6);
+	vec2 grid = window_grid(plane,trim);
 	vec2 cell = floor(grid);
 	vec2 pane = fract(grid);
 	vec2 edge = min(pane,1.-pane);
@@ -29,6 +29,8 @@ void fragment() {
 	float distance_fade = smoothstep(75.,310.,distance(pos,CAMERA_POSITION_WORLD));
 	float glass = curtain ? smoothstep(.016,.031,edge.x)*smoothstep(.042,.06,edge.y) :
 		smoothstep(.095,.113,edge.x)*smoothstep(.164,.182,edge.y);
+	float pilaster=step(.72,family)*step(3.5,mod(cell.x,5.));
+	glass*=1.-pilaster;
 	float fin = 1.-smoothstep(.012,.026,edge.x);
 	float sill = 1.-smoothstep(.016,.025,edge.y);
 	float frame = (1.-smoothstep(.005,.019,abs(pane.x-.5)))*(1.-distance_fade);
@@ -58,7 +60,13 @@ void fragment() {
 	float stain_mix=mix(.17,.83,masonry);
 	base*=mix(vec3(1.),grit*3.6+.154,stain_mix);
 	float contact=smoothstep(.02,.13,min(edge.x,edge.y));
-	ALBEDO = mix(base*(.73+.27*contact),room*shade*stripes,glass);
+	// Shallow reveal shadow, alternating office partitions and floor spandrels.
+	vec2 reveal = smoothstep(vec2(.03), vec2(.18), vec2(edge.x,1.-pane.y));
+	float inset = .56+.44*reveal.x*reveal.y;
+	float band = (1.-smoothstep(.035,.09,edge.y))*step(family,.36);
+	base = mix(base,trim*1.17,pilaster);
+	base = mix(base,vec3(.11,.083,.061),band*.68);
+	ALBEDO = mix(base*(.73+.27*contact),room*shade*stripes*inset,glass);
 	NORMAL_MAP=texture(brick_n,uv).rgb;
 	NORMAL_MAP_DEPTH=(1.-glass)*stain_mix*.73;
 	METALLIC = .12+glass*.41;

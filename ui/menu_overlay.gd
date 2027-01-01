@@ -120,11 +120,11 @@ func build(section: StringName, left: bool = false) -> VBoxContainer:
 	body.add_theme_constant_override("separation",12)
 	panel.add_child(body)
 	if flight_suit:
-		panel.modulate.a = .78
+		panel.modulate.a = .65
 		var reveal := panel.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		reveal.tween_property(panel,"modulate:a",1.0,.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if flight_suit and page!=&"title":
-		body.add_theme_constant_override("separation",14)
+		body.add_theme_constant_override("separation",12 if page==&"settings" else 16)
 		var eyebrow := label(body,"BREAKWATER    /    KESTREL",17,Color("ffbd74"))
 		var typeface := FontVariation.new()
 		typeface.base_font = root.theme.default_font
@@ -199,7 +199,7 @@ func controls_card(back: Callable) -> void:
 
 func settings_card(back: Callable) -> void:
 	var content := build(&"settings")
-	label(content,"Settings",44)
+	label(content,"Settings",54 if flight_suit else 44)
 	rule(content)
 	var row := setting_row("Graphics preset")
 	var presets := OptionButton.new()
@@ -227,7 +227,9 @@ func settings_card(back: Callable) -> void:
 		rule(content)
 		label(content,"AUDIO",17,Color("ffbd74"))
 	slider("Master volume","master",0.0,1.0,0.01,"%d%%")
-	slider("SFX volume","sfx",0.0,1.0,0.01,"%d%%")
+	if flight_suit:
+		slider("City ambience","ambience",0.0,1.0,0.01,"%d%%")
+	slider("Sound effects" if flight_suit else "SFX volume","sfx",0.0,1.0,0.01,"%d%%")
 	slider("Music volume","music",0.0,1.0,0.01,"%d%%")
 	status = label(content,"Changes preview live.",18,MUTED)
 	var actions := HBoxContainer.new()
@@ -277,13 +279,21 @@ func slider(caption: String, key: String, low: float, high: float, step: float, 
 	var bar := HSlider.new()
 	bar.name = key
 	bar.custom_minimum_size.x = 184
+	if flight_suit:
+		bar.custom_minimum_size = Vector2(216,32)
+		for state in ["slider","grabber_area","grabber_area_highlight"]:
+			var rail := StyleBoxFlat.new()
+			rail.bg_color = Color("485768") if state=="slider" else Color("ffc686")
+			rail.content_margin_top = 2
+			rail.content_margin_bottom = 2
+			bar.add_theme_stylebox_override(state,rail)
 	bar.min_value = low
 	bar.max_value = high
 	bar.step = step
 	bar.value = Settings.values[key]
 	row.add_child(bar)
 	var multiplier := 1.0 if key in ["sensitivity","fov"] else 100.0
-	var readout := label(row,format % (bar.value * multiplier),18,ICE)
+	var readout := label(row,format % (bar.value * multiplier),21 if flight_suit else 18,TEXT if flight_suit else ICE)
 	readout.custom_minimum_size.x = 78
 	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	bar.value_changed.connect(func(value: float):

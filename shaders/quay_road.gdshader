@@ -3,6 +3,7 @@ render_mode diffuse_burley,specular_schlick_ggx;
 uniform sampler2D aggregate : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D relief : hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D wear : filter_linear_mipmap_anisotropic,repeat_enable;
+uniform float dampness = 1.;
 varying vec3 p;
 void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
@@ -19,7 +20,7 @@ void fragment(){
 	if(abs(p.x)>180.) axis=min(dx,dz);
 	float lane=abs(mod(axis+.55,3.5)-1.75);
 	float wheel=smoothstep(.14,.56,abs(lane-.88));
-	float damp=smoothstep(.7,.92,1.-broad*.6-porous*.4);
+	float damp=dampness*smoothstep(.7,.92,1.-broad*.6-porous*.4);
 	ALBEDO=clamp(tar*.59,vec3(.016),vec3(.19))*vec3(.95,1.,1.04)*(.72+.32*broad+.13*wheel-.21*damp);
 	float gutter=1.-smoothstep(.08,.41,abs(axis-6.16));
 	float repair=smoothstep(.63,.78,broad)*smoothstep(.45,.77,porous);

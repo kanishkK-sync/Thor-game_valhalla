@@ -58,7 +58,7 @@ func prepare_buffers() -> void:
 			raw[n+15] = tint.a
 			n += 16
 		buffers[style] = raw
-		buffer_bounds[style] = bounds.grow(.02)
+		buffer_bounds[style] = bounds.grow(.45 if style=="crown" else .02)
 	packing_us = Time.get_ticks_usec()-began
 
 static func center(key: Vector2i) -> Vector3:
@@ -179,9 +179,19 @@ func shops(p: Vector3, width: float, facing: int, kind: String, label: String) -
 			bay = "DryDock"
 		elif not west and rhythm in [1,2,3]:
 			bay = "Market"
+		if rhythm in [5,6]:
+			bay = "Atelier" if west else "Lantern"
 		if absi(i*2+1-count)<3:
 			bay = "Cinema"
 		module(bay,p+Vector3(((i+.5)/count-.5)*width,0,0),-facing*PI*.5,Vector3(1,1,width/count/3.6))
+	if not west and width>40.:
+		for i in range(-5,6):
+			module("Oriole",p+Vector3(i*4.,4.57,0),-facing*PI*.5,Vector3(1,1.63,1.111))
+	elif west:
+		for j in range(1,int(width/6.)):
+			var rib := p+Vector3(j*6.-width*.5,6.85,facing*.18)
+			part(rib,Vector3(.44,4.8,.43),IRON)
+			part(rib+Vector3(0,2.4,0),Vector3(6.07,.31,.58),BRASS)
 	part(p+Vector3(0,4.23,facing*.45),Vector3(width+.4,.79,1.32),IRON if west else AQUA)
 	signs.append([p+Vector3(0,4.23,facing*1.15),PI if facing<0 else 0.,label])
 
@@ -193,6 +203,61 @@ func drum(p: Vector3, height: float, diameter: float, color: String) -> void:
 		for fraction in [.08,.32,.66,.94]:
 			part(p+Vector3.UP*height*fraction,Vector3(diameter+.24,.34,diameter+.24),IRON,"round")
 		part(p+Vector3.UP*(height-.17),Vector3(diameter+.38,.33,diameter+.38),PALE,"round")
+
+func shipyard_roof(base: Vector3, flip: int) -> void:
+	# The west wing switches between a sawtooth power house, a radio loft
+	# and twin water tanks. The landing strip through the centre stays open.
+	var at := base+Vector3(11,0,5*flip)
+	match seed_id%3:
+		0:
+			for j in [-1,1]:
+				var tower := at+Vector3(j*3.45,0,0)
+				var height := 8.5 if j<0 else 12.5
+				drum(tower,height,5.7,"834839")
+				drum(tower+Vector3.UP*height,.7,6.1,IRON)
+				for h in range(2,int(height),3):
+					part(tower+Vector3.UP*h,Vector3(5.99,.19,5.99),PALE,"round")
+		1:
+			block(at,Vector3(10,6.7,11),"603e30",BRASS)
+			var foot := at+Vector3.UP*6.7
+			for side in [-1,1]:
+				var height := 13. if side<0 else 21.
+				solid(foot+Vector3(side*2,height*.5,0),Vector3(.44,height,.44),IRON)
+				for j in range(3,int(height),3):
+					part(foot+Vector3(side*2,j,0),Vector3(3.,.17,.26),BRASS)
+				part(foot+Vector3(side*2,height,0),Vector3(.47,.47,.47),"ff6b42","lit")
+		_:
+			solid(at+Vector3.UP*1.22,Vector3(14,2.44,12),IRON)
+			for j in range(-1,2):
+				var roof := at+Vector3(j*4,2.44,0)
+				solid(roof+Vector3.UP*.83,Vector3(3.84,1.66,11.4),"527783","glass")
+				part(roof+Vector3.UP*1.8,Vector3(4.2,.19,11.78),PALE,"matte",.19)
+
+func pavilion(base: Vector3, side: int) -> void:
+	# Set the greenhouses back from the east-side descent and rooftop marker.
+	var at := base+Vector3(side*9,0,2)
+	var top := 5.4+3.6*posmod(seed_id+side,4)
+	match posmod(seed_id+side,4):
+		0:
+			for i in range(3):
+				var step := at+Vector3(0,i*4.2,0)
+				block(step,Vector3(8-i*1.6,4.2,16-i*3),"265b61",BRASS)
+				part(step+Vector3.UP*4.12,Vector3(9-i*1.6,.26,17-i*3),STONE)
+		1:
+			solid(at+Vector3.UP*(top*.5),Vector3(7,top,14),"376778","glass")
+			for i in range(-3,4):
+				var rise := top+2.8+.68*i
+				solid(at+Vector3(side*3.44,rise*.5,i*2),Vector3(.59,rise,.29),STONE)
+			for h in range(1,int(top),3):
+				part(at+Vector3.UP*h,Vector3(7.35,.24,14.36),BRASS)
+		_:
+			solid(at+Vector3.UP*.6,Vector3(7.4,1.2,12.9),IRON)
+			if near:
+				for j in range(-1,2):
+					module("Solar",at+Vector3(0,1.2,j*3.91),0.)
+			else:
+				part(at+Vector3.UP*2.,Vector3(6.4,.24,11.8),"255475","glass")
+			solids.append(AABB(at+Vector3(-3.2,1.2,-5.87),Vector3(6.4,1.62,11.74)))
 
 func yards() -> void:
 	# Offset machine halls with loading doors, clerestories and end grain piers.
@@ -227,6 +292,7 @@ func yards() -> void:
 				part(shaft+Vector3(x*4.89,lift*.5,z*6.84),Vector3(.74,lift,.83),BRASS)
 		for y in range(2,int(lift),4):
 			part(shaft+Vector3.UP*y,Vector3(10.7,.47,14.65),PALE)
+	shipyard_roof(depot+Vector3.UP*h,flip)
 	air_handlers(depot+Vector3(12,h,-11))
 	shops(depot-Vector3(0,0,flip*16),39,-flip,"Bourse","D O C K    S U P P L Y")
 	if seed_id%4!=0:
@@ -369,6 +435,8 @@ func gardens() -> void:
 				for k in 12:
 					var a := TAU*k/12.
 					part(bay+Vector3(6.82*sin(a),lift*.5,6.82*cos(a)),Vector3(.22,lift,.22),BRASS)
+		if x>0 or seed_id%4==1:
+			pavilion(tower,x)
 		if x<0 and seed_id%4!=1:
 			observatory(tower,tint,variant)
 		else:

@@ -164,6 +164,24 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 	var accent := COPPER if code%2 else PALE
 	var type := posmod(id+block+side+row,3)
 	if not close:
+		if not tower and not marker and code%3==1:
+			# Sheltered bus bench and solar equipment have resident proxies.
+			var station := Vector3(face-side*2.4,.15,z+6)
+			module("Canopy",station,PI if side>0 else 0.)
+			solids.append(AABB(station+Vector3(-side*.397-.052,.23,-1.55),Vector3(.104,2.475,3.1)))
+			solids.append(AABB(station+Vector3(-side*.866-.441,0,-1.32),Vector3(.882,.66,2.64)))
+			solids.append(AABB(station+Vector3(-side*.942-.862,2.67,-1.8),Vector3(1.724,.12,3.6)))
+		if row>0 and not marker and not tower and type!=1:
+			for i in 2:
+				var rack := c+Vector3(-side*4,0,8+i*4)
+				module("Solar",rack,0.)
+				solids.append(AABB(rack+Vector3(-3.2,0,-1.95),Vector3(6.4,1.62,3.9)))
+		if not marker and row>0 and code%5 in [0,1]:
+			var levels := int(height/3.6)
+			for i in range(2,levels,3):
+				part(Vector3(x,3.6*i,z),Vector3(width+.81,.41,depth+.79),accent)
+			for j in [-1,1]:
+				part(c+Vector3(j*(width*.5-.27),-height*.5,-depth*.5),Vector3(.88,height,1.12),METAL)
 		var shell := Vector3(width,height,depth)
 		solids.append(AABB(Vector3(x,0,z)-Vector3(width,0,depth)*.5,shell))
 		# The deck top, collision and impact plane share the same elevation.
@@ -312,10 +330,14 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 	var yaw := PI if side>0 else 0.
 	var bay_width := depth/10.
 	var key: String = ["Foundry","Terrace","Louvre"][type]
+	if code%4==1:
+		key = "Oriole"
 	var shop: String = ["Bourse","Roastery","Portico"][type]
 	for bay in 10:
 		var p := Vector3(face,.0,z+(bay-4.5)*bay_width)
 		var opening := shop
+		if posmod(bay+code,7) in [0,1]:
+			opening = "Atelier" if type==0 else "Lantern"
 		if bay in [4,5]:
 			opening = "Cinema" if type!=2 else "Market"
 		elif bay in [0,9] and type==0:
