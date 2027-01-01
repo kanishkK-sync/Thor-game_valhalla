@@ -225,9 +225,20 @@ for s,suf in [(-1,".L"),(1,".R")]:
         name=part+suf
         b=rig.data.bones[name]
         a,end=b.head_local,b.tail_local
+        # Continuous cuffs on either side of the same hinge. Keep armour,
+        # lateral hinge pins and the contact sole rigid on their carrier.
+        child={"UpperArm":"Forearm","Thigh":"Shin","Shin":"Foot"}.get(part)
         def fabric(t):
-            v=max(0,min(.88,.52-t*2.7))
-            return {b.parent.name:v,name:1-v}
+            def ease(x):
+                u=max(0,min(1,x))
+                return u*u*(3-2*u)
+            if t<.28:
+                w=ease(.5+t/.50)
+                return {b.parent.name:1-w,name:w}
+            if child and t>.75:
+                w=ease(.5+(t-1)/.50)
+                return {name:1-w,child+suf:w}
+            return {name:1}
         def band(t,u,w,d,m,skew=0):
             loft(name,[(t,w*.93,d*.94),(t+.009,w,d),(u-.009,w,d),(u,w*.93,d*.94)],m,a,end,.77,16,
                 lambda x,y,i:Vector((0,0,skew*y)))
@@ -247,8 +258,11 @@ for s,suf in [(-1,".L"),(1,".R")]:
                 for j in range(3):
                     seam(name,a.lerp(end,.27)+Vector((s*(.034+j*.011),f*.084,0)),
                          a.lerp(end,.7)+Vector((s*.012,f*(.06+j*.005),0)),.004,gold if j==0 else titan)
-            for i in range(5):
-                band(.78+i*.048,.81+i*.048,.059,.063,titan if i==2 else rubber)
+            # Pleated sleeves follow the bend instead of stacking stiff rings.
+            for i in range(6):
+                t=.736+i*.055
+                w=.062-.002*i
+                loft(fabric,[(t,w,w),(t+.022,w+.007,w+.008),(t+.051,w,w)],titan if i==1 else rubber,a,end,.88,16)
         elif part=="Forearm":
             band(.09,.44,.074,.076,steel,.017)
             band(.45,.79,.063,.062,titan,.015)
@@ -263,8 +277,10 @@ for s,suf in [(-1,".L"),(1,".R")]:
                 for k in range(2):
                     seam(name,a.lerp(end,.21)+Vector((s*(.041+k*.012),f*.105,0)),
                          a.lerp(end,.76)+Vector((s*(.01+k*.012),f*.087,0)),.004,titan if k else rubber)
-            for j in range(4):
-                band(.82+j*.054,.855+j*.054,.072,.08,rubber)
+            for j in range(6):
+                t=.744+j*.049
+                w=.082-.003*j
+                loft(fabric,[(t,w,w+.005),(t+.018,w+.006,w+.012),(t+.048,w,w+.005)],rubber,a,end,.86,20)
             mirror(name,[(.082,.111,.85),(.166,.1,.842),(.198,.075,.786),(.177,.087,.673),
                          (.125,.105,.632),(.09,.108,.701)],steel)
             seam(name,(s*.159,.11,.818),(s*.179,.088,.726),.005,gold)

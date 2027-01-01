@@ -126,6 +126,10 @@ func run() -> void:
 				var mid: float = (samples[samples.size()/2]+samples[(samples.size()-1)/2])*.5 if samples.size()>0 else INF
 				print("SOLE ",site,gait," pairs=",samples.size()," median_mm_per_tick=",mid*1000)
 				check(samples.size()>=6 and mid<(.07 if gait=="sprint" else .022),site+" "+gait+" support drift")
+				if not samples.is_empty():
+					var worst: float = samples.back()
+					print("SOLE_MAX ",site,gait," mm=",worst*1000)
+					check(samples.size()>=(100 if gait=="walk" else 10) and mid<.002 and worst<.02,site+" "+gait+" bounded contact")
 		print("SOLE_DEPTH ",worst_floor)
 		check(worst_floor>-.018,"no deep sole penetration in steady gait")
 		await archive_checks()

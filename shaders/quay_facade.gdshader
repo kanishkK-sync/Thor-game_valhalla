@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://shaders/quay_distance.gdshaderinc"
 // Per-instance colour is the opaque masonry finish. Glazing is shaded in metre space.
 uniform sampler2D brick : source_color,filter_linear_mipmap_anisotropic;
 uniform sampler2D brick_n : hint_normal,filter_linear_mipmap_anisotropic;
@@ -63,4 +64,13 @@ void fragment() {
 	METALLIC = .12+glass*.41;
 	ROUGHNESS = mix(.576+.25*worn,.23+.12*rng,glass);
 	EMISSION = emission + glass*horizon*vec3(.008,.019,.039);
+	if(abs(pos.x)>180.) {
+		float lod = smoothstep(80.,120.,distance(pos.xz,CAMERA_POSITION_WORLD.xz));
+		vec4 bays = distant_bays(pos,wall,trim);
+		ALBEDO = mix(ALBEDO,bays.rgb,lod);
+		EMISSION *= 1.-lod;
+		NORMAL_MAP_DEPTH *= 1.-lod;
+		METALLIC = mix(METALLIC,.075+.39*bays.a,lod);
+		ROUGHNESS = mix(ROUGHNESS,.72-.43*bays.a,lod);
+	}
 }

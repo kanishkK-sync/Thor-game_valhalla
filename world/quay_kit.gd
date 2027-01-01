@@ -165,6 +165,17 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 		part(Vector3(x,height*.5-.055,z),shell-Vector3.UP*.11,color,"wall")
 		part(c-Vector3.UP*.11,Vector3(width+.55,.22,depth+.55),METAL,"roof")
 		part(Vector3(x,4,z),Vector3(width+.53,.38,depth+.53),accent)
+		# Stepped copper pilasters on the exchange towers. Each return
+		# narrows towards the crown and leaves the marked approach open.
+		if tower and not beacon:
+			for s in [-1,1]:
+				for tier in 3:
+					var rise := height-10.8*tier
+					var at := Vector3(x+s*(width*.5-.32),rise*.5,z+(tier-1)*6.2)
+					solid(at,Vector3(1.78,rise,4.8),METAL)
+					for rib in [-1,1]:
+						part(at+Vector3(s*.87,.0,rib*2.14),Vector3(.39,rise,.42),COPPER)
+					part(at+Vector3(s*.78,rise*.5-.64,0),Vector3(.42,1.27,4.76),PALE)
 		if not tower:
 			# Roofline variation. Leave marked air approaches clear.
 			if not marker:
@@ -275,6 +286,16 @@ func building(id: int, side: int, row: int, block: int, close: bool) -> void:
 				part(tank+Vector3.UP*y,Vector3(4.13,.14,4.13),METAL,"round")
 	if row>1:
 		return
+	if row==0:
+		# Projecting bronze shop fascias, transoms and striped valances.
+		for bay in [-1,1]:
+			var p := Vector3(face-side*.83,3.26,z+bay*10.8)
+			var cloth: String = ["934432","206064","345065"][type]
+			part(p,Vector3(1.72,.14,10.68),cloth)
+			for i in 12:
+				part(p+Vector3(-side*.83,-.14,(i-5.5)*.88),Vector3(.103,.32,.87),PALE if i%2 else cloth)
+			for j in [-1,1]:
+				part(p+Vector3(-side*.2,.44,j*4.96),Vector3(.08,1.36,.079),COPPER,"matte",side*.86)
 	var yaw := PI if side>0 else 0.
 	var bay_width := depth/10.
 	var key: String = ["Foundry","Terrace","Louvre"][type]

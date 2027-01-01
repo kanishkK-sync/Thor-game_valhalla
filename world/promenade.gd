@@ -1,6 +1,6 @@
 extends Node3D
 ## Two short one-way demonstration circuits. Only the nearer one can be live.
-## Agents are visual, never physics obstacles or valid recovery anchors.
+## Read Jolt and player motion without turning moving scenery into landing anchors.
 const CARS := 8
 const WALKERS := 16
 const IN_RADIUS := 160.
@@ -15,7 +15,14 @@ var cars := PackedFloat32Array()
 var speeds := PackedFloat32Array()
 var batches := {}
 var people := PackedVector3Array()
-var elapsed := 0.
+var strides := PackedFloat32Array()
+var offsets := PackedFloat32Array()
+var pace := PackedFloat32Array()
+var lane_stop := PackedFloat32Array()
+var responses := 0
+var avoided := 0
+var arrays := {}
+var query := PhysicsRayQueryParameters3D.new()
 var updates := 0
 var yields := 0
 var box := BoxMesh.new()
@@ -38,6 +45,14 @@ func _ready() -> void:
 	for i in 4:
 		vehicle(i)
 		walker(i)
+	arrays.clear()
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	query.hit_from_inside = true
+	strides.resize(WALKERS)
+	offsets.resize(WALKERS)
+	pace.resize(WALKERS)
+	lane_stop.resize(CARS)
 	people.resize(WALKERS)
 	cars.resize(CARS)
 	speeds.resize(CARS)
@@ -55,13 +70,16 @@ func circuit(curve: Curve3D, w: float, d: float, r: float) -> void:
 # Bake small coloured solid parts once, then submit four bodies per clothing
 # palette as instances. Legs and arms swing about hip and shoulder pivots.
 func piece(st: SurfaceTool, mesh: PrimitiveMesh, p: Vector3, size: Vector3, color: String, tilt := 0.) -> void:
-	var shape := mesh.get_mesh_arrays()
+	if not arrays.has(mesh):
+		arrays[mesh] = mesh.get_mesh_arrays()
+	var shape: Array = arrays[mesh]
+	var tint := Color(color).srgb_to_linear()
 	var verts: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
 	var m := Basis(Vector3.FORWARD,tilt)*Basis.from_scale(size)
 	var n := m.inverse().transposed()
 	for index in shape[Mesh.ARRAY_INDEX]:
-		st.set_color(Color(color).srgb_to_linear())
+		st.set_color(tint)
 		st.set_normal((n*normals[index]).normalized())
 		st.add_vertex(p+m*verts[index])
 
@@ -72,6 +90,7 @@ func start_mesh() -> SurfaceTool:
 
 func register(st: SurfaceTool, key: String, count: int) -> void:
 	st.index()
+	st.optimize_indices_for_cache()
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = st.commit()
@@ -151,6 +170,19 @@ func walker(idx: int) -> void:
 	piece(st,orb,Vector3(0,1.711,-.013),Vector3(.27,.218,.292),"3c2926")
 	piece(st,box,Vector3(0,1.489,0),Vector3(.14,.16,.128),skin)
 	piece(st,box,Vector3(0,1.23,-.161),Vector3(.32,.39,.14),"443e38")
+	# Collars, shoulder straps, cap peaks and jacket hems.
+	piece(st,orb,Vector3(0,1.45,0),Vector3(.38,.108,.35),"252e37")
+	piece(st,box,Vector3(0,.973,0),Vector3(.42,.066,.317),"212e35")
+	for side in [-1,1]:
+		piece(st,box,Vector3(side*.146,1.28,.122),Vector3(.048,.415,.056),"453930",side*.14)
+		piece(st,box,Vector3(side*.103,1.607,.031),Vector3(.051,.089,.065),skin)
+	piece(st,box,Vector3(0,1.597,.153),Vector3(.041,.052,.044),skin)
+	if idx%2==0:
+		piece(st,orb,Vector3(0,1.722,0),Vector3(.282,.224,.301),cloth)
+		piece(st,box,Vector3(0,1.699,.146),Vector3(.235,.025,.155),cloth)
+	else:
+		piece(st,box,Vector3(0,1.638,.143),Vector3(.223,.045,.033),"222936")
+		piece(st,box,Vector3(0,1.178,-.235),Vector3(.29,.136,.08),cloth)
 	register(st,"coat%d"%idx,WALKERS/4)
 	st = start_mesh()
 	piece(st,orb,Vector3(0,-.275,0),Vector3(.132,.65,.15),cloth)
@@ -168,7 +200,13 @@ func on_path(curve: Curve3D, distance: float, lift: float) -> Transform3D:
 	var ahead := curve.sample_baked(fposmod(distance+.65,length))
 	return Transform3D(Basis.looking_at(ahead-p,Vector3.UP,true),p+Vector3.UP*lift)
 
-func _process(delta: float) -> void:
+func clearance(at: Vector3, forward: Vector3, reach: float) -> float:
+	query.from = position+at+Vector3.UP*.73
+	query.to = query.from+forward*reach
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return query.from.distance_to(hit.position) if hit else reach
+
+func _physics_process(delta: float) -> void:
 	var p := player.global_position
 	if not p.is_finite():
 		return
@@ -184,32 +222,74 @@ func _process(delta: float) -> void:
 		for i in CARS:
 			cars[i] = i*road.get_baked_length()/CARS
 			speeds[i] = 7.
+			lane_stop[i] = 15.
+		for i in WALKERS:
+			strides[i] = i*walk.get_baked_length()/WALKERS+sin(i*37.)*5.4
+			offsets[i] = .55*sin(i*18.)
+			pace[i] = 1.42
 		show()
 	updates += 1
-	elapsed+=delta
 	var dt := minf(delta,.1)
 	for i in CARS:
 		var t := on_path(road,cars[i],.01)
 		var ahead := t.affine_inverse()*(p-position)
-		var yielding := absf(ahead.x)<1.6 and absf(ahead.y)<2.4 and ahead.z>0 and ahead.z<10
+		var future := ahead+t.basis.inverse()*player.velocity*clampf((ahead.z-3.)/maxf(speeds[i],1.),0.,.48)
+		var yielding := ahead.z>=0 and ahead.z<14 and ((absf(ahead.x)<1.72 and absf(ahead.y)<2.4)
+			or (absf(future.x)<1.72 and absf(future.y)<2.4))
+		# Refresh a pair each tick. Keep counting down the remaining
+		# distance between samples, even at low rendering rates.
+		if (updates+i)%4==0 or speeds[i]==7.:
+			lane_stop[i] = 16.
+			for dx in [-.83,0.,.83]:
+				lane_stop[i] = minf(lane_stop[i],clearance(t.origin+t.basis.x*dx,t.basis.z,16.))
 		var gap := fposmod(cars[(i+1)%CARS]-cars[i],road.get_baked_length())
 		var target := minf(9.5,maxf(0,(gap-6.)*1.4))
+		var room := minf(gap-5.7,lane_stop[i]-2.85)
 		if yielding:
-			target = minf(target,maxf(0,(ahead.z-3.)*1.65))
+			room = minf(room,ahead.z-3.55)
 			yields += 1
+		room = maxf(0.,room)
+		target = minf(target,minf(room*1.85,sqrt(18.*room)))
 		speeds[i] = move_toward(speeds[i],target,dt*(14. if speeds[i]>target else 3.8))
-		cars[i] = fposmod(cars[i]+minf(speeds[i]*dt,maxf(0.,gap-5.7)),road.get_baked_length())
+		var advance := minf(speeds[i]*dt,room)
+		cars[i] = fposmod(cars[i]+advance,road.get_baked_length())
+		lane_stop[i] -= advance
 		batches["car%d"%(i%4)].set_instance_transform(i/4,t)
 	for i in WALKERS:
-		var distance := elapsed*1.42+i*walk.get_baked_length()/WALKERS+sin(i*37.)*5.4
-		var phase := distance*4.4
-		var t := on_path(walk,distance,.15+.024*absf(sin(phase)))
-		t.origin+=t.basis.x*(.65*sin(i*18.))
+		var t := on_path(walk,strides[i],.15)
+		var delta_p := t.affine_inverse()*(p-position)
+		var home := .55*sin(i*18.)
+		var lane := home
+		var near_player := absf(delta_p.y)<2. and absf(delta_p.x)<2.35 and delta_p.z> -1. and delta_p.z<4.
+		var obstacle := clearance(t.origin+t.basis.x*home-t.basis.z*.62,t.basis.z,3.62)
+		if near_player:
+			lane = -1.35 if delta_p.x>=0 else 1.35
+			responses += 1
+		elif obstacle<3.62:
+			lane = -1.35 if home>=0 else 1.35
+			avoided += 1
+		var change := move_toward(offsets[i],lane,dt*1.68)-offsets[i]
+		var pos := t.origin+t.basis.x*offsets[i]
+		if absf(change)>.0001 and clearance(pos,t.basis.x*signf(change),.54)>.48:
+			offsets[i] += change
+		t.origin += t.basis.x*offsets[i]
+		var room := clearance(t.origin,t.basis.z,2.5)-.53
+		if near_player and absf(delta_p.x-offsets[i])<1.:
+			room = minf(room,delta_p.z-1.)
+		var gap := fposmod(strides[(i+1)%WALKERS]-strides[i],walk.get_baked_length())
+		room = maxf(0.,minf(room,gap-1.12))
+		pace[i] = move_toward(pace[i],minf(1.39+.17*sin(i*4.),room*1.67),dt*4.2)
+		strides[i] = fposmod(strides[i]+minf(room,pace[i]*dt),walk.get_baked_length())
+		var phase := strides[i]*4.4
+		var swing_weight := minf(1.,pace[i]/1.22)
+		t.origin.y += .024*absf(sin(phase))*swing_weight
+		if near_player:
+			t.basis *= Basis(Vector3.UP,clampf((delta_p.x-offsets[i])*.32,-.53,.53)*smoothstep(4.,1.,delta_p.z))
 		people[i] = t.origin
 		batches["coat%d"%(i%4)].set_instance_transform(i/4,t)
 		for side in 2:
 			var s := side*2-1
-			var swing := sin(phase)*s*.43
+			var swing := sin(phase)*s*.43*swing_weight
 			var arm := Transform3D(Basis(Vector3.RIGHT,-swing),Vector3(s*.24,1.391,0))
 			var leg := Transform3D(Basis(Vector3.RIGHT,swing),Vector3(s*.101,.899,0))
 			batches["arm%d"%(i%4)].set_instance_transform(i/4*2+side,t*arm)

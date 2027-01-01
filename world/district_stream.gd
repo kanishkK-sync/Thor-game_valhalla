@@ -4,6 +4,8 @@ const Cell = preload("res://world/city_cell.gd")
 const REQUEST := 128.
 const KEEP := 161.
 const GUARD := 48.
+# Identical immutable solids share a physics resource across active blocks.
+var shapes := {}
 var active := {}
 var skyline := {}
 var pending := {}
@@ -67,9 +69,11 @@ func mount(key: Vector2i, kit: Cell) -> void:
 			cylinder.height = box.size.y
 			shape.shape = cylinder
 		else:
-			var cube := BoxShape3D.new()
-			cube.size = box.size
-			shape.shape = cube
+			if not shapes.has(box.size):
+				var cube := BoxShape3D.new()
+				cube.size = box.size
+				shapes[box.size] = cube
+			shape.shape = shapes[box.size]
 		shape.position = box.get_center()
 		body.add_child(shape)
 	for style in ["matte","round","glass"]:
@@ -114,7 +118,10 @@ func _physics_process(_delta: float) -> void:
 	if absf(p.x)<180.-REQUEST:
 		return
 	var next := Vector2i.ZERO
-	var best := REQUEST
+	var best := INF
+	# Resolve competing requests toward the predicted corridor. Current
+	# position still owns the hard guard, residency and eviction tests.
+	var ahead := p+player.velocity.limit_length(48.)*.65
 	# This search covers only the current side and nearby rows. Even when the
 	# pilot reverses, all directions have a full second of safety at 48 m/s.
 	var row := Cell.address(p).y
@@ -134,9 +141,11 @@ func _physics_process(_delta: float) -> void:
 					kit.build(key,true)
 				urgent += 1
 				mount(key,kit)
-			elif d<best and not pending.has(key):
-				best = d
-				next = key
+			elif d<REQUEST and not pending.has(key):
+				var score := .45*d+.55*distance_to_cell(ahead,key)
+				if score<best:
+					best = score
+					next = key
 	if next.x!=0 and pending.size()<2 and not mounted:
 		var kit := Cell.new()
 		pending[next] = {"kit":kit,"ticket":WorkerThreadPool.add_task(kit.build.bind(next,true))}

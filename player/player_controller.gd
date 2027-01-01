@@ -161,6 +161,8 @@ func reset_for_mission() -> void:
 	health = MAX_HEALTH
 	EventBus.hero_health_changed.emit(health)
 	if imported_hero:
+		if hero_asset == "kestrel":
+			imported_hero.rotation.y = 0
 		imported_hero.action_remaining = 0
 		imported_hero.set_motion(&"idle")
 
@@ -294,7 +296,7 @@ func _physics_process(delta: float) -> void:
 	var ground_speed := motion.horizontal_speed
 	if weight:
 		if motion.landing:
-			weight.compression = smoothstep(9.0,32.0,fall_speed)
+			weight.land(fall_speed)
 		var eye := global_position+Vector3.UP*1.6
 		var look := Vector3.ZERO
 		if is_instance_valid(weapons.hammer):
@@ -316,6 +318,13 @@ func _physics_process(delta: float) -> void:
 	var attacking := weapons.axe.attacking
 	motion.attack_interrupt = (attacking and (not was_attacking or weapons.axe.elapsed < last_attack_elapsed)) or (weapons.mode == &"HAMMER" and controls.attack)
 	if imported_hero:
+		if hero_asset == "kestrel":
+			# Keep the camera, attack vector and capsule in control space.
+			var facing := 0.
+			if motion.grounded and ground_speed > .48 and not attacking and not controls.attack:
+				var travel := global_basis.inverse()*motion.actual_velocity
+				facing = atan2(-travel.x,-travel.z)
+			imported_hero.rotation.y = wrapf(rotate_toward(imported_hero.rotation.y,facing,delta*13.),-PI,PI)
 		imported_hero.rotation.z = bank * (0.25 if hero_asset == "kestrel" else 1.0)
 		if motion.attack_interrupt and weight:
 			weight.strike(-1.0 if attacking and weapons.axe.combo%2 == 0 else 1.0)

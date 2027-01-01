@@ -27,23 +27,31 @@ func _process_modification() -> void:
 			locks.erase(foot)
 			if pivoting==foot:
 				pivoting = -1
+			if height>.115:
+				continue
+			var flat := rig.get_bone_global_rest(foot).basis.orthonormalized()
+			pose.basis = flat.slerp(pose.basis.orthonormalized(),smoothstep(.055,.115,height))
+			rig.set_bone_global_pose(foot,pose)
 			continue
 		var weight := 1.0-smoothstep(.012,.055,height)
 		var target := Vector3(world.x,body.global_position.y+.09,world.z)
-		if height<.02 and not locks.has(foot):
+		if height<lerpf(.02,.036,smoothstep(8.,10.,body.velocity.length())) and not locks.has(foot):
 			locks[foot] = target
-			planted_yaw[foot] = body.global_rotation.y
+			planted_yaw[foot] = rig.global_rotation.y
 		if locks.has(foot):
 			var pinned: Vector3 = locks[foot]
 			var slip := target.distance_to(pinned)
-			if slip>.205:
+			# A sprint can move 183 mm in one physics tick. Allow the
+			# ankle to finish its loaded phase before blending off the pin.
+			var margin := .19*smoothstep(7.5,10.5,body.velocity.length())
+			if slip>.205+margin:
 				locks.erase(foot)
 			else:
-				target = target.lerp(pinned,1.0-smoothstep(.105,.205,slip))
+				target = target.lerp(pinned,1.0-smoothstep(.105+margin,.205+margin,slip))
 		# One support foot at a time during an on-the-spot yaw change.
 		var yaw := 0.0
 		if locks.has(foot) and body.velocity.length()<.25:
-			yaw = angle_difference(body.global_rotation.y,planted_yaw[foot])
+			yaw = angle_difference(rig.global_rotation.y,planted_yaw[foot])
 			if pivoting<0 and absf(yaw)>.29:
 				pivoting = foot
 				transfer = 0
@@ -59,17 +67,30 @@ func _process_modification() -> void:
 			yaw = clampf(yaw,-.68,.68)
 		elif pivoting==foot:
 			pivoting = -1
-		var local := rig.to_local(world.lerp(target,weight))
+		# Blend lift independently from horizontal support. During swing
+		# reduce toe-down pitch near the deck for actual boot clearance.
+		var ankle := world.lerp(target,weight)
+		if locks.has(foot):
+			var pin := 1.-smoothstep(.034,.055,height)
+			ankle.x = lerpf(ankle.x,target.x,pin)
+			ankle.z = lerpf(ankle.z,target.z,pin)
+		elif height>.02:
+			ankle.y = maxf(ankle.y,body.global_position.y+.122)
+		var local := rig.to_local(ankle)
 		var hip := rig.get_bone_global_pose(chain[0]).origin
 		var knee := rig.get_bone_global_pose(chain[1]).origin
 		var axis := (local-hip).normalized()
 		var pole := Vector3.FORWARD.slide(axis).normalized()
 		var length := hip.distance_to(knee)
-		var half := minf(length-.00001,hip.distance_to(local)*.5)
+		var shin := knee.distance_to(pose.origin)
+		var span := clampf(hip.distance_to(local),absf(length-shin)+.00001,length+shin-.00001)
+		var half := (span*span+length*length-shin*shin)/(2*span)
 		var joint := hip+axis*half+pole*sqrt(maxf(0,length*length-half*half))
 		align_joint(rig,chain[0],chain[1],joint)
 		align_joint(rig,chain[1],foot,local)
 		var result := rig.get_bone_global_pose(foot)
+		if height>.02:
+			weight = 1.
 		result.basis = pose.basis.orthonormalized().slerp(Basis(Vector3.UP,yaw)*rig.get_bone_global_rest(foot).basis.orthonormalized(),weight)
 		rig.set_bone_global_pose(foot,result)
 

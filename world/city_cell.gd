@@ -29,10 +29,10 @@ func build(key: Vector2i, detailed: bool) -> void:
 	seed_id = posmod(key.x*41+key.y*23,113)
 	solid(origin-Vector3.UP*2,Vector3(144,4,108),"ffffff","asphalt")
 	solid(origin+Vector3.UP*.075,Vector3(128,.15,95),DECK,"quay")
-	if near:
-		streets()
+	streets()
 	if near:
 		frontage()
+		street_furniture()
 	if key.y==-1 and absi(key.x)==3:
 		if west:
 			timeworks()
@@ -50,6 +50,12 @@ func build(key: Vector2i, detailed: bool) -> void:
 func streets() -> void:
 	for side in [-1,1]:
 		# Each cell paints only its own half of the carriageway.
+		if not near:
+			for i in 8:
+				part(origin+Vector3(-56+i*16,.012,side*53.78),Vector3(7,.016,.16),PALE)
+			for i in 6:
+				part(origin+Vector3(side*71.78,.012,-40+i*16),Vector3(.16,.016,7),PALE)
+			continue
 		for i in 16:
 			part(origin+Vector3(-60+i*8,.009,side*53.78),Vector3(4,.01,.09),PALE)
 		for i in 11:
@@ -152,6 +158,8 @@ func yards() -> void:
 	var h := 14.4+3.6*(seed_id%5)
 	block(depot,Vector3(41,h,32),"a79170",IRON)
 	shops(depot-Vector3(0,0,flip*16),39,-flip,"Bourse","D O C K    S U P P L Y")
+	if seed_id%4!=0:
+		waterworks(depot+Vector3(-11,h,3*flip))
 	if seed_id%3==0:
 		block(back+Vector3(24,0,0),Vector3(51,18,31),CLAY,BRASS)
 		for k in 2:
@@ -180,6 +188,17 @@ func yards() -> void:
 func timeworks() -> void:
 	# The brass clock faces point along the flight corridor.
 	block(origin,Vector3(46,19,46),CLAY,BRASS)
+	for s in [-1,1]:
+		# Counterforts on the north and south elevations.
+		for j in [-1,1]:
+			var buttress := origin+Vector3(j*12.6,19,s*15.)
+			solid(buttress+Vector3.UP*16,Vector3(2.4,32,2),IRON)
+			for k in range(3):
+				part(buttress+Vector3(0,31-k*2,s*.24),Vector3(2.8,.65,2.23),BRASS)
+		for level in [21.,35.,51.]:
+			part(origin+Vector3(0,level,s*15.26),Vector3(29,.56,.74),BRASS)
+		for k in range(-4,5):
+			part(origin+Vector3(2.45*k,28,s*15.28),Vector3(.54,13.7,.73),IRON)
 	block(origin+Vector3.UP*19,Vector3(30,34,30),"9c583b",PALE)
 	block(origin+Vector3.UP*53,Vector3(24,7,24),"447670",BRASS)
 	for s in [-1,1]:
@@ -255,7 +274,11 @@ func gardens() -> void:
 				for i in range(5):
 					part(tower+Vector3(7*i-14,h*.5,s*(deep*.5+.42)),Vector3(.59,h,1.2),STONE if variant==2 else AQUA)
 			tower.y+=h
-		block(tower+Vector3(x*6,0,4),Vector3(9,3.6,11),"518486",METAL)
+		if x<0 and seed_id%4!=1:
+			observatory(tower,tint,variant)
+		else:
+			terrace(tower,x)
+			block(tower+Vector3(x*6,0,4),Vector3(9,3.6,11),"518486",METAL)
 		if near:
 			for k in [-1,1]:
 				for j in 4:
@@ -281,6 +304,19 @@ func meridian() -> void:
 			var h := 11.+i*4.1
 			solid(p+Vector3(-8+4*i,h*.5,0),Vector3(1.2,h,17),STONE)
 			part(p+Vector3(-8+4*i,h,0),Vector3(1.23,.24,17.04),WARM,"lit")
+			for edge in [-1,1]:
+				part(p+Vector3(-8+4*i,h*.5,edge*8.53),Vector3(1.25,h,.34),BRASS)
+				if i==4:
+					part(p+Vector3(-8+4*i,h*.5,edge*7.34),Vector3(1.37,h,1.12),AQUA)
+		for edge in [-1,1]:
+			for level in range(3):
+				var at := origin+Vector3(s*29,32.4+36*level,edge*(27.35-level*5.5))
+				for j in [-1,1]:
+					part(at+Vector3(j*(13.8-2.5*level),0,0),Vector3(.94,36,.91),AQUA)
+					part(at+Vector3(j*(13.8-2.5*level),0,edge*.48),Vector3(.28,35.8,.11),BRASS)
+				if near:
+					for j in range(-2,3):
+						part(at+Vector3(0,j*7.2-.56,0),Vector3(29-level*5,.31,1.29),IRON)
 		for z in [-1,1]:
 			for k in range(5):
 				part(p+Vector3(s*(11+k*.56),-53,z*9),Vector3(.61,106,.84),AQUA)
@@ -348,3 +384,81 @@ func overpass() -> void:
 		part(p+Vector3(x,h+4,0),Vector3(.38,.28,22.6),color)
 		if near:
 			signs.append([p+Vector3(x*1.06,h+1,0),signf(x)*PI*.5,"T I M E W O R K S" if west else "M E R I D I A N"])
+
+# Tie a riveted feed tank into the depot end bay. The open staging,
+# catwalk and vessel share the same footprint at both distances.
+func waterworks(base: Vector3) -> void:
+	var rise := 7.+(seed_id%5)*2.
+	for x in [-1,1]:
+		for z in [-1,1]:
+			solid(base+Vector3(x*3.4,rise*.5,z*3.4),Vector3(.56,rise,.56),IRON)
+			if near:
+				for j in 2:
+					var angle := atan2(6.8,rise*.5)
+					part(base+Vector3(0,rise*(.25+.5*j),z*3.4),Vector3(.26,Vector2(6.8,rise*.5).length(),.28),BRASS,"matte",x*angle)
+					bar(base+Vector3(x*3.4,rise*(.25+.5*j),0),Vector3(.28,Vector2(6.8,rise*.5).length(),.26),angle*z,IRON)
+	base.y += rise
+	solid(base+Vector3.UP*.3,Vector3(11,.6,11),IRON)
+	drum(base+Vector3.UP*.6,8.,9.6,"984e36" if seed_id%2 else "367675")
+	drum(base+Vector3.UP*8.6,.82,7.6,IRON)
+	drum(base+Vector3.UP*9.42,.62,4.9,IRON)
+	if near:
+		for j in 18:
+			var a := TAU*j/18.
+			part(base+Vector3(4.8*sin(a),4.6,4.8*cos(a)),Vector3(.12,7.8,.12),BRASS)
+		for h in [1.6,7.7]:
+			part(base+Vector3.UP*h,Vector3(9.86,.44,9.86),PALE,"round")
+
+func observatory(base: Vector3, tint: String, variant: int) -> void:
+	var height := 14.4+7.2*(seed_id%6)
+	var p := base+Vector3(1,0,-2)
+	block(p,Vector3(16,height,21),tint,AQUA)
+	for s in [-1,1]:
+		for z in [-1,1]:
+			var rib := p+Vector3(s*7.6,0,z*9.5)
+			solid(rib+Vector3.UP*(height+4.)*.5,Vector3(1.55,height+4.,1.9),STONE)
+			part(rib+Vector3.UP*(height+4.04),Vector3(1.59,.12,1.94),WARM,"lit")
+		if near:
+			for step in range(1,int(height/7.2)):
+				part(p+Vector3(0,step*7.2,s*10.6),Vector3(15,.26,.78),BRASS)
+	p.y += height
+	solid(p+Vector3.UP*1.7,Vector3(12,3.4,15),IRON)
+	drum(p+Vector3.UP*3.4,2.4,9.,AQUA)
+	if variant!=0:
+		drum(p+Vector3.UP*5.8,11.,1.05,STONE)
+		part(p+Vector3.UP*16.91,Vector3(.73,.25,.73),"ec5239","lit")
+
+func terrace(base: Vector3, side: int) -> void:
+	var at := base+Vector3(-side*9,0,-4)
+	solid(at+Vector3.UP*.48,Vector3(4,.96,12),STONE)
+	if near:
+		for j in range(5):
+			part(at+Vector3(.5*sin(j*8.),1.31,-4.8+j*2.4),Vector3(3.37,2.62,3.4),"455f2d","crown")
+	for j in [-1,1]:
+		solid(at+Vector3(0,2.1,j*5.8),Vector3(.48,4.2,.44),AQUA)
+	solid(at+Vector3.UP*4.2,Vector3(5.6,.28,12.5),AQUA)
+	for j in 6:
+		part(at+Vector3(0,4.4,-5.+j*2.),Vector3(5,.13,1.74),"264e69","glass")
+
+func street_furniture() -> void:
+	# Keep the pedestrian bypass between 41.65 and 44.35 m clear.
+	for side in [-1,1]:
+		var finish := BRASS if west else AQUA
+		for j in [-1,1]:
+			var p := origin+Vector3(j*32,.15,side*39.27)
+			for k in [-1,1]:
+				solid(p+Vector3(3.6*k,1.58,0),Vector3(.21,3.16,.28),IRON)
+			solid(p+Vector3.UP*3.21,Vector3(8.23,.22,2.9),finish)
+			solid(p+Vector3(0,1.48,-side*.82),Vector3(7.31,2.65,.13),"34576b","glass")
+			for k in range(-3,4):
+				part(p+Vector3(k,1.47,-side*.73),Vector3(.083,2.77,.09),PALE)
+				part(p+Vector3(k,3.36,0),Vector3(.87,.1,2.63),IRON)
+			solid(p+Vector3(0,.31,.1*side),Vector3(5.23,.62,.62),IRON)
+			for k in 4:
+				part(p+Vector3(0,.63,side*(k*.16-.14)),Vector3(5.3,.05,.133),COPPER)
+			part(p+Vector3(0,2.94,side*1.39),Vector3(8.21,.53,.15),IRON)
+			signs.append([p+Vector3(0,2.94,side*1.49),0. if side>0 else PI,"W  /  FOUNDRY" if west else "E  /  GARDENS"])
+			for k in range(4):
+				var bin_at := origin+Vector3(j*(8+k*2),.15,side*46.)
+				solid(bin_at+Vector3.UP*.38,Vector3(.22,.76,.22),finish)
+				part(bin_at+Vector3.UP*.72,Vector3(.23,.09,.23),PALE)

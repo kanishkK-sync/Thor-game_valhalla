@@ -4,6 +4,9 @@ var pitch: float
 var roll: float
 var counter_turn := 0.0
 var compression: float
+var pelvis := -1
+var impact := 0.0
+var impact_time := 1.0
 var strike_age: float = 1.0
 var strike_side: float = 1.0
 var breath := 0.0
@@ -27,10 +30,18 @@ func _ready() -> void:
 			shoulders.append(shoulder)
 	chest = rig.find_bone("Chest")
 	hips = rig.find_bone("Hips")
+	pelvis = rig.find_bone("Pelvis")
 	for bone in ["LowerLeg.L","LowerLeg.R"]:
 		var index := rig.find_bone(bone)
 		if index >= 0:
 			knees.append(index)
+
+func land(speed: float) -> void:
+	if pelvis >= 0:
+		impact = smoothstep(5.,30.,speed)
+		impact_time = 0.
+	else:
+		compression = smoothstep(9.,32.,speed)
 
 func update_weight(delta: float, speed: float, turning: float, grounded: bool) -> void:
 	var response := 1.0-exp(-9.0*delta)
@@ -41,7 +52,11 @@ func update_weight(delta: float, speed: float, turning: float, grounded: bool) -
 	phase += delta * 1.85
 	breath = sin(phase)*(1.0-smoothstep(0.1,4.0,speed)) if grounded else 0.0
 	strike_age += delta
-	compression = move_toward(compression,0.0,delta*3.5)
+	if pelvis >= 0:
+		impact_time += delta
+		compression = impact*smoothstep(0.,.078,impact_time)*(1.-smoothstep(.078,.39,impact_time))
+	else:
+		compression = move_toward(compression,0.0,delta*3.5)
 
 func track(delta: float, direction: Vector3) -> void:
 	var goal := Vector2.ZERO
@@ -71,6 +86,10 @@ func _process_modification() -> void:
 	if chest >= 0:
 		var offset := Quaternion.from_euler(Vector3(pitch-compression*0.12+breath*0.014,twist+counter_turn,roll))
 		rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*offset)
+	if pelvis >= 0 and compression > 0:
+		var root := rig.get_bone_global_pose(pelvis)
+		root.origin.y -= compression*.056
+		rig.set_bone_global_pose(pelvis,root)
 	if hips >= 0:
 		rig.set_bone_pose_position(hips,rig.get_bone_pose_position(hips)+Vector3.DOWN*compression*0.09)
 	for knee in knees:

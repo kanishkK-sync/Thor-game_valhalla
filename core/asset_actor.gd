@@ -274,7 +274,8 @@ func flight_suit_motion(frame: MotionFrame) -> void:
 	elif last_mode == &"FLIGHT" and frame.mode in [&"AIRBORNE",&"HOVER"]:
 		play_action(&"brake",0.34)
 	elif current_state != &"attack" and (frame.mode == &"DIVE" or
-			(current_state in [&"land",&"impact"] and frame.horizontal_speed > 1.0) or
+			(current_state in [&"land",&"impact"] and frame.horizontal_speed > 1.0
+				and action_remaining < (.47 if current_state == &"impact" else .25)) or
 			(current_state == &"jump" and frame.mode == &"HOVER")):
 		action_remaining = 0
 	last_mode = frame.mode
