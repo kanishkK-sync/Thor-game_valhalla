@@ -1,8 +1,10 @@
 # Project Valhalla · Operation 07 · Cinematic Metropolis
 
+**[Project progress report](docs/PROJECT_PROGRESS.md)** · [Windows prerelease](https://github.com/kanishkK-sync/Thor-game_valhalla/releases/download/breakwater-op07/Valhalla-Operation07-Win64.zip) · [Offline gallery](https://github.com/kanishkK-sync/Thor-game_valhalla/releases/download/breakwater-op07/Valhalla-Operation07-Gallery.zip) · [Release notes and checksums](https://github.com/kanishkK-sync/Thor-game_valhalla/releases/tag/breakwater-op07)
+
 [Play and compare](docs/OPERATION_07.md) · [Verification](docs/TEST_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Handover](docs/NEXT_SESSION_HANDOVER.md)
 
-Run **Play-Valhalla.cmd** from the Windows workspace and choose **Explore**. Use **H** to locate the outer districts. The [local gallery](docs/validation/operation07/index.html) compares 33 views and four silent replays. The portable archive is `build/Valhalla-Operation07-Win64.zip` on the build machine. The 10-minute soak passed traversal. Frame pacing remains open. Earlier milestones follow.
+Run **Play-Valhalla.cmd** from the Windows workspace and choose **Explore**. Use **H** to locate the outer districts. The [local gallery](docs/validation/operation07/index.html) compares 33 views and four silent replays. For the downloadable build, extract the entire ZIP and run `Breakwater/Valhalla.exe`. The 10-minute soak passed traversal. Frame pacing remains open. Earlier milestones follow.
 
 # Project Valhalla · Operation 06 · Living Metropolis
 
@@ -28,7 +30,7 @@ Run **Play-Valhalla.cmd** from the configured Windows workspace and select **Exp
 
 Native Windows exploration on Godot 4.4.1, Vulkan Forward+ and Jolt. The default scene is [Breakwater](core/breakwater.tscn). Choose **Explore** to enter the waterfront as Kestrel. The [current status](docs/PROJECT_STATUS.md), [reproduction guide](docs/NEXT_SESSION_HANDOVER.md), [asset rules](docs/ASSET_MANIFEST.md) and [measurements](docs/PERFORMANCE_REPORT.md) cover this development checkpoint.
 
-Double-click **Play-Valhalla.cmd** to launch a verified local build in `build/Breakwater`. For source play set `VALHALLA_GODOT_EXE` to the full path of the 4.4.1 editor or open project.godot and press F5. Executables, generated imports and caches stay local. To build from a clone use `python -B tools/validate_breakwater.py --godot <console-editor-path>` with matching Windows templates. Keep Valhalla.exe, the Terrain3D DLL and both license files together.
+Double-click **Play-Valhalla.cmd** to launch a verified local build in `build/Breakwater`. For source play set `VALHALLA_GODOT_EXE` to the full path of the 4.4.1 editor or open project.godot and press F5. Download the current Windows executable from the prerelease. Generated imports and caches stay local. To build from a clone use `python -B tools/validate_breakwater.py --godot <console-editor-path>` with matching Windows templates. Keep Valhalla.exe, the Terrain3D DLL and both license files together.
 
 * Move with WASD and aim with the mouse. Jump with Space. Hold Shift in midair to fly along the camera direction, reaching 48 m/s.
 * Release Shift and hold Space to brake into hover. Tap C or Ctrl to dive. Tap Space during descent to pull out. Look for amber corners on the lower roofs to the left of the central street.
